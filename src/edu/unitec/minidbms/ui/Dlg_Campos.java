@@ -307,7 +307,7 @@ public class Dlg_Campos extends javax.swing.JDialog {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error de validación", JOptionPane.ERROR_MESSAGE);
         }
         lst_campos.repaint();
-        System.exit(0);
+        //System.exit(0);
     }//GEN-LAST:event_btn_CrearActionPerformed
 
     private void cmb_tipoDatoCrearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmb_tipoDatoCrearActionPerformed
