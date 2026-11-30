@@ -286,6 +286,9 @@ public class Dlg_Campos extends javax.swing.JDialog {
     private void lst_camposValueChanged(javax.swing.event.ListSelectionEvent evt) {//GEN-FIRST:event_lst_camposValueChanged
         indiceSeleccionado = lst_campos.getSelectedIndex();
         campoSeleccionado = lst_campos.getSelectedValue();
+        txt_nombre.setText(campoSeleccionado.getNombre());
+        cmb_tipoDato.setSelectedIndex(campoSeleccionado.getTipoDato().ordinal());
+        spn_longitudMax.setValue(campoSeleccionado.getLongitudMax());
     }//GEN-LAST:event_lst_camposValueChanged
 
     private void btn_CrearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_CrearActionPerformed
