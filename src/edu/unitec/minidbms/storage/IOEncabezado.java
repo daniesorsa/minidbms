@@ -1,4 +1,5 @@
 package edu.unitec.minidbms.storage;
+
 import edu.unitec.minidbms.modelo.*;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -6,16 +7,15 @@ import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
+import java.util.ArrayList;
 import java.util.List;
 
 public class IOEncabezado {
-    
+
     private static final int NUMERO = 1;
     private static final int VERSION = 1;
     private static final int TAM_ENCABEZADO = 102400;
-    
+
     private MetaData md;
     private File archivoActual;
     private boolean modificado;
@@ -26,17 +26,17 @@ public class IOEncabezado {
         this.modificado = false;
     }
 
-    public void crearArchivo(File archivo, String nombreTabla,PoliticaDeReutilizacion politica) throws Exception {
+    public void crearArchivo(File archivo, String nombreTabla, PoliticaDeReutilizacion politica) throws Exception {
         this.md = new MetaData(nombreTabla, politica);
         this.archivoActual = archivo;
         guardarArchivo();
     }
 
-public void abrirArchivo(File archivo) throws Exception {
+    public void abrirArchivo(File archivo) throws Exception {
         if (!archivo.exists() || archivo.length() < 12) {
             throw new Exception("El archivo seleccionado no existe o está vacío.");
         }
-        try (java.io.DataInputStream dis = new java.io.DataInputStream(new FileInputStream(archivo))) {
+        try (DataInputStream dis = new DataInputStream(new FileInputStream(archivo))) {
             int numeroLeido = dis.readInt();
             int versionLeida = dis.readInt();
             int tamEncabezadoLeido = dis.readInt();
@@ -68,8 +68,15 @@ public void abrirArchivo(File archivo) throws Exception {
                 boolean oblig = dis.readBoolean();
                 String valPred = dis.readUTF();
                 boolean esLlave = dis.readBoolean();
+                ArrayList<String> valoresEnum = new ArrayList<>();
+                if (tipo == TipoDato.ENUM) {
+                    int cantValores = dis.readInt();
+                    for (int j = 0; j < cantValores; j++) {
+                        valoresEnum.add(dis.readUTF());
+                    }
+                }
 
-                nuevaMd.getCampos().add(new Campo(nombreCampo, tipo, longMax, oblig, valPred, esLlave));
+                nuevaMd.getCampos().add(new Campo(nombreCampo, tipo, longMax, oblig, valPred, esLlave, valoresEnum));
             }
 
             int cantIndices = dis.readInt();
@@ -99,18 +106,17 @@ public void abrirArchivo(File archivo) throws Exception {
         }
     }
 
-public void guardarArchivo() throws Exception {
+    public void guardarArchivo() throws Exception {
         if (this.archivoActual == null || this.md == null) {
             throw new Exception("No hay archivos abiertos");
         }
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         DataOutputStream dos = new DataOutputStream(buffer);
-        
+
         dos.writeInt(NUMERO);
         dos.writeInt(VERSION);
         dos.writeInt(TAM_ENCABEZADO);
 
-        // .ordinal para no enums
         dos.writeUTF(md.getArchivo());
         dos.writeBoolean(md.isLlaveEstablecida());
         dos.writeLong(md.getCabeza());
@@ -118,7 +124,7 @@ public void guardarArchivo() throws Exception {
         dos.writeLong(md.getRegistrosActivos());
         dos.writeLong(md.getRegistrosEliminados());
         dos.writeLong(md.getBytesLibres());
-        
+
         dos.writeInt(md.getCampos().size());
         for (Campo c : md.getCampos()) {
             dos.writeUTF(c.getNombre());
@@ -127,9 +133,14 @@ public void guardarArchivo() throws Exception {
             dos.writeBoolean(c.isObligatorio());
             dos.writeUTF(c.getValorPred() != null ? c.getValorPred() : "");
             dos.writeBoolean(c.getEsLlave());
+            if (c.getTipoDato() == TipoDato.ENUM) {
+                dos.writeInt(c.getValoresEnum().size());
+                for (String val : c.getValoresEnum()) {
+                    dos.writeUTF(val);
+                }
+            }
         }
-        
-        // indices
+
         dos.writeInt(md.getIndices().size());
         for (IndiceDefinido ind : md.getIndices()) {
             dos.writeUTF(ind.getCampo());
@@ -137,8 +148,7 @@ public void guardarArchivo() throws Exception {
             dos.writeBoolean(ind.isUnico());
             dos.writeUTF(ind.getArchivoDeIndice());
         }
-        
-        // llaves
+
         dos.writeInt(md.getLlavesForaneas().size());
         for (LlaveForanea lf : md.getLlavesForaneas()) {
             dos.writeUTF(lf.getCampoLocal());
@@ -151,7 +161,7 @@ public void guardarArchivo() throws Exception {
         if (bytesMetadata.length > TAM_ENCABEZADO) {
             throw new Exception("La metadata excede el tamaño máximo del encabezado");
         }
-        
+
         byte[] bloqueFijo = new byte[TAM_ENCABEZADO];
         System.arraycopy(bytesMetadata, 0, bloqueFijo, 0, bytesMetadata.length);
 
@@ -165,7 +175,7 @@ public void guardarArchivo() throws Exception {
         if (this.modificado) {
             guardarArchivo();
         }
-        if(md == null) {
+        if (md == null) {
             throw new Exception("Ningun archivo abierto o creado");
         }
         this.md = null;
@@ -174,11 +184,15 @@ public void guardarArchivo() throws Exception {
     }
 
     public void crearCampo(String nombre, TipoDato tipo, int longitudMax, boolean obligatorio, String valorPred, boolean esLlavePrimaria) throws Exception {
+        crearCampo(nombre, tipo, longitudMax, obligatorio, valorPred, esLlavePrimaria, null);
+    }
+
+    public void crearCampo(String nombre, TipoDato tipo, int longitudMax, boolean obligatorio, String valorPred, boolean esLlavePrimaria, List<String> valoresEnum) throws Exception {
         if (md == null) {
             throw new Exception("Debe crear o abrir un archivo primero");
         }
-        
-        md.agregarCampo(nombre, tipo, longitudMax, obligatorio, valorPred, esLlavePrimaria);
+
+        md.agregarCampo(nombre, tipo, longitudMax, obligatorio, valorPred, esLlavePrimaria, valoresEnum);
         this.modificado = true;
     }
 
@@ -186,17 +200,23 @@ public void guardarArchivo() throws Exception {
         if (md == null) {
             throw new Exception("No hay archivos abiertos");
         }
-        int indice = -1;
-        for (int i = 0; i < md.getCampos().size(); i++) {
-            if (md.getCampos().get(i).getNombre().equalsIgnoreCase(nombreAntiguo)) {
-                indice = i;
-                break;
-            }
+        int indice = buscarIndiceCampo(nombreAntiguo);
+        Campo actual = md.getCampos().get(indice);
+        modificarCampo(nombreAntiguo, nuevoNombre, actual.getTipoDato(), nuevaLongitud, actual.getValoresEnum());
+    }
+
+    public void modificarCampo(String nombreAntiguo, String nuevoNombre, TipoDato nuevoTipo, int nuevaLongitud, List<String> valoresEnum) throws Exception {
+        if (md == null) {
+            throw new Exception("No hay archivos abiertos");
         }
-        if (indice == -1) {
-            throw new Exception("No existe el campo");
+        if (nuevoNombre == null || nuevoNombre.trim().isEmpty()) {
+            throw new Exception("El nuevo nombre no puede estar en blanco");
         }
-        // validar que el nuevo nombre no sea uno antiguo
+        int indice = buscarIndiceCampo(nombreAntiguo);
+        ArrayList<String> enumsLimpios = md.validarEnums(nuevoTipo, valoresEnum, "");
+        if (nuevoTipo == TipoDato.TEXTO && nuevaLongitud < 1) {
+            throw new Exception("La nueva longitud debe ser al menos 1");
+        }
         if (!nombreAntiguo.equalsIgnoreCase(nuevoNombre)) {
             for (Campo c : md.getCampos()) {
                 if (c.getNombre().equalsIgnoreCase(nuevoNombre)) {
@@ -205,8 +225,21 @@ public void guardarArchivo() throws Exception {
             }
             md.getCampos().get(indice).setNombre(nuevoNombre);
         }
+        md.cambiarTipo(indice, nuevoTipo);
+        if (nuevoTipo == TipoDato.ENUM) {
+            md.getCampos().get(indice).setValoresEnum(enumsLimpios);
+        }
         md.redcirLongitudMax(nuevaLongitud, indice);
         this.modificado = true;
+    }
+
+    private int buscarIndiceCampo(String nombreCampo) throws Exception {
+        for (int i = 0; i < md.getCampos().size(); i++) {
+            if (md.getCampos().get(i).getNombre().equalsIgnoreCase(nombreCampo)) {
+                return i;
+            }
+        }
+        throw new Exception("No existe el campo");
     }
 
     public void borrarCampo(String nombreCampo) throws Exception {
@@ -215,7 +248,7 @@ public void guardarArchivo() throws Exception {
         }
         for (int i = 0; i < md.getCampos().size(); i++) {
             if (md.getCampos().get(i).getNombre().equalsIgnoreCase(nombreCampo)) {
-                md.borrarCampo(i); // valida si es llave primaria y lo elimina en metadata
+                md.borrarCampo(i);
                 this.modificado = true;
                 return;
             }
