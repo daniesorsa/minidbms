@@ -518,7 +518,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 File archivoNuevo = new File(path.resolve(nombre + ".dat").toString());
                 gestor.crearArchivo(archivoNuevo, nombre, politica);
                 txt_archivoAbierto.setText(archivoNuevo.getName());
-                listado();
+                listar();
                 mostrarMenus(true);
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al crear", JOptionPane.ERROR_MESSAGE);
@@ -529,19 +529,19 @@ public class FormPrincipal extends javax.swing.JFrame {
     private void btn_CrearCampoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_CrearCampoActionPerformed
         Dlg_Campos menuCampos = new Dlg_Campos(this, true, 0);
         menuCampos.setVisible(true);
-        listado();
+        listar();
     }//GEN-LAST:event_btn_CrearCampoActionPerformed
 
     private void btn_ModificarCampoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ModificarCampoActionPerformed
         Dlg_Campos menuCampos = new Dlg_Campos(this, true, 1);
         menuCampos.setVisible(true);
-        listado();
+        listar();
     }//GEN-LAST:event_btn_ModificarCampoActionPerformed
 
     private void btn_BorrarCampoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_BorrarCampoActionPerformed
         Dlg_Campos menuCampos = new Dlg_Campos(this, true, 2);
         menuCampos.setVisible(true);
-        listado();
+        listar();
     }//GEN-LAST:event_btn_BorrarCampoActionPerformed
 
     private void btn_AbrirArchivoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_AbrirArchivoActionPerformed
@@ -552,7 +552,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 gestor.abrirArchivo(archivoSeleccionado);
                 JOptionPane.showMessageDialog(this, "Archivo abierto con exito!");
                 txt_archivoAbierto.setText(archivoSeleccionado.getName());
-                listado();
+                listar();
                 mostrarMenus(true);
             }
         } catch (Exception ex) {
@@ -595,10 +595,10 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_CerrarArchivoActionPerformed
 
     public void actualizarVistaCampos() {
-        listado();
+        listar();
     }
 
-    private void listado() {
+    private void listar() {
         try {
             var campos = gestor.listarCampos();
             StringBuilder sb = new StringBuilder("");
