@@ -128,74 +128,61 @@ public class Dlg_Campos extends javax.swing.JDialog {
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Campos");
 
-        jTabbedPane1.setBackground(new java.awt.Color(252, 212, 228));
-        jTabbedPane1.setForeground(new java.awt.Color(74, 14, 46));
+        jTabbedPane1.setBackground(new java.awt.Color(255, 232, 240));
         jTabbedPane1.setFont(new java.awt.Font("Century Gothic", 1, 13));
 
-        pnl_Crear.setBackground(new java.awt.Color(255, 238, 244));
+        pnl_Crear.setBackground(new java.awt.Color(255, 232, 240));
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        jLabel1.setForeground(new java.awt.Color(92, 29, 64));
+        jLabel1.setFont(new java.awt.Font("Century Gothic", 1, 13));
         jLabel1.setText("Nombre:");
 
-        jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        jLabel2.setForeground(new java.awt.Color(92, 29, 64));
+        jLabel2.setFont(new java.awt.Font("Century Gothic", 1, 13));
         jLabel2.setText("Tipo Dato:");
 
-        jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        jLabel3.setForeground(new java.awt.Color(92, 29, 64));
+        jLabel3.setFont(new java.awt.Font("Century Gothic", 1, 13));
         jLabel3.setText("Longitud Maxima:");
 
-        lbl_ValoresEnumCrear.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lbl_ValoresEnumCrear.setForeground(new java.awt.Color(92, 29, 64));
+        lbl_ValoresEnumCrear.setFont(new java.awt.Font("Century Gothic", 1, 13));
         lbl_ValoresEnumCrear.setText("Opciones (por coma):");
 
-        txt_nombreCrear.setBackground(new java.awt.Color(255, 250, 252));
-        txt_nombreCrear.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        txt_nombreCrear.setForeground(new java.awt.Color(60, 10, 38));
+        txt_nombreCrear.setBackground(new java.awt.Color(255, 245, 249));
+        txt_nombreCrear.setFont(new java.awt.Font("Century Gothic", 0, 13));
         txt_nombreCrear.setPreferredSize(new java.awt.Dimension(210, 32));
 
-        cmb_tipoDatoCrear.setBackground(new java.awt.Color(255, 250, 252));
-        cmb_tipoDatoCrear.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        cmb_tipoDatoCrear.setForeground(new java.awt.Color(60, 10, 38));
+        cmb_tipoDatoCrear.setBackground(new java.awt.Color(255, 245, 249));
+        cmb_tipoDatoCrear.setFont(new java.awt.Font("Century Gothic", 0, 13));
         cmb_tipoDatoCrear.setModel(new javax.swing.DefaultComboBoxModel<>(TipoDato.values()));
         cmb_tipoDatoCrear.setPreferredSize(new java.awt.Dimension(210, 32));
         cmb_tipoDatoCrear.addActionListener(this::cmb_tipoDatoCrearActionPerformed);
 
-        spn_longitudMaxCrear.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        spn_longitudMaxCrear.setFont(new java.awt.Font("Century Gothic", 0, 13));
         spn_longitudMaxCrear.setModel(new javax.swing.SpinnerNumberModel(1, 1, null, 1));
         spn_longitudMaxCrear.setPreferredSize(new java.awt.Dimension(210, 32));
 
-        txt_valoresEnumCrear.setBackground(new java.awt.Color(255, 250, 252));
-        txt_valoresEnumCrear.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        txt_valoresEnumCrear.setForeground(new java.awt.Color(60, 10, 38));
+        txt_valoresEnumCrear.setBackground(new java.awt.Color(255, 245, 249));
+        txt_valoresEnumCrear.setFont(new java.awt.Font("Century Gothic", 0, 13));
         txt_valoresEnumCrear.setPreferredSize(new java.awt.Dimension(210, 32));
 
-        cb_obligatoria.setBackground(new java.awt.Color(255, 238, 244));
-        cb_obligatoria.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        cb_obligatoria.setForeground(new java.awt.Color(92, 29, 64));
+        cb_obligatoria.setBackground(new java.awt.Color(255, 232, 240));
+        cb_obligatoria.setFont(new java.awt.Font("Century Gothic", 1, 13));
         cb_obligatoria.setText("Obligatoria");
 
-        cb_llavePrimaria.setBackground(new java.awt.Color(255, 238, 244));
-        cb_llavePrimaria.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        cb_llavePrimaria.setForeground(new java.awt.Color(92, 29, 64));
+        cb_llavePrimaria.setBackground(new java.awt.Color(255, 232, 240));
+        cb_llavePrimaria.setFont(new java.awt.Font("Century Gothic", 1, 13));
         cb_llavePrimaria.setText("Llave Primaria");
 
         btn_Crear.setBackground(new java.awt.Color(244, 143, 177));
         btn_Crear.setFont(new java.awt.Font("Century Gothic", 1, 14));
-        btn_Crear.setForeground(new java.awt.Color(60, 10, 38));
         btn_Crear.setText("Crear");
         btn_Crear.setFocusPainted(false);
         btn_Crear.setPreferredSize(new java.awt.Dimension(125, 44));
         btn_Crear.addActionListener(this::btn_CrearActionPerformed);
 
-        jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        jLabel4.setForeground(new java.awt.Color(92, 29, 64));
+        jLabel4.setFont(new java.awt.Font("Century Gothic", 1, 13));
         jLabel4.setText("Valor Predeterminado:");
 
-        txt_valorPred.setBackground(new java.awt.Color(255, 250, 252));
-        txt_valorPred.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        txt_valorPred.setForeground(new java.awt.Color(60, 10, 38));
+        txt_valorPred.setBackground(new java.awt.Color(255, 245, 249));
+        txt_valorPred.setFont(new java.awt.Font("Century Gothic", 0, 13));
         txt_valorPred.setPreferredSize(new java.awt.Dimension(210, 32));
 
         javax.swing.GroupLayout pnl_CrearLayout = new javax.swing.GroupLayout(pnl_Crear);
@@ -260,15 +247,13 @@ public class Dlg_Campos extends javax.swing.JDialog {
 
         jTabbedPane1.addTab("Crear", pnl_Crear);
 
-        pnl_Modificar.setBackground(new java.awt.Color(255, 238, 244));
+        pnl_Modificar.setBackground(new java.awt.Color(255, 232, 240));
 
-        lbl_ListaModificar.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lbl_ListaModificar.setForeground(new java.awt.Color(92, 29, 64));
+        lbl_ListaModificar.setFont(new java.awt.Font("Century Gothic", 1, 13));
         lbl_ListaModificar.setText("Seleccione un campo:");
 
-        lst_campos.setBackground(new java.awt.Color(255, 250, 252));
-        lst_campos.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lst_campos.setForeground(new java.awt.Color(60, 10, 38));
+        lst_campos.setBackground(new java.awt.Color(255, 245, 249));
+        lst_campos.setFont(new java.awt.Font("Century Gothic", 0, 13));
         lst_campos.setModel(new javax.swing.AbstractListModel<Campo>() {
             @Override
             public int getSize() {
@@ -280,55 +265,46 @@ public class Dlg_Campos extends javax.swing.JDialog {
                 return campos.get(i);
             }
         });
-        lst_campos.setSelectionBackground(new java.awt.Color(248, 187, 208));
-        lst_campos.setSelectionForeground(new java.awt.Color(60, 10, 38));
+        lst_campos.setSelectionBackground(new java.awt.Color(252, 205, 222));
         lst_campos.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         lst_campos.addListSelectionListener(this::lst_camposValueChanged);
         jScrollPane1.setViewportView(lst_campos);
 
-        lbl_Nombre.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lbl_Nombre.setForeground(new java.awt.Color(92, 29, 64));
+        lbl_Nombre.setFont(new java.awt.Font("Century Gothic", 1, 13));
         lbl_Nombre.setText("Nombre:");
 
-        lbl_TipoDato.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lbl_TipoDato.setForeground(new java.awt.Color(92, 29, 64));
+        lbl_TipoDato.setFont(new java.awt.Font("Century Gothic", 1, 13));
         lbl_TipoDato.setText("Tipo Dato:");
 
-        lbl_LongitudMax.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lbl_LongitudMax.setForeground(new java.awt.Color(92, 29, 64));
+        lbl_LongitudMax.setFont(new java.awt.Font("Century Gothic", 1, 13));
         lbl_LongitudMax.setText("Longitud Maxima:");
 
-        lbl_ValoresEnum.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lbl_ValoresEnum.setForeground(new java.awt.Color(92, 29, 64));
+        lbl_ValoresEnum.setFont(new java.awt.Font("Century Gothic", 1, 13));
         lbl_ValoresEnum.setText("Opciones (por coma):");
 
-        txt_nombre.setBackground(new java.awt.Color(255, 250, 252));
-        txt_nombre.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        txt_nombre.setForeground(new java.awt.Color(60, 10, 38));
+        txt_nombre.setBackground(new java.awt.Color(255, 245, 249));
+        txt_nombre.setFont(new java.awt.Font("Century Gothic", 0, 13));
         txt_nombre.setPreferredSize(new java.awt.Dimension(165, 32));
 
         btn_modificar.setBackground(new java.awt.Color(244, 143, 177));
         btn_modificar.setFont(new java.awt.Font("Century Gothic", 1, 14));
-        btn_modificar.setForeground(new java.awt.Color(60, 10, 38));
         btn_modificar.setText("Modificar");
         btn_modificar.setFocusPainted(false);
         btn_modificar.setPreferredSize(new java.awt.Dimension(135, 44));
         btn_modificar.addActionListener(this::btn_modificarActionPerformed);
 
-        cmb_tipoDato.setBackground(new java.awt.Color(255, 250, 252));
-        cmb_tipoDato.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        cmb_tipoDato.setForeground(new java.awt.Color(60, 10, 38));
+        cmb_tipoDato.setBackground(new java.awt.Color(255, 245, 249));
+        cmb_tipoDato.setFont(new java.awt.Font("Century Gothic", 0, 13));
         cmb_tipoDato.setModel(new javax.swing.DefaultComboBoxModel<>(TipoDato.values()));
         cmb_tipoDato.setPreferredSize(new java.awt.Dimension(165, 32));
         cmb_tipoDato.addActionListener(this::cmb_tipoDatoActionPerformed);
 
-        spn_longitudMax.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        spn_longitudMax.setFont(new java.awt.Font("Century Gothic", 0, 13));
         spn_longitudMax.setModel(new javax.swing.SpinnerNumberModel(1, 0, null, 1));
         spn_longitudMax.setPreferredSize(new java.awt.Dimension(165, 32));
 
-        txt_valoresEnum.setBackground(new java.awt.Color(255, 250, 252));
-        txt_valoresEnum.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        txt_valoresEnum.setForeground(new java.awt.Color(60, 10, 38));
+        txt_valoresEnum.setBackground(new java.awt.Color(255, 245, 249));
+        txt_valoresEnum.setFont(new java.awt.Font("Century Gothic", 0, 13));
         txt_valoresEnum.setPreferredSize(new java.awt.Dimension(165, 32));
 
         javax.swing.GroupLayout pnl_ModificarLayout = new javax.swing.GroupLayout(pnl_Modificar);
@@ -389,15 +365,13 @@ public class Dlg_Campos extends javax.swing.JDialog {
 
         jTabbedPane1.addTab("Modificar", pnl_Modificar);
 
-        pnl_Borrar.setBackground(new java.awt.Color(255, 238, 244));
+        pnl_Borrar.setBackground(new java.awt.Color(255, 232, 240));
 
-        lbl_ListaBorrar.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lbl_ListaBorrar.setForeground(new java.awt.Color(92, 29, 64));
+        lbl_ListaBorrar.setFont(new java.awt.Font("Century Gothic", 1, 13));
         lbl_ListaBorrar.setText("Seleccione el campo que desea eliminar:");
 
-        lst_camposBorrar.setBackground(new java.awt.Color(255, 250, 252));
-        lst_camposBorrar.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lst_camposBorrar.setForeground(new java.awt.Color(60, 10, 38));
+        lst_camposBorrar.setBackground(new java.awt.Color(255, 245, 249));
+        lst_camposBorrar.setFont(new java.awt.Font("Century Gothic", 0, 13));
         lst_camposBorrar.setModel(new javax.swing.AbstractListModel<Campo>() {
             @Override
             public int getSize() {
@@ -409,14 +383,12 @@ public class Dlg_Campos extends javax.swing.JDialog {
                 return campos.get(i);
             }
         });
-        lst_camposBorrar.setSelectionBackground(new java.awt.Color(248, 187, 208));
-        lst_camposBorrar.setSelectionForeground(new java.awt.Color(60, 10, 38));
+        lst_camposBorrar.setSelectionBackground(new java.awt.Color(252, 205, 222));
         lst_camposBorrar.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         jScrollPane2.setViewportView(lst_camposBorrar);
 
-        btn_Borrar.setBackground(new java.awt.Color(248, 175, 198));
+        btn_Borrar.setBackground(new java.awt.Color(252, 205, 222));
         btn_Borrar.setFont(new java.awt.Font("Century Gothic", 1, 14));
-        btn_Borrar.setForeground(new java.awt.Color(60, 10, 38));
         btn_Borrar.setText("Borrar");
         btn_Borrar.setFocusPainted(false);
         btn_Borrar.setPreferredSize(new java.awt.Dimension(140, 44));

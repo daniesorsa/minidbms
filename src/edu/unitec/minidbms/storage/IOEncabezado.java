@@ -183,6 +183,7 @@ public class IOEncabezado {
         this.modificado = false;
     }
 
+    // Solucion a distintos argumentos por tipo ENUM
     public void crearCampo(String nombre, TipoDato tipo, int longitudMax, boolean obligatorio, String valorPred, boolean esLlavePrimaria) throws Exception {
         crearCampo(nombre, tipo, longitudMax, obligatorio, valorPred, esLlavePrimaria, null);
     }
@@ -215,7 +216,7 @@ public class IOEncabezado {
         int indice = buscarIndiceCampo(nombreAntiguo);
         ArrayList<String> enumsLimpios = md.validarEnums(nuevoTipo, valoresEnum, "");
         if (nuevoTipo == TipoDato.TEXTO && nuevaLongitud < 1) {
-            throw new Exception("La nueva longitud debe ser al menos 1");
+            throw new Exception("La nueva longitud debe ser de al menos 1");
         }
         if (!nombreAntiguo.equalsIgnoreCase(nuevoNombre)) {
             for (Campo c : md.getCampos()) {
@@ -269,5 +270,9 @@ public class IOEncabezado {
 
     public File getArchivoActual() {
         return archivoActual;
+    }
+    
+    public boolean getModificado() {
+        return modificado;
     }
 }

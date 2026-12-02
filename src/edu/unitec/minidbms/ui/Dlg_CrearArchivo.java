@@ -42,41 +42,33 @@ public class Dlg_CrearArchivo extends javax.swing.JDialog {
         pnl_backgroud.setBackground(new java.awt.Color(255, 232, 240));
 
         lbl_Titulo.setFont(new java.awt.Font("Century Gothic", 1, 19));
-        lbl_Titulo.setForeground(new java.awt.Color(74, 14, 46));
         lbl_Titulo.setText("Crear Nuevo Archivo");
 
-        lbl_Nombre.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lbl_Nombre.setForeground(new java.awt.Color(92, 29, 64));
+        lbl_Nombre.setFont(new java.awt.Font("Century Gothic", 1, 13));
         lbl_Nombre.setText("Nombre:");
 
-        lbl_Carpeta.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lbl_Carpeta.setForeground(new java.awt.Color(92, 29, 64));
+        lbl_Carpeta.setFont(new java.awt.Font("Century Gothic", 1, 13));
         lbl_Carpeta.setText("Carpeta:");
 
-        lbl_PoliticaReutilizacion.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lbl_PoliticaReutilizacion.setForeground(new java.awt.Color(92, 29, 64));
+        lbl_PoliticaReutilizacion.setFont(new java.awt.Font("Century Gothic", 1, 13));
         lbl_PoliticaReutilizacion.setText("Politica de Reutilizacion:");
 
-        fld_nombre.setBackground(new java.awt.Color(255, 250, 252));
-        fld_nombre.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        fld_nombre.setForeground(new java.awt.Color(60, 10, 38));
+        fld_nombre.setBackground(new java.awt.Color(255, 245, 249));
+        fld_nombre.setFont(new java.awt.Font("Century Gothic", 0, 13));
         fld_nombre.setPreferredSize(new java.awt.Dimension(210, 32));
 
         fld_carpeta.setEditable(false);
-        fld_carpeta.setBackground(new java.awt.Color(255, 250, 252));
-        fld_carpeta.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        fld_carpeta.setForeground(new java.awt.Color(60, 10, 38));
+        fld_carpeta.setBackground(new java.awt.Color(255, 245, 249));
+        fld_carpeta.setFont(new java.awt.Font("Century Gothic", 0, 13));
         fld_carpeta.setPreferredSize(new java.awt.Dimension(170, 32));
 
-        cmb_politicaReuti.setBackground(new java.awt.Color(255, 250, 252));
-        cmb_politicaReuti.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        cmb_politicaReuti.setForeground(new java.awt.Color(60, 10, 38));
+        cmb_politicaReuti.setBackground(new java.awt.Color(255, 245, 249));
+        cmb_politicaReuti.setFont(new java.awt.Font("Century Gothic", 0, 13));
         cmb_politicaReuti.setModel(new javax.swing.DefaultComboBoxModel<>(PoliticaDeReutilizacion.values()));
         cmb_politicaReuti.setPreferredSize(new java.awt.Dimension(170, 32));
 
         btn_FileChooser.setBackground(new java.awt.Color(252, 205, 222));
         btn_FileChooser.setFont(new java.awt.Font("Century Gothic", 1, 13));
-        btn_FileChooser.setForeground(new java.awt.Color(60, 10, 38));
         btn_FileChooser.setText("...");
         btn_FileChooser.setFocusPainted(false);
         btn_FileChooser.setPreferredSize(new java.awt.Dimension(42, 32));
@@ -84,15 +76,13 @@ public class Dlg_CrearArchivo extends javax.swing.JDialog {
 
         btn_CrearArchivo.setBackground(new java.awt.Color(244, 143, 177));
         btn_CrearArchivo.setFont(new java.awt.Font("Century Gothic", 1, 14));
-        btn_CrearArchivo.setForeground(new java.awt.Color(60, 10, 38));
         btn_CrearArchivo.setText("Crear");
         btn_CrearArchivo.setFocusPainted(false);
         btn_CrearArchivo.setPreferredSize(new java.awt.Dimension(120, 44));
         btn_CrearArchivo.addActionListener(this::btn_CrearArchivoActionPerformed);
 
-        btn_Cancelar.setBackground(new java.awt.Color(248, 175, 198));
+        btn_Cancelar.setBackground(new java.awt.Color(252, 205, 222));
         btn_Cancelar.setFont(new java.awt.Font("Century Gothic", 1, 14));
-        btn_Cancelar.setForeground(new java.awt.Color(60, 10, 38));
         btn_Cancelar.setText("Cancelar");
         btn_Cancelar.setFocusPainted(false);
         btn_Cancelar.setPreferredSize(new java.awt.Dimension(120, 44));

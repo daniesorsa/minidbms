@@ -69,48 +69,41 @@ public class FormPrincipal extends javax.swing.JFrame {
 
         pnl_Fondo.setBackground(new java.awt.Color(255, 232, 240));
 
-        lbl_Titulo.setFont(new java.awt.Font("Century Gothic", 1, 22));
-        lbl_Titulo.setForeground(new java.awt.Color(74, 14, 46));
+        lbl_Titulo.setFont(new java.awt.Font("Century Gothic", 1, 22)); // NOI18N
         lbl_Titulo.setText("MINI DBMS");
 
-        tab_PanelDeArchivos.setBackground(new java.awt.Color(252, 212, 228));
-        tab_PanelDeArchivos.setForeground(new java.awt.Color(74, 14, 46));
-        tab_PanelDeArchivos.setFont(new java.awt.Font("Century Gothic", 1, 13));
+        tab_PanelDeArchivos.setBackground(new java.awt.Color(255, 232, 240));
+        tab_PanelDeArchivos.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
 
         pnl_Archivo.setBackground(new java.awt.Color(255, 245, 249));
-        pnl_Archivo.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(244, 166, 194), 1, true));
+        pnl_Archivo.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(244, 143, 177), 1, true));
 
-        lbl_Archivo.setFont(new java.awt.Font("Century Gothic", 1, 17));
-        lbl_Archivo.setForeground(new java.awt.Color(92, 29, 64));
+        lbl_Archivo.setFont(new java.awt.Font("Century Gothic", 1, 17)); // NOI18N
         lbl_Archivo.setText("Gestión de Archivos");
 
         btn_CrearArchivo.setBackground(new java.awt.Color(244, 143, 177));
-        btn_CrearArchivo.setFont(new java.awt.Font("Century Gothic", 1, 14));
-        btn_CrearArchivo.setForeground(new java.awt.Color(60, 10, 38));
+        btn_CrearArchivo.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
         btn_CrearArchivo.setText("Crear");
         btn_CrearArchivo.setFocusPainted(false);
         btn_CrearArchivo.setPreferredSize(new java.awt.Dimension(140, 100));
         btn_CrearArchivo.addActionListener(this::btn_CrearArchivoActionPerformed);
 
         btn_AbrirArchivo.setBackground(new java.awt.Color(252, 205, 222));
-        btn_AbrirArchivo.setFont(new java.awt.Font("Century Gothic", 1, 14));
-        btn_AbrirArchivo.setForeground(new java.awt.Color(60, 10, 38));
+        btn_AbrirArchivo.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
         btn_AbrirArchivo.setText("Abrir");
         btn_AbrirArchivo.setFocusPainted(false);
         btn_AbrirArchivo.setPreferredSize(new java.awt.Dimension(140, 100));
         btn_AbrirArchivo.addActionListener(this::btn_AbrirArchivoActionPerformed);
 
         btn_GuardarArchivo.setBackground(new java.awt.Color(252, 205, 222));
-        btn_GuardarArchivo.setFont(new java.awt.Font("Century Gothic", 1, 14));
-        btn_GuardarArchivo.setForeground(new java.awt.Color(60, 10, 38));
+        btn_GuardarArchivo.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
         btn_GuardarArchivo.setText("Guardar");
         btn_GuardarArchivo.setFocusPainted(false);
         btn_GuardarArchivo.setPreferredSize(new java.awt.Dimension(140, 100));
         btn_GuardarArchivo.addActionListener(this::btn_GuardarArchivoActionPerformed);
 
-        btn_CerrarArchivo.setBackground(new java.awt.Color(248, 175, 198));
-        btn_CerrarArchivo.setFont(new java.awt.Font("Century Gothic", 1, 14));
-        btn_CerrarArchivo.setForeground(new java.awt.Color(60, 10, 38));
+        btn_CerrarArchivo.setBackground(new java.awt.Color(252, 205, 222));
+        btn_CerrarArchivo.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
         btn_CerrarArchivo.setText("Cerrar");
         btn_CerrarArchivo.setFocusPainted(false);
         btn_CerrarArchivo.setPreferredSize(new java.awt.Dimension(140, 100));
@@ -153,31 +146,27 @@ public class FormPrincipal extends javax.swing.JFrame {
         tab_PanelDeArchivos.addTab("Archivo", pnl_Archivo);
 
         pnl_Campos.setBackground(new java.awt.Color(255, 245, 249));
-        pnl_Campos.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(244, 166, 194), 1, true));
+        pnl_Campos.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(244, 143, 177), 1, true));
 
-        lbl_Campos.setFont(new java.awt.Font("Century Gothic", 1, 17));
-        lbl_Campos.setForeground(new java.awt.Color(92, 29, 64));
+        lbl_Campos.setFont(new java.awt.Font("Century Gothic", 1, 17)); // NOI18N
         lbl_Campos.setText("Gestión de Campos");
 
         btn_CrearCampo.setBackground(new java.awt.Color(244, 143, 177));
-        btn_CrearCampo.setFont(new java.awt.Font("Century Gothic", 1, 14));
-        btn_CrearCampo.setForeground(new java.awt.Color(60, 10, 38));
+        btn_CrearCampo.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
         btn_CrearCampo.setText("Crear");
         btn_CrearCampo.setFocusPainted(false);
         btn_CrearCampo.setPreferredSize(new java.awt.Dimension(140, 100));
         btn_CrearCampo.addActionListener(this::btn_CrearCampoActionPerformed);
 
         btn_ModificarCampo.setBackground(new java.awt.Color(252, 205, 222));
-        btn_ModificarCampo.setFont(new java.awt.Font("Century Gothic", 1, 14));
-        btn_ModificarCampo.setForeground(new java.awt.Color(60, 10, 38));
+        btn_ModificarCampo.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
         btn_ModificarCampo.setText("Modificar");
         btn_ModificarCampo.setFocusPainted(false);
         btn_ModificarCampo.setPreferredSize(new java.awt.Dimension(140, 100));
         btn_ModificarCampo.addActionListener(this::btn_ModificarCampoActionPerformed);
 
-        btn_BorrarCampo.setBackground(new java.awt.Color(248, 175, 198));
-        btn_BorrarCampo.setFont(new java.awt.Font("Century Gothic", 1, 14));
-        btn_BorrarCampo.setForeground(new java.awt.Color(60, 10, 38));
+        btn_BorrarCampo.setBackground(new java.awt.Color(252, 205, 222));
+        btn_BorrarCampo.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
         btn_BorrarCampo.setText("Borrar");
         btn_BorrarCampo.setFocusPainted(false);
         btn_BorrarCampo.setPreferredSize(new java.awt.Dimension(140, 100));
@@ -215,57 +204,49 @@ public class FormPrincipal extends javax.swing.JFrame {
         tab_PanelDeArchivos.addTab("Campos", pnl_Campos);
 
         pnl_Registros.setBackground(new java.awt.Color(255, 245, 249));
-        pnl_Registros.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(244, 166, 194), 1, true));
+        pnl_Registros.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(244, 143, 177), 1, true));
 
-        lbl_Registros.setFont(new java.awt.Font("Century Gothic", 1, 17));
-        lbl_Registros.setForeground(new java.awt.Color(92, 29, 64));
+        lbl_Registros.setFont(new java.awt.Font("Century Gothic", 1, 17)); // NOI18N
         lbl_Registros.setText("Operaciones de Registros");
 
         btn_IntroducirReg.setBackground(new java.awt.Color(244, 143, 177));
-        btn_IntroducirReg.setFont(new java.awt.Font("Century Gothic", 1, 13));
-        btn_IntroducirReg.setForeground(new java.awt.Color(60, 10, 38));
+        btn_IntroducirReg.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         btn_IntroducirReg.setText("Introducir");
         btn_IntroducirReg.setFocusPainted(false);
         btn_IntroducirReg.setPreferredSize(new java.awt.Dimension(125, 86));
 
         btn_BuscarReg.setBackground(new java.awt.Color(252, 205, 222));
-        btn_BuscarReg.setFont(new java.awt.Font("Century Gothic", 1, 13));
-        btn_BuscarReg.setForeground(new java.awt.Color(60, 10, 38));
+        btn_BuscarReg.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         btn_BuscarReg.setText("Buscar");
         btn_BuscarReg.setFocusPainted(false);
         btn_BuscarReg.setPreferredSize(new java.awt.Dimension(125, 86));
 
         btn_ModificarReg.setBackground(new java.awt.Color(252, 205, 222));
-        btn_ModificarReg.setFont(new java.awt.Font("Century Gothic", 1, 13));
-        btn_ModificarReg.setForeground(new java.awt.Color(60, 10, 38));
+        btn_ModificarReg.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         btn_ModificarReg.setText("Modificar");
         btn_ModificarReg.setFocusPainted(false);
         btn_ModificarReg.setPreferredSize(new java.awt.Dimension(125, 86));
 
-        btn_BorrarReg.setBackground(new java.awt.Color(248, 175, 198));
-        btn_BorrarReg.setFont(new java.awt.Font("Century Gothic", 1, 13));
-        btn_BorrarReg.setForeground(new java.awt.Color(60, 10, 38));
+        btn_BorrarReg.setBackground(new java.awt.Color(252, 205, 222));
+        btn_BorrarReg.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         btn_BorrarReg.setText("Borrar");
         btn_BorrarReg.setFocusPainted(false);
         btn_BorrarReg.setPreferredSize(new java.awt.Dimension(125, 86));
 
         btn_ListarReg.setBackground(new java.awt.Color(252, 205, 222));
-        btn_ListarReg.setFont(new java.awt.Font("Century Gothic", 1, 13));
-        btn_ListarReg.setForeground(new java.awt.Color(60, 10, 38));
+        btn_ListarReg.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         btn_ListarReg.setText("Listar");
         btn_ListarReg.setFocusPainted(false);
         btn_ListarReg.setPreferredSize(new java.awt.Dimension(125, 86));
 
         btn_CargarRegPrueba.setBackground(new java.awt.Color(252, 205, 222));
-        btn_CargarRegPrueba.setFont(new java.awt.Font("Century Gothic", 1, 12));
-        btn_CargarRegPrueba.setForeground(new java.awt.Color(60, 10, 38));
+        btn_CargarRegPrueba.setFont(new java.awt.Font("Century Gothic", 1, 12)); // NOI18N
         btn_CargarRegPrueba.setText("<html><center>Cargar<br>Registros</center></html>");
         btn_CargarRegPrueba.setFocusPainted(false);
         btn_CargarRegPrueba.setPreferredSize(new java.awt.Dimension(125, 86));
 
         btn_CruzarArchivos.setBackground(new java.awt.Color(252, 205, 222));
-        btn_CruzarArchivos.setFont(new java.awt.Font("Century Gothic", 1, 12));
-        btn_CruzarArchivos.setForeground(new java.awt.Color(60, 10, 38));
+        btn_CruzarArchivos.setFont(new java.awt.Font("Century Gothic", 1, 12)); // NOI18N
         btn_CruzarArchivos.setText("<html><center>Cruzar<br>Archivos</center></html>");
         btn_CruzarArchivos.setFocusPainted(false);
         btn_CruzarArchivos.setPreferredSize(new java.awt.Dimension(125, 86));
@@ -316,29 +297,25 @@ public class FormPrincipal extends javax.swing.JFrame {
         tab_PanelDeArchivos.addTab("Registros", pnl_Registros);
 
         pnl_Visualizar.setBackground(new java.awt.Color(255, 245, 249));
-        pnl_Visualizar.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(244, 166, 194), 1, true));
+        pnl_Visualizar.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(244, 143, 177), 1, true));
 
-        lbl_Visualizar.setFont(new java.awt.Font("Century Gothic", 1, 17));
-        lbl_Visualizar.setForeground(new java.awt.Color(92, 29, 64));
+        lbl_Visualizar.setFont(new java.awt.Font("Century Gothic", 1, 17)); // NOI18N
         lbl_Visualizar.setText("Visualizar Estructuras");
 
         btn_ArbolB.setBackground(new java.awt.Color(244, 143, 177));
-        btn_ArbolB.setFont(new java.awt.Font("Century Gothic", 1, 14));
-        btn_ArbolB.setForeground(new java.awt.Color(60, 10, 38));
+        btn_ArbolB.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
         btn_ArbolB.setText("Arbol B");
         btn_ArbolB.setFocusPainted(false);
         btn_ArbolB.setPreferredSize(new java.awt.Dimension(140, 100));
 
         btn_AvailList.setBackground(new java.awt.Color(252, 205, 222));
-        btn_AvailList.setFont(new java.awt.Font("Century Gothic", 1, 14));
-        btn_AvailList.setForeground(new java.awt.Color(60, 10, 38));
+        btn_AvailList.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
         btn_AvailList.setText("Avail List");
         btn_AvailList.setFocusPainted(false);
         btn_AvailList.setPreferredSize(new java.awt.Dimension(140, 100));
 
         btn_Mapa.setBackground(new java.awt.Color(252, 205, 222));
-        btn_Mapa.setFont(new java.awt.Font("Century Gothic", 1, 13));
-        btn_Mapa.setForeground(new java.awt.Color(60, 10, 38));
+        btn_Mapa.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         btn_Mapa.setText("<html><center>Mapa Del<br>Archivo</center></html>");
         btn_Mapa.setFocusPainted(false);
         btn_Mapa.setPreferredSize(new java.awt.Dimension(140, 100));
@@ -375,22 +352,19 @@ public class FormPrincipal extends javax.swing.JFrame {
         tab_PanelDeArchivos.addTab("Visualizar", pnl_Visualizar);
 
         pnl_Exportar.setBackground(new java.awt.Color(255, 245, 249));
-        pnl_Exportar.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(244, 166, 194), 1, true));
+        pnl_Exportar.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(244, 143, 177), 1, true));
 
-        lbl_Exportar.setFont(new java.awt.Font("Century Gothic", 1, 17));
-        lbl_Exportar.setForeground(new java.awt.Color(92, 29, 64));
+        lbl_Exportar.setFont(new java.awt.Font("Century Gothic", 1, 17)); // NOI18N
         lbl_Exportar.setText("Exportar Datos");
 
         btn_JSON.setBackground(new java.awt.Color(244, 143, 177));
-        btn_JSON.setFont(new java.awt.Font("Century Gothic", 1, 15));
-        btn_JSON.setForeground(new java.awt.Color(60, 10, 38));
+        btn_JSON.setFont(new java.awt.Font("Century Gothic", 1, 15)); // NOI18N
         btn_JSON.setText("JSON");
         btn_JSON.setFocusPainted(false);
         btn_JSON.setPreferredSize(new java.awt.Dimension(140, 100));
 
         btn_XML.setBackground(new java.awt.Color(252, 205, 222));
-        btn_XML.setFont(new java.awt.Font("Century Gothic", 1, 15));
-        btn_XML.setForeground(new java.awt.Color(60, 10, 38));
+        btn_XML.setFont(new java.awt.Font("Century Gothic", 1, 15)); // NOI18N
         btn_XML.setText("XML");
         btn_XML.setFocusPainted(false);
         btn_XML.setPreferredSize(new java.awt.Dimension(140, 100));
@@ -424,37 +398,34 @@ public class FormPrincipal extends javax.swing.JFrame {
         tab_PanelDeArchivos.addTab("Exportar", pnl_Exportar);
 
         jPanel1.setBackground(new java.awt.Color(255, 245, 249));
-        jPanel1.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(244, 166, 194), 2, true));
+        jPanel1.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(244, 143, 177), 2, true));
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        jLabel1.setForeground(new java.awt.Color(92, 29, 64));
+        jLabel1.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(255, 0, 102));
         jLabel1.setText("Archivo Actual:");
 
-        txt_archivoAbierto.setBackground(new java.awt.Color(255, 252, 253));
+        txt_archivoAbierto.setEditable(false);
+        txt_archivoAbierto.setBackground(new java.awt.Color(255, 245, 249));
         txt_archivoAbierto.setColumns(18);
-        txt_archivoAbierto.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        txt_archivoAbierto.setForeground(new java.awt.Color(60, 10, 38));
+        txt_archivoAbierto.setFont(new java.awt.Font("Century Gothic", 0, 13)); // NOI18N
+        txt_archivoAbierto.setForeground(new java.awt.Color(255, 0, 153));
         txt_archivoAbierto.setRows(1);
-        txt_archivoAbierto.setDisabledTextColor(new java.awt.Color(74, 14, 46));
-        txt_archivoAbierto.setEnabled(false);
         jScrollPane3.setViewportView(txt_archivoAbierto);
 
-        lbl_CamposAbiertos.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lbl_CamposAbiertos.setForeground(new java.awt.Color(92, 29, 64));
+        lbl_CamposAbiertos.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
+        lbl_CamposAbiertos.setForeground(new java.awt.Color(255, 0, 102));
         lbl_CamposAbiertos.setText("Campos del Archivo:");
 
-        txt_camposAbiertos.setBackground(new java.awt.Color(255, 252, 253));
+        txt_camposAbiertos.setEditable(false);
+        txt_camposAbiertos.setBackground(new java.awt.Color(255, 245, 249));
         txt_camposAbiertos.setColumns(22);
-        txt_camposAbiertos.setFont(new java.awt.Font("Consolas", 0, 13));
-        txt_camposAbiertos.setForeground(new java.awt.Color(60, 10, 38));
+        txt_camposAbiertos.setFont(new java.awt.Font("Century Gothic", 0, 13)); // NOI18N
+        txt_camposAbiertos.setForeground(new java.awt.Color(255, 0, 153));
         txt_camposAbiertos.setRows(8);
-        txt_camposAbiertos.setDisabledTextColor(new java.awt.Color(74, 14, 46));
-        txt_camposAbiertos.setEnabled(false);
         jScrollPane2.setViewportView(txt_camposAbiertos);
 
-        btn_salir.setBackground(new java.awt.Color(248, 175, 198));
-        btn_salir.setFont(new java.awt.Font("Century Gothic", 1, 13));
-        btn_salir.setForeground(new java.awt.Color(60, 10, 38));
+        btn_salir.setBackground(new java.awt.Color(252, 205, 222));
+        btn_salir.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         btn_salir.setText("Salir");
         btn_salir.setFocusPainted(false);
         btn_salir.setPreferredSize(new java.awt.Dimension(120, 42));
@@ -600,9 +571,22 @@ public class FormPrincipal extends javax.swing.JFrame {
 
     private void btn_CerrarArchivoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_CerrarArchivoActionPerformed
         try {
-            gestor.cerrarArchivo();
-            JOptionPane.showMessageDialog(this, "Archivo cerrado con exito!");
-            mostrarMenus(false);
+            if(gestor.getModificado()) {
+                int respuesta = JOptionPane.showConfirmDialog(
+                    this,
+                    "¿Deseas guardar el archivo?",
+                    "Guardado",
+                    JOptionPane.YES_NO_OPTION
+                );
+
+                if (respuesta == JOptionPane.YES_OPTION) {
+                    gestor.guardarArchivo();
+                }
+                gestor.cerrarArchivo();
+                JOptionPane.showMessageDialog(this, "Archivo cerrado con exito!");
+                mostrarMenus(false);
+            }
+            
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al cerrar", JOptionPane.ERROR_MESSAGE);
         }
@@ -634,7 +618,28 @@ public class FormPrincipal extends javax.swing.JFrame {
     }
 
     private void btn_salirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_salirActionPerformed
-        System.exit(0);
+        try {
+            if(gestor.getModificado()) {
+                int respuesta = JOptionPane.showConfirmDialog(
+                    this,
+                    "¿Deseas guardar el archivo?",
+                    "Guardado",
+                    JOptionPane.YES_NO_OPTION
+                );
+
+                if (respuesta == JOptionPane.YES_OPTION) {
+                    gestor.guardarArchivo();
+                    gestor.cerrarArchivo();
+                    JOptionPane.showMessageDialog(this, "Archivo Guardado con exito!");
+                    mostrarMenus(false);
+                }
+            }
+            txt_archivoAbierto.setText("");
+            txt_camposAbiertos.setText("");
+            System.exit(0);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al Guardar", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btn_salirActionPerformed
 
     private void mostrarMenus(boolean b) {

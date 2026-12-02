@@ -61,18 +61,16 @@ public class MetaData {
 
     public ArrayList<String> validarEnums(TipoDato tipoDato, List<String> valoresEnum, String valorPred) {
         ArrayList<String> limpios = new ArrayList<>();
-        if (tipoDato == TipoDato.ENUM) {
-            if (valoresEnum != null) {
-                for (String val : valoresEnum) {
-                    if (val != null && !val.trim().isEmpty()) {
-                        String item = val.trim();
-                        for (String existente : limpios) {
-                            if (existente.equalsIgnoreCase(item)) {
-                                throw new IllegalArgumentException("No se permiten valores duplicados en el ENUM: " + item);
-                            }
+        if (tipoDato == TipoDato.ENUM && valoresEnum != null) {
+            for (String val : valoresEnum) {
+                if (val != null && !val.trim().isEmpty()) {
+                    String item = val.trim();
+                    for (String existente : limpios) {
+                        if (existente.equalsIgnoreCase(item)) {
+                            throw new IllegalArgumentException("No se permiten valores duplicados en el ENUM: " + item);
                         }
-                        limpios.add(item);
                     }
+                    limpios.add(item);
                 }
             }
             if (limpios.isEmpty()) {
