@@ -4,5 +4,6 @@ public enum TipoDato {
     DECIMAL,
     TEXTO,
     FECHA,
-    BOOLEANO
+    BOOLEANO,
+    ENUM
 }
