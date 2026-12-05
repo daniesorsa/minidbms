@@ -169,6 +169,11 @@ public class Dlg_CrearArchivo extends javax.swing.JDialog {
             JOptionPane.showMessageDialog(this, "Nombre esta en blanco!");
             return;
         }
+
+        if (!FormPrincipal.textoSinDelimitador(nombre)) {
+            JOptionPane.showMessageDialog(this, "El nombre no puede contener el símbolo '|'!");
+            return;
+        }
         this.fileDirectory = fld_carpeta.getText();
         if (fileDirectory.isBlank()) {
             JOptionPane.showMessageDialog(this, "Directorio esta en blanco!");

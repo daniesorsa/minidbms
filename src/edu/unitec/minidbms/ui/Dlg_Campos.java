@@ -1,8 +1,19 @@
 package edu.unitec.minidbms.ui;
 
 import edu.unitec.minidbms.modelo.*;
+import edu.unitec.minidbms.storage.IOEncabezado;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
 import java.util.ArrayList;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JSpinner;
+import javax.swing.JTextField;
+import javax.swing.SpinnerNumberModel;
 
 public class Dlg_Campos extends javax.swing.JDialog {
 
@@ -11,6 +22,15 @@ public class Dlg_Campos extends javax.swing.JDialog {
     Campo campoSeleccionado;
     private ArrayList<Campo> campos;
     private static FormPrincipal pariente;
+
+    private JSpinner spnPredEntero;
+    private JSpinner spnPredDecimal;
+    private JComboBox<String> cmbPredBooleano;
+    private JTextField txtPredTexto;
+    private JPanel pnlPredFecha;
+    private JComboBox<Integer> cmbPredDia;
+    private JComboBox<Integer> cmbPredMes;
+    private JComboBox<Integer> cmbPredAnio;
 
     int indiceSeleccionado = -1;
 
@@ -23,12 +43,68 @@ public class Dlg_Campos extends javax.swing.JDialog {
         campos = parent.getArchivo().getMetadataActual().getCampos();
         pariente = parent;
         initComponents();
+        inicializarControlesPred();
         configurarModo(modo);
         actualizarOpcionesCrear();
         actualizarOpcionesModificar();
         this.pack();
         this.setLocationRelativeTo(parent);
         this.setLocation(this.getX() + 35, this.getY() + 30);
+    }
+
+    private void inicializarControlesPred() {
+        Font f = new Font("Century Gothic", Font.PLAIN, 13);
+
+        spnPredEntero = new JSpinner(new SpinnerNumberModel(0, Integer.MIN_VALUE, Integer.MAX_VALUE, 1));
+        spnPredEntero.setEditor(new JSpinner.NumberEditor(spnPredEntero, "#"));
+        spnPredEntero.setFont(f);
+
+        spnPredDecimal = new JSpinner(new SpinnerNumberModel(0.0, -1000000000.0, 1000000000.0, 0.5));
+        spnPredDecimal.setEditor(new JSpinner.NumberEditor(spnPredDecimal, "0.######"));
+        spnPredDecimal.setFont(f);
+
+        cmbPredBooleano = new JComboBox<>(new String[]{"true", "false"});
+        cmbPredBooleano.setFont(f);
+
+        txtPredTexto = new JTextField();
+        txtPredTexto.setFont(f);
+        txtPredTexto.setPreferredSize(new Dimension(240, 32));
+
+        cmbPredDia = new JComboBox<>();
+        cmbPredMes = new JComboBox<>();
+        cmbPredAnio = new JComboBox<>();
+        for (int a = 1950; a <= 2050; a++) {
+            cmbPredAnio.addItem(a);
+        }
+        for (int m = 1; m <= 12; m++) {
+            cmbPredMes.addItem(m);
+        }
+        cmbPredAnio.setSelectedItem(2026);
+        cmbPredMes.setSelectedItem(1);
+        recargarDiasPred();
+        cmbPredMes.addActionListener(e -> recargarDiasPred());
+        cmbPredAnio.addActionListener(e -> recargarDiasPred());
+
+        pnlPredFecha = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
+        pnlPredFecha.setOpaque(false);
+        pnlPredFecha.add(new JLabel("Día:"));
+        pnlPredFecha.add(cmbPredDia);
+        pnlPredFecha.add(new JLabel("Mes:"));
+        pnlPredFecha.add(cmbPredMes);
+        pnlPredFecha.add(new JLabel("Año:"));
+        pnlPredFecha.add(cmbPredAnio);
+    }
+
+    private void recargarDiasPred() {
+        int mes = (Integer) cmbPredMes.getSelectedItem();
+        int anio = (Integer) cmbPredAnio.getSelectedItem();
+        int diaPrevio = (cmbPredDia.getSelectedItem() != null) ? (Integer) cmbPredDia.getSelectedItem() : 1;
+        int maxDias = IOEncabezado.diasEnMes(mes, anio);
+        cmbPredDia.removeAllItems();
+        for (int d = 1; d <= maxDias; d++) {
+            cmbPredDia.addItem(d);
+        }
+        cmbPredDia.setSelectedItem(Math.min(diaPrevio, maxDias));
     }
 
     private void configurarModo(int modo) {
@@ -49,29 +125,110 @@ public class Dlg_Campos extends javax.swing.JDialog {
 
     private void actualizarOpcionesCrear() {
         TipoDato seleccionado = (TipoDato) cmb_tipoDatoCrear.getSelectedItem();
-        boolean esTexto = (seleccionado == TipoDato.TEXTO);
-        boolean esEnum = (seleccionado == TipoDato.ENUM);
-        jLabel3.setVisible(esTexto);
-        spn_longitudMaxCrear.setVisible(esTexto);
-        lbl_ValoresEnumCrear.setVisible(esEnum);
-        txt_valoresEnumCrear.setVisible(esEnum);
+
+        jLabel3.setVisible(false);
+        spn_longitudMaxCrear.setVisible(false);
+        lbl_ValoresEnumCrear.setVisible(false);
+        txt_valoresEnumCrear.setVisible(false);
+
+        if (seleccionado == TipoDato.ENUM || seleccionado == TipoDato.BOOLEANO) {
+            cb_llavePrimaria.setSelected(false);
+            cb_llavePrimaria.setEnabled(false);
+        } else {
+            cb_llavePrimaria.setEnabled(true);
+        }
+
+        if (cb_obligatoria.isSelected() && !cb_llavePrimaria.isSelected()) {
+            jLabel4.setVisible(true);
+            pnl_valorPred.setVisible(true);
+        } else {
+            jLabel4.setVisible(false);
+            pnl_valorPred.setVisible(false);
+        }
+
+        pnl_valorPred.removeAll();
+        switch (seleccionado) {
+            case TEXTO:
+                jLabel3.setVisible(true);
+                spn_longitudMaxCrear.setVisible(true);
+                pnl_valorPred.add(txtPredTexto, BorderLayout.CENTER);
+                break;
+            case ENUM:
+                lbl_ValoresEnumCrear.setVisible(true);
+                txt_valoresEnumCrear.setVisible(true);
+                pnl_valorPred.add(txtPredTexto, BorderLayout.CENTER);
+                break;
+            case ENTERO:
+                pnl_valorPred.add(spnPredEntero, BorderLayout.CENTER);
+                break;
+            case DECIMAL:
+                pnl_valorPred.add(spnPredDecimal, BorderLayout.CENTER);
+                break;
+            case BOOLEANO:
+                pnl_valorPred.add(cmbPredBooleano, BorderLayout.CENTER);
+                break;
+            case FECHA:
+                pnl_valorPred.add(pnlPredFecha, BorderLayout.CENTER);
+                break;
+        }
+
         pnl_Crear.revalidate();
         pnl_Crear.repaint();
+        if (this.isDisplayable()) {
+            this.pack();
+        }
+    }
+
+    private String obtenerValorPredCrear() throws Exception {
+        if (!cb_obligatoria.isSelected() || cb_llavePrimaria.isSelected()) {
+            return "";
+        }
+        TipoDato seleccionado = (TipoDato) cmb_tipoDatoCrear.getSelectedItem();
+        switch (seleccionado) {
+            case ENTERO:
+                spnPredEntero.commitEdit();
+                return spnPredEntero.getValue().toString();
+            case DECIMAL:
+                spnPredDecimal.commitEdit();
+                return spnPredDecimal.getValue().toString();
+            case BOOLEANO:
+                return cmbPredBooleano.getSelectedItem().toString();
+            case FECHA:
+                return String.format(
+                        "%04d-%02d-%02d",
+                        (Integer) cmbPredAnio.getSelectedItem(),
+                        (Integer) cmbPredMes.getSelectedItem(),
+                        (Integer) cmbPredDia.getSelectedItem()
+                );
+            default:
+                return txtPredTexto.getText();
+        }
     }
 
     private void actualizarOpcionesModificar() {
         TipoDato seleccionado = (TipoDato) cmb_tipoDato.getSelectedItem();
-        boolean esTexto = (seleccionado == TipoDato.TEXTO);
-        boolean esEnum = (seleccionado == TipoDato.ENUM);
-        lbl_LongitudMax.setVisible(esTexto);
-        spn_longitudMax.setVisible(esTexto);
-        if (esTexto && ((int) spn_longitudMax.getValue()) < 1) {
-            spn_longitudMax.setValue(1);
+
+        lbl_LongitudMax.setVisible(false);
+        spn_longitudMax.setVisible(false);
+        lbl_ValoresEnum.setVisible(false);
+        txt_valoresEnum.setVisible(false);
+
+        if (seleccionado == TipoDato.TEXTO) {
+            lbl_LongitudMax.setVisible(true);
+            spn_longitudMax.setVisible(true);
+            if (((int) spn_longitudMax.getValue()) < 1) {
+                spn_longitudMax.setValue(1);
+            }
+        } else if (seleccionado == TipoDato.ENUM) {
+            lbl_ValoresEnum.setVisible(true);
+            txt_valoresEnum.setVisible(true);
         }
-        lbl_ValoresEnum.setVisible(esEnum);
-        txt_valoresEnum.setVisible(esEnum);
+
         pnl_Modificar.revalidate();
         pnl_Modificar.repaint();
+        if (this.isDisplayable()) {
+            this.pack();
+        }
     }
 
     private ArrayList<String> extraerListaEnum(String texto) {
@@ -105,7 +262,7 @@ public class Dlg_Campos extends javax.swing.JDialog {
         cb_llavePrimaria = new javax.swing.JCheckBox();
         btn_Crear = new javax.swing.JButton();
         jLabel4 = new javax.swing.JLabel();
-        txt_valorPred = new javax.swing.JTextField();
+        pnl_valorPred = new javax.swing.JPanel();
         pnl_Modificar = new javax.swing.JPanel();
         lbl_ListaModificar = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -166,10 +323,12 @@ public class Dlg_Campos extends javax.swing.JDialog {
         cb_obligatoria.setBackground(new java.awt.Color(255, 232, 240));
         cb_obligatoria.setFont(new java.awt.Font("Century Gothic", 1, 13));
         cb_obligatoria.setText("Obligatoria");
+        cb_obligatoria.addActionListener(this::cb_obligatoriaActionPerformed);
 
         cb_llavePrimaria.setBackground(new java.awt.Color(255, 232, 240));
         cb_llavePrimaria.setFont(new java.awt.Font("Century Gothic", 1, 13));
         cb_llavePrimaria.setText("Llave Primaria");
+        cb_llavePrimaria.addActionListener(this::cb_llavePrimariaActionPerformed);
 
         btn_Crear.setBackground(new java.awt.Color(244, 143, 177));
         btn_Crear.setFont(new java.awt.Font("Century Gothic", 1, 14));
@@ -181,9 +340,9 @@ public class Dlg_Campos extends javax.swing.JDialog {
         jLabel4.setFont(new java.awt.Font("Century Gothic", 1, 13));
         jLabel4.setText("Valor Predeterminado:");
 
-        txt_valorPred.setBackground(new java.awt.Color(255, 245, 249));
-        txt_valorPred.setFont(new java.awt.Font("Century Gothic", 0, 13));
-        txt_valorPred.setPreferredSize(new java.awt.Dimension(210, 32));
+        pnl_valorPred.setOpaque(false);
+        pnl_valorPred.setPreferredSize(new java.awt.Dimension(285, 34));
+        pnl_valorPred.setLayout(new java.awt.BorderLayout());
 
         javax.swing.GroupLayout pnl_CrearLayout = new javax.swing.GroupLayout(pnl_Crear);
         pnl_Crear.setLayout(pnl_CrearLayout);
@@ -201,11 +360,11 @@ public class Dlg_Campos extends javax.swing.JDialog {
                             .addComponent(jLabel4))
                         .addGap(24, 24, 24)
                         .addGroup(pnl_CrearLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(txt_nombreCrear, javax.swing.GroupLayout.DEFAULT_SIZE, 220, Short.MAX_VALUE)
+                            .addComponent(txt_nombreCrear, javax.swing.GroupLayout.DEFAULT_SIZE, 285, Short.MAX_VALUE)
                             .addComponent(cmb_tipoDatoCrear, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(spn_longitudMaxCrear, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(txt_valoresEnumCrear, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(txt_valorPred, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                            .addComponent(pnl_valorPred, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                     .addGroup(pnl_CrearLayout.createSequentialGroup()
                         .addComponent(cb_obligatoria)
                         .addGap(28, 28, 28)
@@ -233,9 +392,9 @@ public class Dlg_Campos extends javax.swing.JDialog {
                     .addComponent(lbl_ValoresEnumCrear)
                     .addComponent(txt_valoresEnumCrear, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(12, 12, 12)
-                .addGroup(pnl_CrearLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addGroup(pnl_CrearLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel4)
-                    .addComponent(txt_valorPred, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(pnl_valorPred, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(16, 16, 16)
                 .addGroup(pnl_CrearLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(cb_obligatoria)
@@ -284,7 +443,7 @@ public class Dlg_Campos extends javax.swing.JDialog {
 
         txt_nombre.setBackground(new java.awt.Color(255, 245, 249));
         txt_nombre.setFont(new java.awt.Font("Century Gothic", 0, 13));
-        txt_nombre.setPreferredSize(new java.awt.Dimension(165, 32));
+        txt_nombre.setPreferredSize(new java.awt.Dimension(240, 32));
 
         btn_modificar.setBackground(new java.awt.Color(244, 143, 177));
         btn_modificar.setFont(new java.awt.Font("Century Gothic", 1, 14));
@@ -296,27 +455,27 @@ public class Dlg_Campos extends javax.swing.JDialog {
         cmb_tipoDato.setBackground(new java.awt.Color(255, 245, 249));
         cmb_tipoDato.setFont(new java.awt.Font("Century Gothic", 0, 13));
         cmb_tipoDato.setModel(new javax.swing.DefaultComboBoxModel<>(TipoDato.values()));
-        cmb_tipoDato.setPreferredSize(new java.awt.Dimension(165, 32));
+        cmb_tipoDato.setPreferredSize(new java.awt.Dimension(240, 32));
         cmb_tipoDato.addActionListener(this::cmb_tipoDatoActionPerformed);
 
         spn_longitudMax.setFont(new java.awt.Font("Century Gothic", 0, 13));
         spn_longitudMax.setModel(new javax.swing.SpinnerNumberModel(1, 0, null, 1));
-        spn_longitudMax.setPreferredSize(new java.awt.Dimension(165, 32));
+        spn_longitudMax.setPreferredSize(new java.awt.Dimension(240, 32));
 
         txt_valoresEnum.setBackground(new java.awt.Color(255, 245, 249));
         txt_valoresEnum.setFont(new java.awt.Font("Century Gothic", 0, 13));
-        txt_valoresEnum.setPreferredSize(new java.awt.Dimension(165, 32));
+        txt_valoresEnum.setPreferredSize(new java.awt.Dimension(240, 32));
 
         javax.swing.GroupLayout pnl_ModificarLayout = new javax.swing.GroupLayout(pnl_Modificar);
         pnl_Modificar.setLayout(pnl_ModificarLayout);
         pnl_ModificarLayout.setHorizontalGroup(
             pnl_ModificarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnl_ModificarLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
+                .addGap(24, 24, 24)
                 .addGroup(pnl_ModificarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lbl_ListaModificar)
                     .addGroup(pnl_ModificarLayout.createSequentialGroup()
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 165, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(24, 24, 24)
                         .addGroup(pnl_ModificarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(btn_modificar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -324,15 +483,15 @@ public class Dlg_Campos extends javax.swing.JDialog {
                                 .addGroup(pnl_ModificarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(lbl_LongitudMax)
                                     .addComponent(lbl_ValoresEnum)
-                                    .addComponent(lbl_Nombre)
+                                    .addComponent(lbl_Nombre, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(lbl_TipoDato))
                                 .addGap(16, 16, 16)
                                 .addGroup(pnl_ModificarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(txt_nombre, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(txt_nombre, javax.swing.GroupLayout.DEFAULT_SIZE, 240, Short.MAX_VALUE)
                                     .addComponent(cmb_tipoDato, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(spn_longitudMax, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(txt_valoresEnum, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))))
-                .addContainerGap(22, Short.MAX_VALUE))
+                .addContainerGap(28, Short.MAX_VALUE))
         );
         pnl_ModificarLayout.setVerticalGroup(
             pnl_ModificarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -434,6 +593,23 @@ public class Dlg_Campos extends javax.swing.JDialog {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private boolean huboCambiosEnCampo(Campo original, String nuevoNombre, TipoDato nuevoTipo, int nuevaLongitud, ArrayList<String> nuevosEnums) {
+        String nombreLimpio = nuevoNombre != null ? nuevoNombre.trim() : "";
+        if (!nombreLimpio.equals(original.getNombre())) {
+            return true;
+        }
+        if (nuevoTipo != original.getTipoDato()) {
+            return true;
+        }
+        if (nuevoTipo == TipoDato.TEXTO && nuevaLongitud != original.getLongitudMax()) {
+            return true;
+        }
+        if (nuevoTipo == TipoDato.ENUM && !nuevosEnums.equals(original.getValoresEnum())) {
+            return true;
+        }
+        return false;
+    }
+
     private void btn_modificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_modificarActionPerformed
         if (indiceSeleccionado == -1 || campoSeleccionado == null) {
             JOptionPane.showMessageDialog(this, "Nada Seleccionado", "Error", JOptionPane.ERROR_MESSAGE);
@@ -442,11 +618,37 @@ public class Dlg_Campos extends javax.swing.JDialog {
         String nuevoNombre = txt_nombre.getText();
         TipoDato td = cmb_tipoDato.getItemAt(cmb_tipoDato.getSelectedIndex());
         int nuevaLongitud = (td == TipoDato.TEXTO) ? (int) spn_longitudMax.getValue() : 0;
-        ArrayList<String> listaEnums = extraerListaEnum(txt_valoresEnum.getText());
+        String textoEnums = txt_valoresEnum.getText();
+        if (!FormPrincipal.textoSinDelimitador(nuevoNombre) || (td == TipoDato.ENUM && !FormPrincipal.textoSinDelimitador(textoEnums))) {
+            JOptionPane.showMessageDialog(this, "No se permite usar el símbolo '|' en los textos.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        ArrayList<String> listaEnums = extraerListaEnum(textoEnums);
+        if (!huboCambiosEnCampo(campoSeleccionado, nuevoNombre, td, nuevaLongitud, listaEnums)) {
+            JOptionPane.showMessageDialog(this, "Campo Sin Modificar");
+            return;
+        }
+        if (campoSeleccionado.getEsLlave()) {
+            if (td == TipoDato.ENUM || td == TipoDato.BOOLEANO) {
+                JOptionPane.showMessageDialog(this, "La llave primaria no puede ser de tipo " + td, "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            int confirmarLlave = JOptionPane.showConfirmDialog(
+                    this,
+                    "¿Desea modificar esta llave primaria?",
+                    "Confirmar modificación",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE
+            );
+            if (confirmarLlave != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
         try {
-            pariente.getArchivo().modificarCampo(campoSeleccionado.getNombre(), nuevoNombre, td, nuevaLongitud, listaEnums);
+            pariente.getArchivo().modificarCampo(campoSeleccionado.getNombre(), nuevoNombre.trim(), td, nuevaLongitud, listaEnums);
             pariente.actualizarVistaCampos();
             JOptionPane.showMessageDialog(this, "Campo modificado con éxito!");
+            this.dispose();
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
@@ -472,6 +674,7 @@ public class Dlg_Campos extends javax.swing.JDialog {
                 pariente.actualizarVistaCampos();
                 JOptionPane.showMessageDialog(this, "Campo eliminado con exito!");
                 lst_camposBorrar.clearSelection();
+                this.dispose();
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
@@ -496,24 +699,42 @@ public class Dlg_Campos extends javax.swing.JDialog {
         String nombre = txt_nombreCrear.getText();
         TipoDato td = cmb_tipoDatoCrear.getItemAt(cmb_tipoDatoCrear.getSelectedIndex());
         int longitud = (td == TipoDato.TEXTO) ? (int) spn_longitudMaxCrear.getValue() : 0;
-        String valorPred = txt_valorPred.getText();
         boolean obligatoria = cb_obligatoria.isSelected();
         boolean LlavePrimaria = cb_llavePrimaria.isSelected();
-        ArrayList<String> listaEnums = extraerListaEnum(txt_valoresEnumCrear.getText());
-        if (obligatoria && valorPred.isBlank()) {
-            JOptionPane.showMessageDialog(this, "Un campo obligatorio requiere un valor predeterminado", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
+        String textoEnums = txt_valoresEnumCrear.getText();
         try {
+            String valorPred = obtenerValorPredCrear();
+            if (!FormPrincipal.textoSinDelimitador(nombre)
+                    || (td == TipoDato.ENUM && !FormPrincipal.textoSinDelimitador(textoEnums))
+                    || !FormPrincipal.textoSinDelimitador(valorPred)) {
+                JOptionPane.showMessageDialog(this, "No se permite usar el símbolo '|' en los textos.", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            if (obligatoria && !LlavePrimaria && valorPred.isBlank()) {
+                JOptionPane.showMessageDialog(this, "Un campo obligatorio requiere un valor predeterminado", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            ArrayList<String> listaEnums = extraerListaEnum(textoEnums);
             pariente.getArchivo().crearCampo(nombre, td, longitud, obligatoria, valorPred, LlavePrimaria, listaEnums);
             pariente.actualizarVistaCampos();
-            JOptionPane.showMessageDialog(this, "Campo agregado con éxito!");
+            String mensaje = LlavePrimaria
+                    ? "Campo agregado con éxito!\nEs llave -> Es obligatoria"
+                    : "Campo agregado con éxito!";
+            JOptionPane.showMessageDialog(this, mensaje);
             this.dispose();
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error de validación", JOptionPane.ERROR_MESSAGE);
         }
         lst_campos.repaint();
     }//GEN-LAST:event_btn_CrearActionPerformed
+
+    private void cb_obligatoriaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cb_obligatoriaActionPerformed
+        actualizarOpcionesCrear();
+    }//GEN-LAST:event_cb_obligatoriaActionPerformed
+
+    private void cb_llavePrimariaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cb_llavePrimariaActionPerformed
+        actualizarOpcionesCrear();
+    }//GEN-LAST:event_cb_llavePrimariaActionPerformed
 
     private void cmb_tipoDatoCrearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmb_tipoDatoCrearActionPerformed
         actualizarOpcionesCrear();
@@ -577,11 +798,11 @@ public class Dlg_Campos extends javax.swing.JDialog {
     private javax.swing.JPanel pnl_Borrar;
     private javax.swing.JPanel pnl_Crear;
     private javax.swing.JPanel pnl_Modificar;
+    private javax.swing.JPanel pnl_valorPred;
     private javax.swing.JSpinner spn_longitudMax;
     private javax.swing.JSpinner spn_longitudMaxCrear;
     private javax.swing.JTextField txt_nombre;
     private javax.swing.JTextField txt_nombreCrear;
-    private javax.swing.JTextField txt_valorPred;
     private javax.swing.JTextField txt_valoresEnum;
     private javax.swing.JTextField txt_valoresEnumCrear;
     // End of variables declaration//GEN-END:variables
