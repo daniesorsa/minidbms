@@ -7,7 +7,9 @@ import java.util.ArrayList;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
 import javax.swing.JSpinner;
-
+import javax.swing.table.DefaultTableModel;
+import edu.unitec.minidbms.storage.IORegistros;
+import java.io.RandomAccessFile;
 public class Dlg_Registros extends javax.swing.JDialog {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Dlg_Registros.class.getName());
@@ -17,7 +19,9 @@ public class Dlg_Registros extends javax.swing.JDialog {
     private ArrayList<String> entradas = new ArrayList<>();
     private int indiceActual = -1;
     private Registro registroGuardado = null;
-
+    private DefaultTableModel tabla = new DefaultTableModel();
+    private IORegistros gestorRegistros;
+    
     public Dlg_Registros(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         if (parent instanceof FormPrincipal) {
@@ -49,12 +53,40 @@ public class Dlg_Registros extends javax.swing.JDialog {
         }
         this.pack();
         this.setLocationRelativeTo(parent);
+        
+        tabla.setColumnCount(0);
+        tabla.setRowCount(0);
+        
+        for (Campo c : campos) {
+            tabla.addColumn(c);
+        }
+        
+        tbl_registros.setModel(tabla);
+        
     }
 
     public Dlg_Registros(FormPrincipal parent, boolean modal) {
         this((java.awt.Frame) parent, modal);
     }
-
+    
+    //Placeholder, luego se lee con el archivo de indices
+    public void recorrerRegistros(){
+        tabla.setRowCount(0);
+        long offset = IOEncabezado.TAM_ENCABEZADO;
+        try (RandomAccessFile raf = new RandomAccessFile(pariente.getArchivo().getArchivoActual(), "rw")) {
+            while(offset < raf.length()){
+                Registro r = IORegistros.leerRegistroEnOffset(raf, offset, campos);
+                tabla.addRow(r.getValores().toArray());
+                raf.seek(offset);
+                offset += raf.readInt();
+            }
+        }
+        catch(Exception ex){
+            System.out.println(ex);
+        }
+        
+    }
+    
     private void asignarCampoActual() throws Exception {
         if (indiceActual < 0 || indiceActual >= campos.size()) {
             return;
@@ -120,7 +152,8 @@ public class Dlg_Registros extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        pnl_fondo = new javax.swing.JPanel();
+        tab_opcionesRegistros = new javax.swing.JTabbedPane();
+        pnl_Introducir = new javax.swing.JPanel();
         lbl_Titulo = new javax.swing.JLabel();
         lbl_ListaCampos = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
@@ -147,11 +180,16 @@ public class Dlg_Registros extends javax.swing.JDialog {
         txt_vistaPrevia = new javax.swing.JTextArea();
         btn_Guardar = new javax.swing.JButton();
         btn_Cancelar = new javax.swing.JButton();
+        pnl_Listar = new javax.swing.JPanel();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        tbl_registros = new javax.swing.JTable();
+        jButton1 = new javax.swing.JButton();
+        jButton2 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Introducir Registro");
 
-        pnl_fondo.setBackground(new java.awt.Color(255, 232, 240));
+        pnl_Introducir.setBackground(new java.awt.Color(255, 232, 240));
 
         lbl_Titulo.setFont(new java.awt.Font("Century Gothic", 1, 18)); // NOI18N
         lbl_Titulo.setText("Introducir Registro");
@@ -172,8 +210,8 @@ public class Dlg_Registros extends javax.swing.JDialog {
                 return campos.get(i);
             }
         });
-        lst_campos.setSelectionBackground(new java.awt.Color(252, 205, 222));
         lst_campos.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        lst_campos.setSelectionBackground(new java.awt.Color(252, 205, 222));
         lst_campos.addListSelectionListener(this::lst_camposValueChanged);
         jScrollPane1.setViewportView(lst_campos);
 
@@ -271,26 +309,26 @@ public class Dlg_Registros extends javax.swing.JDialog {
         btn_Cancelar.setPreferredSize(new java.awt.Dimension(120, 42));
         btn_Cancelar.addActionListener(this::btn_CancelarActionPerformed);
 
-        javax.swing.GroupLayout pnl_fondoLayout = new javax.swing.GroupLayout(pnl_fondo);
-        pnl_fondo.setLayout(pnl_fondoLayout);
-        pnl_fondoLayout.setHorizontalGroup(
-            pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnl_fondoLayout.createSequentialGroup()
+        javax.swing.GroupLayout pnl_IntroducirLayout = new javax.swing.GroupLayout(pnl_Introducir);
+        pnl_Introducir.setLayout(pnl_IntroducirLayout);
+        pnl_IntroducirLayout.setHorizontalGroup(
+            pnl_IntroducirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnl_IntroducirLayout.createSequentialGroup()
                 .addGap(24, 24, 24)
-                .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                .addGroup(pnl_IntroducirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(lbl_Titulo)
                     .addComponent(lbl_VistaPrevia)
-                    .addGroup(pnl_fondoLayout.createSequentialGroup()
-                        .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnl_IntroducirLayout.createSequentialGroup()
+                        .addGroup(pnl_IntroducirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lbl_ListaCampos)
                             .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 185, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(24, 24, 24)
-                        .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(pnl_IntroducirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lbl_CampoActual)
                             .addComponent(cb_dejarVacio)
                             .addComponent(btn_SiguienteCampo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(pnl_fondoLayout.createSequentialGroup()
-                                .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(pnl_IntroducirLayout.createSequentialGroup()
+                                .addGroup(pnl_IntroducirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(lbl_ValorTexto, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(lbl_ValorEntero, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(lbl_ValorDecimal, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -298,59 +336,59 @@ public class Dlg_Registros extends javax.swing.JDialog {
                                     .addComponent(lbl_ValorEnum, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(lbl_ValorFecha, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE))
                                 .addGap(12, 12, 12)
-                                .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(txt_valorTexto, javax.swing.GroupLayout.DEFAULT_SIZE, 230, Short.MAX_VALUE)
+                                .addGroup(pnl_IntroducirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(txt_valorTexto, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(spn_valorEntero, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(spn_valorDecimal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(cmb_valorBooleano, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(cmb_valorEnum, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addGroup(pnl_fondoLayout.createSequentialGroup()
+                                    .addGroup(pnl_IntroducirLayout.createSequentialGroup()
                                         .addComponent(cmb_dia, javax.swing.GroupLayout.PREFERRED_SIZE, 66, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addGap(8, 8, 8)
                                         .addComponent(cmb_mes, javax.swing.GroupLayout.PREFERRED_SIZE, 66, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addGap(8, 8, 8)
-                                        .addComponent(cmb_anio, 0, 82, Short.MAX_VALUE))))))
+                                        .addComponent(cmb_anio, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))))
                     .addComponent(jScrollPane2)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnl_fondoLayout.createSequentialGroup()
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnl_IntroducirLayout.createSequentialGroup()
                         .addComponent(btn_Guardar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(12, 12, 12)
                         .addComponent(btn_Cancelar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(24, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
-        pnl_fondoLayout.setVerticalGroup(
-            pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnl_fondoLayout.createSequentialGroup()
+        pnl_IntroducirLayout.setVerticalGroup(
+            pnl_IntroducirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnl_IntroducirLayout.createSequentialGroup()
                 .addGap(18, 18, 18)
                 .addComponent(lbl_Titulo)
                 .addGap(14, 14, 14)
-                .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addGroup(pnl_IntroducirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lbl_ListaCampos)
                     .addComponent(lbl_CampoActual))
                 .addGap(8, 8, 8)
-                .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(pnl_IntroducirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 185, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(pnl_fondoLayout.createSequentialGroup()
-                        .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addGroup(pnl_IntroducirLayout.createSequentialGroup()
+                        .addGroup(pnl_IntroducirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(lbl_ValorTexto)
                             .addComponent(txt_valorTexto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(10, 10, 10)
-                        .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addGroup(pnl_IntroducirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(lbl_ValorEntero)
                             .addComponent(spn_valorEntero, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(10, 10, 10)
-                        .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addGroup(pnl_IntroducirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(lbl_ValorDecimal)
                             .addComponent(spn_valorDecimal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(10, 10, 10)
-                        .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addGroup(pnl_IntroducirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(lbl_ValorBooleano)
                             .addComponent(cmb_valorBooleano, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(10, 10, 10)
-                        .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addGroup(pnl_IntroducirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(lbl_ValorEnum)
                             .addComponent(cmb_valorEnum, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(10, 10, 10)
-                        .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addGroup(pnl_IntroducirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(lbl_ValorFecha)
                             .addComponent(cmb_dia, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(cmb_mes, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -364,21 +402,69 @@ public class Dlg_Registros extends javax.swing.JDialog {
                 .addGap(6, 6, 6)
                 .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(16, 16, 16)
-                .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addGroup(pnl_IntroducirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btn_Guardar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btn_Cancelar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(18, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
+
+        tab_opcionesRegistros.addTab("Introducir", pnl_Introducir);
+
+        tbl_registros.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane3.setViewportView(tbl_registros);
+
+        jButton1.setText("listar");
+        jButton1.addActionListener(this::jButton1ActionPerformed);
+
+        jButton2.setText("borrar");
+
+        javax.swing.GroupLayout pnl_ListarLayout = new javax.swing.GroupLayout(pnl_Listar);
+        pnl_Listar.setLayout(pnl_ListarLayout);
+        pnl_ListarLayout.setHorizontalGroup(
+            pnl_ListarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnl_ListarLayout.createSequentialGroup()
+                .addGap(53, 53, 53)
+                .addGroup(pnl_ListarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnl_ListarLayout.createSequentialGroup()
+                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(34, 34, 34)
+                        .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 520, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(56, Short.MAX_VALUE))
+        );
+        pnl_ListarLayout.setVerticalGroup(
+            pnl_ListarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnl_ListarLayout.createSequentialGroup()
+                .addGap(48, 48, 48)
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(33, 33, 33)
+                .addGroup(pnl_ListarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jButton1)
+                    .addComponent(jButton2))
+                .addContainerGap(93, Short.MAX_VALUE))
+        );
+
+        tab_opcionesRegistros.addTab("Listar", pnl_Listar);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(pnl_fondo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(tab_opcionesRegistros)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(pnl_fondo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(tab_opcionesRegistros)
         );
 
         pack();
@@ -530,6 +616,10 @@ public class Dlg_Registros extends javax.swing.JDialog {
         this.dispose();
     }//GEN-LAST:event_btn_CancelarActionPerformed
 
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        recorrerRegistros();
+    }//GEN-LAST:event_jButton1ActionPerformed
+
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(() -> new Dlg_Registros(new javax.swing.JFrame(), true).setVisible(true));
     }
@@ -544,8 +634,11 @@ public class Dlg_Registros extends javax.swing.JDialog {
     private javax.swing.JComboBox<Integer> cmb_mes;
     private javax.swing.JComboBox<String> cmb_valorBooleano;
     private javax.swing.JComboBox<String> cmb_valorEnum;
+    private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButton2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JLabel lbl_CampoActual;
     private javax.swing.JLabel lbl_ListaCampos;
     private javax.swing.JLabel lbl_Titulo;
@@ -557,9 +650,12 @@ public class Dlg_Registros extends javax.swing.JDialog {
     private javax.swing.JLabel lbl_ValorTexto;
     private javax.swing.JLabel lbl_VistaPrevia;
     private javax.swing.JList<Campo> lst_campos;
-    private javax.swing.JPanel pnl_fondo;
+    private javax.swing.JPanel pnl_Introducir;
+    private javax.swing.JPanel pnl_Listar;
     private javax.swing.JSpinner spn_valorDecimal;
     private javax.swing.JSpinner spn_valorEntero;
+    private javax.swing.JTabbedPane tab_opcionesRegistros;
+    private javax.swing.JTable tbl_registros;
     private javax.swing.JTextField txt_valorTexto;
     private javax.swing.JTextArea txt_vistaPrevia;
     // End of variables declaration//GEN-END:variables
