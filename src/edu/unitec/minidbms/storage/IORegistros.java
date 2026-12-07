@@ -71,11 +71,22 @@ public class IORegistros {
             int longitud = raf.readInt();
             boolean activo = raf.readBoolean();
             if(activo){
+                Registro eliminado = leerRegistroEnOffset(raf,offset,md.getCampos());
+                
+                gestorAvailList.liberarEspacio(raf, md, offset, longitud);
+                md.setRegistrosActivos(md.getRegistrosActivos() - 1);
+                
+                ioEncabezado.setModificado(true);
+                
+                eliminado.setActivo(false);
+                
+                return eliminado;
                 
             }
-            md.setRegistrosActivos(md.getRegistrosActivos() - 1);
+            else{
+                throw new Exception("El registro ya esta eliminado");
+            }
         }
-        return null;
     }
     
     public static byte[] serializarDatos(ArrayList<Campo> campos, ArrayList<Object> valores) {
