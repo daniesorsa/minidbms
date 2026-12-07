@@ -245,6 +245,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_BuscarRegistro.setText("Buscar");
         btn_BuscarRegistro.setFocusPainted(false);
         btn_BuscarRegistro.setPreferredSize(new java.awt.Dimension(140, 100));
+        btn_BuscarRegistro.addActionListener(this::btn_BuscarRegistroActionPerformed);
 
         btn_ModificarRegistro.setBackground(new java.awt.Color(252, 205, 222));
         btn_ModificarRegistro.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
@@ -264,6 +265,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_ListarRegistro.setText("Listar");
         btn_ListarRegistro.setFocusPainted(false);
         btn_ListarRegistro.setPreferredSize(new java.awt.Dimension(140, 100));
+        btn_ListarRegistro.addActionListener(this::btn_ListarRegistroActionPerformed);
 
         btn_CargarRegistroPrueba.setBackground(new java.awt.Color(252, 205, 222));
         btn_CargarRegistroPrueba.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
@@ -656,7 +658,7 @@ public class FormPrincipal extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "El archivo debe tener una llave primaria antes de agregar registros.", "Advertencia", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        Dlg_Registros dlg = new Dlg_Registros(this, true);
+        Dlg_Registros dlg = new Dlg_Registros(this, true,0);
         dlg.setVisible(true);
         listar();
         if (dlg.getRegistroGuardado() != null) {
@@ -756,6 +758,16 @@ public class FormPrincipal extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al Guardar", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btn_salirActionPerformed
+
+    private void btn_BuscarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_BuscarRegistroActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btn_BuscarRegistroActionPerformed
+
+    private void btn_ListarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ListarRegistroActionPerformed
+        Dlg_Registros dlg = new Dlg_Registros(this,true,1);
+        dlg.setVisible(true);
+        listar();
+    }//GEN-LAST:event_btn_ListarRegistroActionPerformed
 
     private void mostrarMenus(boolean b) {
         if (!b) {
