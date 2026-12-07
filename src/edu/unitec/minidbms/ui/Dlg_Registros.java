@@ -19,7 +19,12 @@ public class Dlg_Registros extends javax.swing.JDialog {
     private ArrayList<String> entradas = new ArrayList<>();
     private int indiceActual = -1;
     private Registro registroGuardado = null;
-    private DefaultTableModel tabla = new DefaultTableModel();
+    private DefaultTableModel tabla = new DefaultTableModel(){
+        @Override
+        public boolean isCellEditable(int row, int collumn){
+            return false;
+        }
+    };
     private IORegistros gestorRegistros;
     
     public Dlg_Registros(java.awt.Frame parent, boolean modal) {
@@ -183,11 +188,14 @@ public class Dlg_Registros extends javax.swing.JDialog {
         pnl_Listar = new javax.swing.JPanel();
         jScrollPane3 = new javax.swing.JScrollPane();
         tbl_registros = new javax.swing.JTable();
-        jButton1 = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
+        btn_listarRegistros = new javax.swing.JButton();
+        btn_borrarRegistro = new javax.swing.JButton();
+        lbl_Titulo1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Introducir Registro");
+
+        tab_opcionesRegistros.setBackground(new java.awt.Color(255, 232, 240));
 
         pnl_Introducir.setBackground(new java.awt.Color(255, 232, 240));
 
@@ -410,6 +418,8 @@ public class Dlg_Registros extends javax.swing.JDialog {
 
         tab_opcionesRegistros.addTab("Introducir", pnl_Introducir);
 
+        pnl_Listar.setBackground(new java.awt.Color(255, 232, 240));
+
         tbl_registros.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
@@ -423,35 +433,42 @@ public class Dlg_Registros extends javax.swing.JDialog {
         ));
         jScrollPane3.setViewportView(tbl_registros);
 
-        jButton1.setText("listar");
-        jButton1.addActionListener(this::jButton1ActionPerformed);
+        btn_listarRegistros.setText("Listar");
+        btn_listarRegistros.addActionListener(this::btn_listarRegistrosActionPerformed);
 
-        jButton2.setText("borrar");
+        btn_borrarRegistro.setText("Borrar");
+        btn_borrarRegistro.addActionListener(this::btn_borrarRegistroActionPerformed);
+
+        lbl_Titulo1.setFont(new java.awt.Font("Century Gothic", 1, 18)); // NOI18N
+        lbl_Titulo1.setText("Borrar Registro");
 
         javax.swing.GroupLayout pnl_ListarLayout = new javax.swing.GroupLayout(pnl_Listar);
         pnl_Listar.setLayout(pnl_ListarLayout);
         pnl_ListarLayout.setHorizontalGroup(
             pnl_ListarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnl_ListarLayout.createSequentialGroup()
-                .addGap(53, 53, 53)
+                .addGap(35, 35, 35)
                 .addGroup(pnl_ListarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(pnl_ListarLayout.createSequentialGroup()
-                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(34, 34, 34)
-                        .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 520, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(56, Short.MAX_VALUE))
+                        .addComponent(btn_listarRegistros, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(38, 38, 38)
+                        .addComponent(btn_borrarRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 520, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lbl_Titulo1, javax.swing.GroupLayout.PREFERRED_SIZE, 149, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(74, Short.MAX_VALUE))
         );
         pnl_ListarLayout.setVerticalGroup(
             pnl_ListarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnl_ListarLayout.createSequentialGroup()
-                .addGap(48, 48, 48)
+                .addGap(19, 19, 19)
+                .addComponent(lbl_Titulo1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(33, 33, 33)
                 .addGroup(pnl_ListarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton1)
-                    .addComponent(jButton2))
-                .addContainerGap(93, Short.MAX_VALUE))
+                    .addComponent(btn_listarRegistros)
+                    .addComponent(btn_borrarRegistro))
+                .addContainerGap(113, Short.MAX_VALUE))
         );
 
         tab_opcionesRegistros.addTab("Listar", pnl_Listar);
@@ -464,7 +481,7 @@ public class Dlg_Registros extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(tab_opcionesRegistros)
+            .addComponent(tab_opcionesRegistros, javax.swing.GroupLayout.DEFAULT_SIZE, 654, Short.MAX_VALUE)
         );
 
         pack();
@@ -616,9 +633,39 @@ public class Dlg_Registros extends javax.swing.JDialog {
         this.dispose();
     }//GEN-LAST:event_btn_CancelarActionPerformed
 
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+    private void btn_listarRegistrosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_listarRegistrosActionPerformed
         recorrerRegistros();
-    }//GEN-LAST:event_jButton1ActionPerformed
+    }//GEN-LAST:event_btn_listarRegistrosActionPerformed
+
+    private void btn_borrarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_borrarRegistroActionPerformed
+        int indice = tbl_registros.getSelectedRow();
+        if (indice == -1) {
+            JOptionPane.showMessageDialog(this, "Ningun registro seleccionado", "Error al borrar", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        String llavePrimaria = (String) tbl_registros.getModel().getValueAt(indice, 0);
+        System.out.println(llavePrimaria);
+        
+        //Placeholder secuencial para encontrar offset
+        long offset = IOEncabezado.TAM_ENCABEZADO;
+        try (RandomAccessFile raf = new RandomAccessFile(pariente.getArchivo().getArchivoActual(), "rw")) {
+            for (int i = 0; i < indice; i++) {
+                raf.seek(offset);
+                offset += raf.readInt();
+            }
+        }
+        catch(Exception ex){
+            System.out.println(ex);
+        }
+        
+        try{
+            Registro registroBorrado = pariente.getArchivoDatos().borrarRegistro(offset);
+        }
+        catch(Exception ex){
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al borrar", JOptionPane.ERROR_MESSAGE);
+        }
+        
+    }//GEN-LAST:event_btn_borrarRegistroActionPerformed
 
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(() -> new Dlg_Registros(new javax.swing.JFrame(), true).setVisible(true));
@@ -628,20 +675,21 @@ public class Dlg_Registros extends javax.swing.JDialog {
     private javax.swing.JButton btn_Cancelar;
     private javax.swing.JButton btn_Guardar;
     private javax.swing.JButton btn_SiguienteCampo;
+    private javax.swing.JButton btn_borrarRegistro;
+    private javax.swing.JButton btn_listarRegistros;
     private javax.swing.JCheckBox cb_dejarVacio;
     private javax.swing.JComboBox<Integer> cmb_anio;
     private javax.swing.JComboBox<Integer> cmb_dia;
     private javax.swing.JComboBox<Integer> cmb_mes;
     private javax.swing.JComboBox<String> cmb_valorBooleano;
     private javax.swing.JComboBox<String> cmb_valorEnum;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JLabel lbl_CampoActual;
     private javax.swing.JLabel lbl_ListaCampos;
     private javax.swing.JLabel lbl_Titulo;
+    private javax.swing.JLabel lbl_Titulo1;
     private javax.swing.JLabel lbl_ValorBooleano;
     private javax.swing.JLabel lbl_ValorDecimal;
     private javax.swing.JLabel lbl_ValorEntero;

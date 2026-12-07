@@ -63,6 +63,21 @@ public class IORegistros {
         return insertado;
     }
 
+    public Registro borrarRegistro(long offset) throws Exception{
+        MetaData md = ioEncabezado.getMetadataActual();
+        File archivo = ioEncabezado.getArchivoActual();
+        try (RandomAccessFile raf = new RandomAccessFile(archivo, "rw")) {
+            raf.seek(offset);
+            int longitud = raf.readInt();
+            boolean activo = raf.readBoolean();
+            if(activo){
+                
+            }
+            md.setRegistrosActivos(md.getRegistrosActivos() - 1);
+        }
+        return null;
+    }
+    
     public static byte[] serializarDatos(ArrayList<Campo> campos, ArrayList<Object> valores) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < campos.size(); i++) {
