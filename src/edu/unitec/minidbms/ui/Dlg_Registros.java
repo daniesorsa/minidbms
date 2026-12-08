@@ -219,11 +219,19 @@ public class Dlg_Registros extends javax.swing.JDialog {
         tbl_registros = new javax.swing.JTable();
         btn_borrarRegistro = new javax.swing.JButton();
         lbl_Titulo1 = new javax.swing.JLabel();
+        pnl_Modificar = new javax.swing.JPanel();
+        lbl_Titulo2 = new javax.swing.JLabel();
+        jScrollPane4 = new javax.swing.JScrollPane();
+        tbl_registros1 = new javax.swing.JTable();
+        lbl_campo = new javax.swing.JLabel();
+        lbl_tipo = new javax.swing.JLabel();
+        lbl_longitudMax = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Introducir Registro");
 
         tab_opcionesRegistros.setBackground(new java.awt.Color(255, 232, 240));
+        tab_opcionesRegistros.setEnabled(false);
 
         pnl_Introducir.setBackground(new java.awt.Color(255, 232, 240));
 
@@ -448,6 +456,7 @@ public class Dlg_Registros extends javax.swing.JDialog {
 
         pnl_Borrar.setBackground(new java.awt.Color(255, 232, 240));
 
+        tbl_registros.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
         tbl_registros.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
@@ -494,6 +503,62 @@ public class Dlg_Registros extends javax.swing.JDialog {
         );
 
         tab_opcionesRegistros.addTab("Borrar", pnl_Borrar);
+
+        pnl_Modificar.setBackground(new java.awt.Color(255, 232, 240));
+
+        lbl_Titulo2.setFont(new java.awt.Font("Century Gothic", 1, 18)); // NOI18N
+        lbl_Titulo2.setText("Modificar Registro");
+
+        tbl_registros1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane4.setViewportView(tbl_registros1);
+
+        lbl_campo.setText("Campo:");
+
+        lbl_tipo.setText("Tipo:");
+
+        lbl_longitudMax.setText("Longitud Maxima:");
+
+        javax.swing.GroupLayout pnl_ModificarLayout = new javax.swing.GroupLayout(pnl_Modificar);
+        pnl_Modificar.setLayout(pnl_ModificarLayout);
+        pnl_ModificarLayout.setHorizontalGroup(
+            pnl_ModificarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnl_ModificarLayout.createSequentialGroup()
+                .addGap(35, 35, 35)
+                .addGroup(pnl_ModificarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 520, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lbl_Titulo2, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lbl_campo, javax.swing.GroupLayout.PREFERRED_SIZE, 72, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lbl_tipo, javax.swing.GroupLayout.PREFERRED_SIZE, 72, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lbl_longitudMax, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(74, Short.MAX_VALUE))
+        );
+        pnl_ModificarLayout.setVerticalGroup(
+            pnl_ModificarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnl_ModificarLayout.createSequentialGroup()
+                .addGap(24, 24, 24)
+                .addComponent(lbl_Titulo2)
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 222, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(26, 26, 26)
+                .addComponent(lbl_campo)
+                .addGap(26, 26, 26)
+                .addComponent(lbl_tipo)
+                .addGap(26, 26, 26)
+                .addComponent(lbl_longitudMax)
+                .addContainerGap(225, Short.MAX_VALUE))
+        );
+
+        tab_opcionesRegistros.addTab("Modificar", pnl_Modificar);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -705,10 +770,12 @@ public class Dlg_Registros extends javax.swing.JDialog {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JScrollPane jScrollPane4;
     private javax.swing.JLabel lbl_CampoActual;
     private javax.swing.JLabel lbl_ListaCampos;
     private javax.swing.JLabel lbl_Titulo;
     private javax.swing.JLabel lbl_Titulo1;
+    private javax.swing.JLabel lbl_Titulo2;
     private javax.swing.JLabel lbl_ValorBooleano;
     private javax.swing.JLabel lbl_ValorDecimal;
     private javax.swing.JLabel lbl_ValorEntero;
@@ -716,13 +783,18 @@ public class Dlg_Registros extends javax.swing.JDialog {
     private javax.swing.JLabel lbl_ValorFecha;
     private javax.swing.JLabel lbl_ValorTexto;
     private javax.swing.JLabel lbl_VistaPrevia;
+    private javax.swing.JLabel lbl_campo;
+    private javax.swing.JLabel lbl_longitudMax;
+    private javax.swing.JLabel lbl_tipo;
     private javax.swing.JList<Campo> lst_campos;
     private javax.swing.JPanel pnl_Borrar;
     private javax.swing.JPanel pnl_Introducir;
+    private javax.swing.JPanel pnl_Modificar;
     private javax.swing.JSpinner spn_valorDecimal;
     private javax.swing.JSpinner spn_valorEntero;
     private javax.swing.JTabbedPane tab_opcionesRegistros;
     private javax.swing.JTable tbl_registros;
+    private javax.swing.JTable tbl_registros1;
     private javax.swing.JTextField txt_valorTexto;
     private javax.swing.JTextArea txt_vistaPrevia;
     // End of variables declaration//GEN-END:variables
