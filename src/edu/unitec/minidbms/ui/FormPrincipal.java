@@ -810,7 +810,8 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_BorrarRegistroActionPerformed
 
     private void btn_ListarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ListarActionPerformed
-        // TODO add your handling code here:
+        Dlg_Campos menuCampos = new Dlg_Campos(this, true, 3);
+        menuCampos.setVisible(true);
     }//GEN-LAST:event_btn_ListarActionPerformed
 
     private void mostrarMenus(boolean b) {

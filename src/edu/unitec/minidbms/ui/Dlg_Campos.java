@@ -112,14 +112,31 @@ public class Dlg_Campos extends javax.swing.JDialog {
             setTitle("Crear Campo");
             jTabbedPane1.remove(pnl_Modificar);
             jTabbedPane1.remove(pnl_Borrar);
+            jTabbedPane1.remove(pnl_Listar);
         } else if (modo == 1) {
             setTitle("Modificar Campo");
             jTabbedPane1.remove(pnl_Crear);
             jTabbedPane1.remove(pnl_Borrar);
+            jTabbedPane1.remove(pnl_Listar);
         } else if (modo == 2) {
             setTitle("Borrar Campo");
             jTabbedPane1.remove(pnl_Crear);
             jTabbedPane1.remove(pnl_Modificar);
+            jTabbedPane1.remove(pnl_Listar);
+        } else if (modo == 3){
+            setTitle("Borrar Campo");
+            jTabbedPane1.remove(pnl_Crear);
+            jTabbedPane1.remove(pnl_Borrar);
+            jTabbedPane1.remove(pnl_Modificar);
+            for (Campo c : campos) {
+                ((javax.swing.table.DefaultTableModel)tbl_Campos.getModel()).addRow(new Object[]{c.getNombre(),
+                    c.getTipoDato(),
+                    (c.getTipoDato() == TipoDato.TEXTO) ? c.getLongitudMax() : "-",
+                    c.getEsLlave(),
+                    c.isObligatorio(),
+                    c.isObligatorio() ? c.getValorPred() : "-"});
+                System.out.println(c.getValorPred());
+            }
         }
     }
 
@@ -281,63 +298,66 @@ public class Dlg_Campos extends javax.swing.JDialog {
         jScrollPane2 = new javax.swing.JScrollPane();
         lst_camposBorrar = new javax.swing.JList<>();
         btn_Borrar = new javax.swing.JButton();
+        pnl_Listar = new javax.swing.JPanel();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        tbl_Campos = new javax.swing.JTable();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Campos");
 
         jTabbedPane1.setBackground(new java.awt.Color(255, 232, 240));
-        jTabbedPane1.setFont(new java.awt.Font("Century Gothic", 1, 13));
+        jTabbedPane1.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
 
         pnl_Crear.setBackground(new java.awt.Color(255, 232, 240));
 
-        jLabel1.setFont(new java.awt.Font("Century Gothic", 1, 13));
+        jLabel1.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         jLabel1.setText("Nombre:");
 
-        jLabel2.setFont(new java.awt.Font("Century Gothic", 1, 13));
+        jLabel2.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         jLabel2.setText("Tipo Dato:");
 
-        jLabel3.setFont(new java.awt.Font("Century Gothic", 1, 13));
+        jLabel3.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         jLabel3.setText("Longitud Maxima:");
 
-        lbl_ValoresEnumCrear.setFont(new java.awt.Font("Century Gothic", 1, 13));
+        lbl_ValoresEnumCrear.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         lbl_ValoresEnumCrear.setText("Opciones (por coma):");
 
         txt_nombreCrear.setBackground(new java.awt.Color(255, 245, 249));
-        txt_nombreCrear.setFont(new java.awt.Font("Century Gothic", 0, 13));
+        txt_nombreCrear.setFont(new java.awt.Font("Century Gothic", 0, 13)); // NOI18N
         txt_nombreCrear.setPreferredSize(new java.awt.Dimension(210, 32));
 
         cmb_tipoDatoCrear.setBackground(new java.awt.Color(255, 245, 249));
-        cmb_tipoDatoCrear.setFont(new java.awt.Font("Century Gothic", 0, 13));
+        cmb_tipoDatoCrear.setFont(new java.awt.Font("Century Gothic", 0, 13)); // NOI18N
         cmb_tipoDatoCrear.setModel(new javax.swing.DefaultComboBoxModel<>(TipoDato.values()));
         cmb_tipoDatoCrear.setPreferredSize(new java.awt.Dimension(210, 32));
         cmb_tipoDatoCrear.addActionListener(this::cmb_tipoDatoCrearActionPerformed);
 
-        spn_longitudMaxCrear.setFont(new java.awt.Font("Century Gothic", 0, 13));
+        spn_longitudMaxCrear.setFont(new java.awt.Font("Century Gothic", 0, 13)); // NOI18N
         spn_longitudMaxCrear.setModel(new javax.swing.SpinnerNumberModel(1, 1, null, 1));
         spn_longitudMaxCrear.setPreferredSize(new java.awt.Dimension(210, 32));
 
         txt_valoresEnumCrear.setBackground(new java.awt.Color(255, 245, 249));
-        txt_valoresEnumCrear.setFont(new java.awt.Font("Century Gothic", 0, 13));
+        txt_valoresEnumCrear.setFont(new java.awt.Font("Century Gothic", 0, 13)); // NOI18N
         txt_valoresEnumCrear.setPreferredSize(new java.awt.Dimension(210, 32));
 
         cb_obligatoria.setBackground(new java.awt.Color(255, 232, 240));
-        cb_obligatoria.setFont(new java.awt.Font("Century Gothic", 1, 13));
+        cb_obligatoria.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         cb_obligatoria.setText("Obligatoria");
         cb_obligatoria.addActionListener(this::cb_obligatoriaActionPerformed);
 
         cb_llavePrimaria.setBackground(new java.awt.Color(255, 232, 240));
-        cb_llavePrimaria.setFont(new java.awt.Font("Century Gothic", 1, 13));
+        cb_llavePrimaria.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         cb_llavePrimaria.setText("Llave Primaria");
         cb_llavePrimaria.addActionListener(this::cb_llavePrimariaActionPerformed);
 
         btn_Crear.setBackground(new java.awt.Color(244, 143, 177));
-        btn_Crear.setFont(new java.awt.Font("Century Gothic", 1, 14));
+        btn_Crear.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
         btn_Crear.setText("Crear");
         btn_Crear.setFocusPainted(false);
         btn_Crear.setPreferredSize(new java.awt.Dimension(125, 44));
         btn_Crear.addActionListener(this::btn_CrearActionPerformed);
 
-        jLabel4.setFont(new java.awt.Font("Century Gothic", 1, 13));
+        jLabel4.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         jLabel4.setText("Valor Predeterminado:");
 
         pnl_valorPred.setOpaque(false);
@@ -360,7 +380,7 @@ public class Dlg_Campos extends javax.swing.JDialog {
                             .addComponent(jLabel4))
                         .addGap(24, 24, 24)
                         .addGroup(pnl_CrearLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(txt_nombreCrear, javax.swing.GroupLayout.DEFAULT_SIZE, 285, Short.MAX_VALUE)
+                            .addComponent(txt_nombreCrear, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(cmb_tipoDatoCrear, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(spn_longitudMaxCrear, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(txt_valoresEnumCrear, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -401,18 +421,18 @@ public class Dlg_Campos extends javax.swing.JDialog {
                     .addComponent(cb_llavePrimaria))
                 .addGap(18, 18, 18)
                 .addComponent(btn_Crear, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(22, Short.MAX_VALUE))
+                .addContainerGap(24, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Crear", pnl_Crear);
 
         pnl_Modificar.setBackground(new java.awt.Color(255, 232, 240));
 
-        lbl_ListaModificar.setFont(new java.awt.Font("Century Gothic", 1, 13));
+        lbl_ListaModificar.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         lbl_ListaModificar.setText("Seleccione un campo:");
 
         lst_campos.setBackground(new java.awt.Color(255, 245, 249));
-        lst_campos.setFont(new java.awt.Font("Century Gothic", 0, 13));
+        lst_campos.setFont(new java.awt.Font("Century Gothic", 0, 13)); // NOI18N
         lst_campos.setModel(new javax.swing.AbstractListModel<Campo>() {
             @Override
             public int getSize() {
@@ -429,41 +449,41 @@ public class Dlg_Campos extends javax.swing.JDialog {
         lst_campos.addListSelectionListener(this::lst_camposValueChanged);
         jScrollPane1.setViewportView(lst_campos);
 
-        lbl_Nombre.setFont(new java.awt.Font("Century Gothic", 1, 13));
+        lbl_Nombre.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         lbl_Nombre.setText("Nombre:");
 
-        lbl_TipoDato.setFont(new java.awt.Font("Century Gothic", 1, 13));
+        lbl_TipoDato.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         lbl_TipoDato.setText("Tipo Dato:");
 
-        lbl_LongitudMax.setFont(new java.awt.Font("Century Gothic", 1, 13));
+        lbl_LongitudMax.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         lbl_LongitudMax.setText("Longitud Maxima:");
 
-        lbl_ValoresEnum.setFont(new java.awt.Font("Century Gothic", 1, 13));
+        lbl_ValoresEnum.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         lbl_ValoresEnum.setText("Opciones (por coma):");
 
         txt_nombre.setBackground(new java.awt.Color(255, 245, 249));
-        txt_nombre.setFont(new java.awt.Font("Century Gothic", 0, 13));
+        txt_nombre.setFont(new java.awt.Font("Century Gothic", 0, 13)); // NOI18N
         txt_nombre.setPreferredSize(new java.awt.Dimension(240, 32));
 
         btn_modificar.setBackground(new java.awt.Color(244, 143, 177));
-        btn_modificar.setFont(new java.awt.Font("Century Gothic", 1, 14));
+        btn_modificar.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
         btn_modificar.setText("Modificar");
         btn_modificar.setFocusPainted(false);
         btn_modificar.setPreferredSize(new java.awt.Dimension(135, 44));
         btn_modificar.addActionListener(this::btn_modificarActionPerformed);
 
         cmb_tipoDato.setBackground(new java.awt.Color(255, 245, 249));
-        cmb_tipoDato.setFont(new java.awt.Font("Century Gothic", 0, 13));
+        cmb_tipoDato.setFont(new java.awt.Font("Century Gothic", 0, 13)); // NOI18N
         cmb_tipoDato.setModel(new javax.swing.DefaultComboBoxModel<>(TipoDato.values()));
         cmb_tipoDato.setPreferredSize(new java.awt.Dimension(240, 32));
         cmb_tipoDato.addActionListener(this::cmb_tipoDatoActionPerformed);
 
-        spn_longitudMax.setFont(new java.awt.Font("Century Gothic", 0, 13));
+        spn_longitudMax.setFont(new java.awt.Font("Century Gothic", 0, 13)); // NOI18N
         spn_longitudMax.setModel(new javax.swing.SpinnerNumberModel(1, 0, null, 1));
         spn_longitudMax.setPreferredSize(new java.awt.Dimension(240, 32));
 
         txt_valoresEnum.setBackground(new java.awt.Color(255, 245, 249));
-        txt_valoresEnum.setFont(new java.awt.Font("Century Gothic", 0, 13));
+        txt_valoresEnum.setFont(new java.awt.Font("Century Gothic", 0, 13)); // NOI18N
         txt_valoresEnum.setPreferredSize(new java.awt.Dimension(240, 32));
 
         javax.swing.GroupLayout pnl_ModificarLayout = new javax.swing.GroupLayout(pnl_Modificar);
@@ -487,7 +507,7 @@ public class Dlg_Campos extends javax.swing.JDialog {
                                     .addComponent(lbl_TipoDato))
                                 .addGap(16, 16, 16)
                                 .addGroup(pnl_ModificarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(txt_nombre, javax.swing.GroupLayout.DEFAULT_SIZE, 240, Short.MAX_VALUE)
+                                    .addComponent(txt_nombre, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(cmb_tipoDato, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(spn_longitudMax, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(txt_valoresEnum, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))))
@@ -519,18 +539,18 @@ public class Dlg_Campos extends javax.swing.JDialog {
                         .addGap(22, 22, 22)
                         .addComponent(btn_modificar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 232, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(24, Short.MAX_VALUE))
+                .addContainerGap(80, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Modificar", pnl_Modificar);
 
         pnl_Borrar.setBackground(new java.awt.Color(255, 232, 240));
 
-        lbl_ListaBorrar.setFont(new java.awt.Font("Century Gothic", 1, 13));
+        lbl_ListaBorrar.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         lbl_ListaBorrar.setText("Seleccione el campo que desea eliminar:");
 
         lst_camposBorrar.setBackground(new java.awt.Color(255, 245, 249));
-        lst_camposBorrar.setFont(new java.awt.Font("Century Gothic", 0, 13));
+        lst_camposBorrar.setFont(new java.awt.Font("Century Gothic", 0, 13)); // NOI18N
         lst_camposBorrar.setModel(new javax.swing.AbstractListModel<Campo>() {
             @Override
             public int getSize() {
@@ -547,7 +567,7 @@ public class Dlg_Campos extends javax.swing.JDialog {
         jScrollPane2.setViewportView(lst_camposBorrar);
 
         btn_Borrar.setBackground(new java.awt.Color(252, 205, 222));
-        btn_Borrar.setFont(new java.awt.Font("Century Gothic", 1, 14));
+        btn_Borrar.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
         btn_Borrar.setText("Borrar");
         btn_Borrar.setFocusPainted(false);
         btn_Borrar.setPreferredSize(new java.awt.Dimension(140, 44));
@@ -574,10 +594,53 @@ public class Dlg_Campos extends javax.swing.JDialog {
                 .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 195, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(16, 16, 16)
                 .addComponent(btn_Borrar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(22, Short.MAX_VALUE))
+                .addContainerGap(53, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Borrar", pnl_Borrar);
+
+        pnl_Listar.setBackground(new java.awt.Color(255, 232, 240));
+
+        tbl_Campos.setBackground(new java.awt.Color(255, 232, 240));
+        tbl_Campos.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
+        tbl_Campos.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Nombre", "Tipo", "Longitud Maxima", "Llave Primaria", "Obligatorio", "Valor Predeterminado"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Object.class, java.lang.Object.class, java.lang.String.class, java.lang.Boolean.class, java.lang.Boolean.class, java.lang.String.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tbl_Campos.getTableHeader().setReorderingAllowed(false);
+        jScrollPane3.setViewportView(tbl_Campos);
+
+        javax.swing.GroupLayout pnl_ListarLayout = new javax.swing.GroupLayout(pnl_Listar);
+        pnl_Listar.setLayout(pnl_ListarLayout);
+        pnl_ListarLayout.setHorizontalGroup(
+            pnl_ListarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane3, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 652, Short.MAX_VALUE)
+        );
+        pnl_ListarLayout.setVerticalGroup(
+            pnl_ListarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane3, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 355, Short.MAX_VALUE)
+        );
+
+        jTabbedPane1.addTab("Listar", pnl_Listar);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -587,7 +650,7 @@ public class Dlg_Campos extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jTabbedPane1, javax.swing.GroupLayout.Alignment.TRAILING)
+            .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 390, javax.swing.GroupLayout.PREFERRED_SIZE)
         );
 
         pack();
@@ -785,6 +848,7 @@ public class Dlg_Campos extends javax.swing.JDialog {
     private javax.swing.JLabel jLabel4;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JLabel lbl_ListaBorrar;
     private javax.swing.JLabel lbl_ListaModificar;
@@ -797,10 +861,12 @@ public class Dlg_Campos extends javax.swing.JDialog {
     private javax.swing.JList<Campo> lst_camposBorrar;
     private javax.swing.JPanel pnl_Borrar;
     private javax.swing.JPanel pnl_Crear;
+    private javax.swing.JPanel pnl_Listar;
     private javax.swing.JPanel pnl_Modificar;
     private javax.swing.JPanel pnl_valorPred;
     private javax.swing.JSpinner spn_longitudMax;
     private javax.swing.JSpinner spn_longitudMaxCrear;
+    private javax.swing.JTable tbl_Campos;
     private javax.swing.JTextField txt_nombre;
     private javax.swing.JTextField txt_nombreCrear;
     private javax.swing.JTextField txt_valoresEnum;
