@@ -70,7 +70,7 @@
                                   </Group>
                                   <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
                                   <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                                      <Component id="txt_valorTexto" pref="230" max="32767" attributes="0"/>
+                                      <Component id="txt_valorTexto" max="32767" attributes="0"/>
                                       <Component id="spn_valorEntero" max="32767" attributes="0"/>
                                       <Component id="spn_valorDecimal" max="32767" attributes="0"/>
                                       <Component id="cmb_valorBooleano" max="32767" attributes="0"/>
@@ -80,7 +80,7 @@
                                           <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
                                           <Component id="cmb_mes" min="-2" pref="66" max="-2" attributes="0"/>
                                           <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
-                                          <Component id="cmb_anio" pref="82" max="32767" attributes="0"/>
+                                          <Component id="cmb_anio" max="32767" attributes="0"/>
                                       </Group>
                                   </Group>
                               </Group>
