@@ -90,8 +90,9 @@ public class FormPrincipal extends javax.swing.JFrame {
         tbl_registros = new javax.swing.JTable();
         btn_paginaAtras = new javax.swing.JButton();
         btn_paginaDelante = new javax.swing.JButton();
-        lbl_pagina = new javax.swing.JLabel();
         btn_debugRegistros = new javax.swing.JButton();
+        txt_numPag = new javax.swing.JTextField();
+        lbl_totalPag = new javax.swing.JLabel();
         pnl_Visualizar = new javax.swing.JPanel();
         lbl_Visualizar = new javax.swing.JLabel();
         btn_ArbolB = new javax.swing.JButton();
@@ -326,11 +327,12 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_paginaDelante.setText("->");
         btn_paginaDelante.addActionListener(this::btn_paginaDelanteActionPerformed);
 
-        lbl_pagina.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lbl_pagina.setText("Pagina 1");
-
         btn_debugRegistros.setText("registros prueba");
         btn_debugRegistros.addActionListener(this::btn_btn_debugRegistrosActionPerformed);
+
+        txt_numPag.addActionListener(this::txt_numPagActionPerformed);
+
+        lbl_totalPag.setText("/ num");
 
         javax.swing.GroupLayout pnl_RegistrosLayout = new javax.swing.GroupLayout(pnl_Registros);
         pnl_Registros.setLayout(pnl_RegistrosLayout);
@@ -357,7 +359,9 @@ public class FormPrincipal extends javax.swing.JFrame {
                             .addGroup(pnl_RegistrosLayout.createSequentialGroup()
                                 .addComponent(btn_paginaAtras, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(lbl_pagina)
+                                .addComponent(txt_numPag, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(lbl_totalPag, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(btn_paginaDelante, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)))))
                 .addContainerGap())
@@ -374,7 +378,8 @@ public class FormPrincipal extends javax.swing.JFrame {
                     .addComponent(btn_IntroducirRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btn_paginaAtras)
                     .addComponent(btn_paginaDelante)
-                    .addComponent(lbl_pagina))
+                    .addComponent(txt_numPag, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lbl_totalPag))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(pnl_RegistrosLayout.createSequentialGroup()
@@ -654,9 +659,11 @@ public class FormPrincipal extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(this, "Archivo abierto");
                 txt_archivoAbierto.setText(archivoSelec.getName());
                 mostrarMenus(true);
+                //Actualizar Visualizaciones
                 listar();
                 refrescarColumnas();
                 refrescarRegistros();
+                refrescarNumeroPaginas();
             }
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al abrir", JOptionPane.ERROR_MESSAGE);
@@ -848,7 +855,8 @@ public class FormPrincipal extends javax.swing.JFrame {
     private void refrescarRegistros(){
         tabla.setRowCount(0);
         long offset = IOEncabezado.TAM_ENCABEZADO;
-
+        
+        
         //CAMBIAR AL ARBOL DESPUES
         try (RandomAccessFile raf = new RandomAccessFile(gestor.getArchivoActual(), "r")) {
             //Offset inicial
@@ -860,7 +868,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 }
                 offset += tamReg;
             }
-            System.out.println(offset);
+            //System.out.println(offset);
             //Offset final
             long offsetFinal = offset;
             for (int i = 0; i < registrosXPagina; i++) {
@@ -871,7 +879,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                     break;
                 }
             }
-            System.out.println(offsetFinal);
+            //System.out.println(offsetFinal);
             while (offset < offsetFinal) {
                 Registro r = IORegistros.leerRegistroEnOffset(raf, offset, gestor.getMetadataActual().getCampos());
                 if (r.isActivo()) {
@@ -885,7 +893,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 offset += raf.readInt();
             }
         } catch (Exception ex) {
-            System.out.println(ex);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al mostrar", JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -906,8 +914,11 @@ public class FormPrincipal extends javax.swing.JFrame {
         }
         Dlg_Registros dlg = new Dlg_Registros(this, true,0);
         dlg.setVisible(true);
+        
+        //Actualizar visualizaciones
         listar();
         refrescarRegistros();
+        refrescarNumeroPaginas();
         if (dlg.getRegistroGuardado() != null) {
             JOptionPane.showMessageDialog(
                 this,
@@ -953,6 +964,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         }
         listar();
         refrescarRegistros();
+        refrescarNumeroPaginas();
     }//GEN-LAST:event_btn_BorrarRegistroActionPerformed
 
     private void btn_ListarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ListarActionPerformed
@@ -963,19 +975,24 @@ public class FormPrincipal extends javax.swing.JFrame {
     private void btn_paginaAtrasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_paginaAtrasActionPerformed
         if (paginaRegistros>1) {
             paginaRegistros--;
-            lbl_pagina.setText("Pagina "+paginaRegistros);
+            txt_numPag.setText(Integer.toString(paginaRegistros));
             refrescarRegistros();
         }
     }//GEN-LAST:event_btn_paginaAtrasActionPerformed
 
     private void btn_paginaDelanteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_paginaDelanteActionPerformed
-        if (paginaRegistros < (gestor.getMetadataActual().getRegistrosActivos()+gestor.getMetadataActual().getRegistrosEliminados())/10) {
+        if (paginaRegistros < (getTotalPaginas())) {
             paginaRegistros++;
-            lbl_pagina.setText("Pagina " + paginaRegistros);
+            txt_numPag.setText(Integer.toString(paginaRegistros));
             refrescarRegistros();
         }
     }//GEN-LAST:event_btn_paginaDelanteActionPerformed
 
+    private void refrescarNumeroPaginas(){
+        txt_numPag.setText(Integer.toString(paginaRegistros));
+        lbl_totalPag.setText("/" + getTotalPaginas());
+    }
+    
     private void btn_CargarRegistroPruebaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_CargarRegistroPruebaActionPerformed
         
         refrescarRegistros();
@@ -990,6 +1007,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         }
         listar();
         refrescarRegistros();
+        refrescarNumeroPaginas();
     }//GEN-LAST:event_btn_btn_debugRegistrosActionPerformed
 
     private void btn_AvailListActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_AvailListActionPerformed
@@ -997,14 +1015,36 @@ public class FormPrincipal extends javax.swing.JFrame {
         System.out.println(offset);
         try (RandomAccessFile raf = new RandomAccessFile(gestor.getArchivoActual(), "r")) {
             while (offset != -1) {
-                raf.seek(offset+13);
-                System.out.println(offset + "<->");
+                System.out.print(offset + "<->");
+                raf.seek(offset+17);
                 offset = raf.readInt();
             }
         } catch (Exception ex) {
             System.out.println(ex);
         }
     }//GEN-LAST:event_btn_AvailListActionPerformed
+
+    private int getTotalPaginas(){
+        int total = (int)(Math.ceil(((double)gestor.getMetadataActual().getRegistrosActivos() + gestor.getMetadataActual().getRegistrosEliminados()) / registrosXPagina));
+        System.out.println(total);
+        return total;
+    }
+    
+    private void txt_numPagActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txt_numPagActionPerformed
+        String text = txt_numPag.getText();
+        try{
+            int num = Integer.parseInt(text);
+            if (num<1 || num>getTotalPaginas()) {
+                txt_numPag.setText(Integer.toString(paginaRegistros));
+                return;
+            }
+            paginaRegistros = num;
+            refrescarRegistros();
+        }
+        catch(Exception ex){
+            txt_numPag.setText(Integer.toString(paginaRegistros));
+        }
+    }//GEN-LAST:event_txt_numPagActionPerformed
 
 //BORRAR DESPUES
     public int debugCrearPasajerosPrueba(int cantidad, int idInicial, boolean conCasosBorde) throws Exception {
@@ -1160,7 +1200,7 @@ public class FormPrincipal extends javax.swing.JFrame {
     private javax.swing.JLabel lbl_Registros;
     private javax.swing.JLabel lbl_Titulo;
     private javax.swing.JLabel lbl_Visualizar;
-    private javax.swing.JLabel lbl_pagina;
+    private javax.swing.JLabel lbl_totalPag;
     private javax.swing.JPanel pnl_Archivo;
     private javax.swing.JPanel pnl_Campos;
     private javax.swing.JPanel pnl_Exportar;
@@ -1171,5 +1211,6 @@ public class FormPrincipal extends javax.swing.JFrame {
     private javax.swing.JTable tbl_registros;
     private javax.swing.JTextArea txt_archivoAbierto;
     private javax.swing.JTextArea txt_camposAbiertos;
+    private javax.swing.JTextField txt_numPag;
     // End of variables declaration//GEN-END:variables
 }
