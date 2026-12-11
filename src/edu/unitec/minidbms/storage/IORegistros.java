@@ -89,6 +89,10 @@ public class IORegistros {
         }
     }
     
+    public Registro modificarRegistro(long offset, ArrayList<String> nuevas){
+        return null;
+    }
+    
     public static byte[] serializarDatos(ArrayList<Campo> campos, ArrayList<Object> valores) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < campos.size(); i++) {
