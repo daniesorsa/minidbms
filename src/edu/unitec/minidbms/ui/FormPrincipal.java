@@ -330,7 +330,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         lbl_pagina.setText("Pagina 1");
 
         btn_debugRegistros.setText("registros prueba");
-        btn_debugRegistros.addActionListener(this::btn_debugRegistrosActionPerformed);
+        btn_debugRegistros.addActionListener(this::btn_btn_debugRegistrosActionPerformed);
 
         javax.swing.GroupLayout pnl_RegistrosLayout = new javax.swing.GroupLayout(pnl_Registros);
         pnl_Registros.setLayout(pnl_RegistrosLayout);
@@ -410,6 +410,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_AvailList.setText("Avail List");
         btn_AvailList.setFocusPainted(false);
         btn_AvailList.setPreferredSize(new java.awt.Dimension(140, 100));
+        btn_AvailList.addActionListener(this::btn_AvailListActionPerformed);
 
         btn_Mapa.setBackground(new java.awt.Color(252, 205, 222));
         btn_Mapa.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
@@ -918,6 +919,7 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_IntroducirRegistroActionPerformed
 
     private long encontrarOffset(int indice){
+        indice = indice + registrosXPagina * (paginaRegistros - 1);
         long offset = IOEncabezado.TAM_ENCABEZADO;
         try (RandomAccessFile raf = new RandomAccessFile(gestor.getArchivoActual(), "r")) {
             for (int i = 0; i < indice; i++) {
@@ -938,8 +940,8 @@ public class FormPrincipal extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Ningun registro seleccionado", "Error al borrar", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        String llavePrimaria = (String) tbl_registros.getModel().getValueAt(indice, 0);
-        System.out.println(llavePrimaria);
+        //String llavePrimaria = (String) tbl_registros.getModel().getValueAt(indice, 0);
+        //System.out.println(llavePrimaria);
 
         //Placeholder secuencial para encontrar offset
         long offset = encontrarOffset(indice);
@@ -979,8 +981,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         refrescarRegistros();
     }//GEN-LAST:event_btn_CargarRegistroPruebaActionPerformed
 
-//BORRAR DESPUES
-    private void btn_debugRegistrosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_debugRegistrosActionPerformed
+    private void btn_btn_debugRegistrosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_btn_debugRegistrosActionPerformed
         try{
             int cant = debugCrearPasajerosPrueba(100,1,true);
         }
@@ -989,7 +990,21 @@ public class FormPrincipal extends javax.swing.JFrame {
         }
         listar();
         refrescarRegistros();
-    }//GEN-LAST:event_btn_debugRegistrosActionPerformed
+    }//GEN-LAST:event_btn_btn_debugRegistrosActionPerformed
+
+    private void btn_AvailListActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_AvailListActionPerformed
+        long offset = gestor.getMetadataActual().getCabeza();
+        System.out.println(offset);
+        try (RandomAccessFile raf = new RandomAccessFile(gestor.getArchivoActual(), "r")) {
+            while (offset != -1) {
+                raf.seek(offset+13);
+                System.out.println(offset + "<->");
+                offset = raf.readInt();
+            }
+        } catch (Exception ex) {
+            System.out.println(ex);
+        }
+    }//GEN-LAST:event_btn_AvailListActionPerformed
 
 //BORRAR DESPUES
     public int debugCrearPasajerosPrueba(int cantidad, int idInicial, boolean conCasosBorde) throws Exception {

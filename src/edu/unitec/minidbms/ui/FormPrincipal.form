@@ -640,7 +640,7 @@
                     <Property name="text" type="java.lang.String" value="registros prueba"/>
                   </Properties>
                   <Events>
-                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btn_debugRegistrosActionPerformed"/>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btn_btn_debugRegistrosActionPerformed"/>
                   </Events>
                 </Component>
               </SubComponents>
@@ -739,6 +739,9 @@
                       <Dimension value="[140, 100]"/>
                     </Property>
                   </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btn_AvailListActionPerformed"/>
+                  </Events>
                 </Component>
                 <Component class="javax.swing.JButton" name="btn_Mapa">
                   <Properties>
