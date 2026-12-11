@@ -72,7 +72,6 @@ public class Dlg_Registros extends javax.swing.JDialog {
         }
         
         configurarModo(modo);        
-        
         tbl_registros.setModel(tabla);
         
     }
@@ -82,14 +81,17 @@ public class Dlg_Registros extends javax.swing.JDialog {
             case 0:
                 setTitle("Introducir Registro");
                 tab_opcionesRegistros.remove(pnl_Borrar);
+                tab_opcionesRegistros.remove(pnl_Modificar);
                 break;
             case 1:
                 setTitle("Borrar Registros");
                 tab_opcionesRegistros.remove(pnl_Introducir);
+                tab_opcionesRegistros.remove(pnl_Modificar);
                 recorrerRegistros();
                 break;
             case 2:
-                
+                tab_opcionesRegistros.remove(pnl_Introducir);
+                tab_opcionesRegistros.remove(pnl_Borrar);
                 break;
             default:
                 throw new AssertionError();
@@ -97,7 +99,7 @@ public class Dlg_Registros extends javax.swing.JDialog {
     }
     
     //Placeholder, luego se lee con el archivo de indices
-    public void recorrerRegistros(){
+    private void recorrerRegistros(){
         tabla.setRowCount(0);
         long offset = IOEncabezado.TAM_ENCABEZADO;
         try (RandomAccessFile raf = new RandomAccessFile(pariente.getArchivo().getArchivoActual(), "rw")) {
