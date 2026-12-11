@@ -618,7 +618,10 @@ public class FormPrincipal extends javax.swing.JFrame {
                 gestor.crearArchivo(archivoNuevo, nombre, politica);
                 txt_archivoAbierto.setText(archivoNuevo.getName());
                 mostrarMenus(true);
+                paginaRegistros = 1;
                 listar();
+                refrescarColumnas();
+                refrescarRegistros();
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al crear", JOptionPane.ERROR_MESSAGE);
             }
@@ -660,6 +663,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 txt_archivoAbierto.setText(archivoSelec.getName());
                 mostrarMenus(true);
                 //Actualizar Visualizaciones
+                paginaRegistros = 1;
                 listar();
                 refrescarColumnas();
                 refrescarRegistros();
@@ -811,7 +815,7 @@ public class FormPrincipal extends javax.swing.JFrame {
     private void btn_ModificarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ModificarRegistroActionPerformed
         int indice = tbl_registros.getSelectedRow();
         if (indice == -1) {
-            JOptionPane.showMessageDialog(this, "Ningun registro seleccionado", "Error al borrar", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Ningun registro seleccionado", "Error al Modificar", JOptionPane.ERROR_MESSAGE);
             return;
         }
         
@@ -868,18 +872,16 @@ public class FormPrincipal extends javax.swing.JFrame {
                 }
                 offset += tamReg;
             }
-            //System.out.println(offset);
             //Offset final
             long offsetFinal = offset;
             for (int i = 0; i < registrosXPagina; i++) {
                 raf.seek(offsetFinal);
                 int tamReg = raf.readInt();
-                offsetFinal += tamReg;
-                if (offsetFinal>= raf.length()) {
+                if (offsetFinal + tamReg > raf.length()) {
                     break;
                 }
+                offsetFinal += tamReg;
             }
-            //System.out.println(offsetFinal);
             while (offset < offsetFinal) {
                 Registro r = IORegistros.leerRegistroEnOffset(raf, offset, gestor.getMetadataActual().getCampos());
                 if (r.isActivo()) {
@@ -938,7 +940,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 offset += raf.readInt();
             }
         } catch (Exception ex) {
-            System.out.println(ex);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al buscar offset", JOptionPane.ERROR_MESSAGE);
         }
         return offset;
     }
@@ -1017,17 +1019,15 @@ public class FormPrincipal extends javax.swing.JFrame {
             while (offset != -1) {
                 System.out.print(offset + "<->");
                 raf.seek(offset+17);
-                offset = raf.readInt();
+                offset = raf.readLong();
             }
         } catch (Exception ex) {
-            System.out.println(ex);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al Imprimir Avail List", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btn_AvailListActionPerformed
 
     private int getTotalPaginas(){
-        int total = (int)(Math.ceil(((double)gestor.getMetadataActual().getRegistrosActivos() + gestor.getMetadataActual().getRegistrosEliminados()) / registrosXPagina));
-        System.out.println(total);
-        return total;
+        return (int)(Math.ceil(((double)gestor.getMetadataActual().getRegistrosActivos() + gestor.getMetadataActual().getRegistrosEliminados()) / registrosXPagina));
     }
     
     private void txt_numPagActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txt_numPagActionPerformed
