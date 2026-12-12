@@ -253,3 +253,112 @@ Registro acumulativo de todas las implementaciones, ajustes, clases y métodos d
 - **Modo lectura / ordenamiento de `AvailList`**: considerar un modo lectura donde se pueda ordenar la `AvailList` para acelerar búsquedas de huecos.
 - **Validaciones mínimas críticas**: agregar validaciones únicamente cuando sean estrictamente necesarias para evitar fallos críticos.
 - **Cálculo dinámico de `tamMinimoHueco`**: considerar calcular `tamMinimoHueco` en función de la cantidad de campos y el dato mínimo posible de cada campo (respetando el mínimo físico de `25` bytes de los punteros).
+
+
+---
+
+## Etapa 11 — Corrección Post-Merge (`Dlg_Registros`), Limpieza de HTML en GUI y Plataforma Activa en NetBeans
+
+### Cambios implementados
+1. **Corrección de conflicto de merge en `Dlg_Registros.java` y `Dlg_Registros.form`**
+   - Se eliminó en `Dlg_Registros.java` (`initComponents()`) la línea huérfana `.addGroup(pnl_fondoLayout.createParallelGroup(...))` que quedó duplicada junto a `pnl_IntroducirLayout` tras el merge con `develop`.
+   - Se eliminó en `Dlg_Registros.form` el bloque `<Layout>` truncado que había quedado fuera de `pnl_Introducir` antes de `JTabbedPaneSupportLayout`, restaurando la validez XML del formulario para el diseñador visual de NetBeans.
+2. **Eliminación de etiquetas `<html>` en textos del GUI (`FormPrincipal.java` y `FormPrincipal.form`)**
+   - Se reemplazó el texto con etiquetas HTML de `btn_Mapa` (`"<html><center>Mapa Del<br>Archivo</center></html>"`) por texto plano `"Mapa del Archivo"` y se ajustó su ancho preferido a `170x100` para mostrarse completo sin etiquetas HTML.
+3. **Restauración de plataforma Java por defecto (`nbproject/project.properties`, `nbproject/project.xml`, `nbproject/build-impl.xml`)**
+   - En el commit `ea7a095` se había activado `<explicit-platform explicit-source-supported="true"/>` en `project.xml` junto con `platform.active=JDK_26`, lo que regeneró `build-impl.xml` exigiendo una propiedad `platforms.<nombre>.home` inexistente para la plataforma por defecto.
+   - Se restauraron `platform.active=default_platform`, `project.xml` (sin `<explicit-platform/>`) y `build-impl.xml` a su configuración estándar de NetBeans para que Ant utilice directamente el JDK por defecto del IDE (`BUILD SUCCESSFUL`).
+
+
+---
+
+## Etapa 12 — Finalización del Árbol B, Persistencia `.idx`, Modificación con Movimiento y Conexión Total `ArbolB` + `AvailList` + `IORegistros`
+
+### 1. Finalización algorítmica del Árbol B (`btree/Indice.java`, `btree/NodoB.java`, `btree/ArbolB.java`)
+- **`Indice<K>`**: implementa formalmente `Comparable<Indice<K>>`, comparando solo `llave` en índices únicos y el par compuesto `(llave, offset)` en índices secundarios no únicos.
+- **Corrección matemática de `minLlaves` para cualquier orden par o impar (`⌈m/2⌉ - 1`)**:
+  - Se corrigió `(t / 2) - 1` por `((t + 1) / 2) - 1` tanto en `ArbolB` como en `NodoB` (cumpliendo la tabla de la pág. 5 del PDF).
+  - Se añadió 1 casilla de amortiguación en los arreglos internos de `NodoB` y re-división automática post-fusión para que órdenes impares (ej. 5 o 7 vías, donde `2 * minLlaves + 1 = m > maxLlaves`) funcionen sin desbordes tanto en inserción como en eliminación masiva.
+- **Nuevas operaciones obligatorias en `ArbolB` y `NodoB`**:
+  - `buscarRango(K desde, K hasta)`: recorrido en orden ascendente con poda de ramas fuera del rango y conteo exacto de `ultimosNodosVisitados`.
+  - `buscarTodos(K k)` y soporte en `buscar(K k)` para **índices no únicos** resolviéndolos como rango `[k, k]`.
+  - `actualizarOffset(K k, long offsetViejo, long offsetNuevo)`: actualiza en `O(log n)` el puntero a disco en índices únicos o reordena el par `(k, offset)` en índices no únicos cuando un registro cambia de posición física.
+  - `obtenerEntradasEnOrden()` y `generarTextoPorNiveles()` (recorrido BFS por nivel para visualización).
+
+### 2. Persistencia binaria de archivos de índice (`.idx`) y Reconstrucción (`storage/IOIndices.java` e `IOEncabezado.java`)
+- **`IOIndices.java`** *(nuevo)*:
+  - Formato binario propio `IDX2` con encabezado (`MAGICO_IDX`, `orden`, `esUnico`, `tipoDato`, `cantidadEntradas`) seguido de los nodos en preorden (`guardarIndiceEnDisco` y `cargarIndiceDesdeDisco`).
+  - `reconstruirArbolDesdeDatos(...)`: reconstruye cualquier Árbol B leyendo el `.dat` registro por registro en flujo sin cargar el archivo completo en memoria.
+  - `verificarIntegridadIndice(...)`: comprueba que cada `(llave, offset)` de cada Árbol B apunte a un registro activo real en disco con ese mismo valor.
+- **`IOEncabezado.java`** *(modificado)*:
+  - Mantiene en memoria la lista paralela `arbolesIndices` sincronizada con `md.getIndices()`.
+  - `abrirArchivo(...)` carga automáticamente todos los `.idx` (o los reconstruye si aún no existían en archivos previos).
+  - `guardarArchivo()` persiste simultáneamente el `.dat` y todos los `.idx`; `cerrarArchivo()` limpia la copia temporal y libera los árboles.
+  - Nuevos métodos `crearIndiceSecundario(...)`, `reconstruirTodosLosIndices()`, `verificarIntegridadTodosLosIndices()`, `obtenerArbolDeCampo(...)` y `obtenerArbolPrimario()`.
+
+### 3. Conexión completa `ArbolB` + `AvailList` en `storage/IORegistros.java`
+- **`insertarRegistro(...)`**: valida unicidad en `O(log n)` contra todos los Árboles B únicos (reemplazando el barrido secuencial anterior), reserva espacio en `AvailList` e inserta `(valor, offset)` en todos los índices del archivo.
+- **`borrarRegistro(long offset)`**: libera el bloque hacia `AvailList` (con fusión de huecos vecinos por *boundary tag*) y elimina `(llave, offset)` de todos los Árboles B del archivo.
+- **`modificarRegistro(long offsetViejo, ArrayList<String> nuevasEntradas)`** *(implementado completo según reglas de pág. 4 del PDF)*:
+  - Valida unicidad en índices únicos cuando cambia algún valor indexado.
+  - **Si cabe en su bloque actual**: sobrescribe en el mismo `offsetViejo`; si el sobrante `>= tamMinimoHueco`, encoge el bloque y envía el sobrante a la `AvailList` (fusionándolo si hay hueco vecino); si es menor, lo deja como relleno interno.
+  - **Si creció y no cabe**: libera el bloque anterior en `AvailList`, reserva un hueco nuevo o espacio al final del `.dat`, escribe el registro en `offsetNuevo` y actualiza todos los Árboles B (`eliminar` + `insertar` si cambió la llave, o `actualizarOffset` si conservó la llave).
+- **`compactarArchivo()`**: reescribe en flujo únicamente los registros activos sin huecos ni rellenos sobrantes, reinicia la `AvailList` y reconstruye todos los Árboles B devolviendo métricas de antes y después.
+- **`leerPaginaActivos(...)`, `buscarExacto(...)` y `buscarPorRango(...)`**: paginación ordenada por llave primaria leyendo solo 1 página de disco, y búsquedas con medición de tiempo (`ms`), registros leídos de disco y nodos del Árbol B visitados.
+
+### 4. Integración en Interfaz Gráfica (`ui/Dlg_Registros.java` y `ui/FormPrincipal.java`)
+- **`Dlg_Registros.java`**: `btn_ModificarActionPerformed` confirma cualquier celda en edición activa (`stopCellEditing`), invoca `modificarRegistro(...)` y cierra el diálogo al completar.
+- **`FormPrincipal.java`**:
+  - La tabla principal pagina exclusivamente registros activos ordenados por el `ArbolB` primario y guarda `offsetsPaginaActual` para que **Modificar** y **Borrar** operen en `O(1)` por offset directo (cerrando el `RandomAccessFile` de lectura antes de abrir el diálogo para no bloquear el archivo en Windows).
+  - **Buscar**: diálogo interactivo para búsqueda exacta, búsqueda por rango `[Desde .. Hasta]` y comparación lado a lado **Con Índice Árbol B vs Sin Índice (Secuencial)**.
+  - **Cargar Registros**: lector CSV en flujo (`BufferedReader` línea por línea) conectado a `insertarRegistro`.
+  - **Visualizar**:
+    - `Arbol B`: muestra todos los índices nodo por nodo y nivel por nivel, y permite crear índices secundarios, cambiar el orden (ej. 4, 5, 6, 8 vías) + reconstruir, y verificar integridad.
+    - `Avail List`: muestra política activa, porcentaje de fragmentación, cadena completa de huecos con offsets/tamaños/punteros, cambio de política y botón de **Compactar Archivo**.
+    - `Mapa del Archivo`: muestra la franja física bloque por bloque (`ENCABEZADO`, `ACTIVO`, `HUECO`) con sus rangos exactos de bytes.
+
+
+---
+
+## Etapa 13 — Simplificación de UI con Tablas Directas, Bloqueo de Edición de Campos con Registros Activos y Batería de 40 CSVs de Prueba
+
+### Cambios implementados
+1. **Bloqueo de modificación/eliminación de campos cuando existen registros activos (`FormPrincipal.java` e `IOEncabezado.java`)**
+   - Si `md.getRegistrosActivos() > 0`, al presionar **Modificar** o **Borrar** en la pestaña `Campos` (así como en `IOEncabezado.modificarCampo` y `borrarCampo`), se bloquea inmediatamente mostrando el diálogo exacto: `"No se puede eliminar ni modificar campos con registros activos!"`.
+2. **Introducir y Modificar Registros mediante Tablas (`Dlg_Registros.java` y `Dlg_Registros.form`)**
+   - **Introducir Registro**: se reemplazó la lista lateral campo por campo por una sola tabla editable directa (`tbl_Introducir`) de 1 fila con una columna por cada campo del archivo, incluyendo desplegables (`JComboBox`) automáticos en celdas `BOOLEANO` y `ENUM`, valores predeterminados precargados y validación de fechas `AAAA-MM-DD`.
+   - **Modificar Registro**: se dividió en **2 tablas separadas** sin la columna lateral `Viejo/Nuevo`:
+     - Arriba (`tbl_RegistroViejo`, solo lectura) bajo el texto `"Registro actual (solo lectura):"`.
+     - Abajo (`tbl_Modificar`, editable) bajo el texto `"Nuevos valores del registro (edite las celdas que desee cambiar):"`.
+3. **Panel lateral rediseñado: Tarjeta destacada de Archivo Actual y Tabla de Campos (`FormPrincipal.java` y `FormPrincipal.form`)**
+   - `Archivo Actual` pasó de un `JTextArea` simple a una insignia destacada (`lbl_ArchivoActualBadge`) de alto contraste con borde redondeado acompañada de `lbl_ResumenArchivo` (`Activos | Huecos | Índices`).
+   - `Campos del Archivo` pasó de texto plano a una `JTable` sencilla de 3 columnas (`Campo`, `Tipo`, `Rol / Índice`) mostrando explícitamente **`"Llave Primaria"`** en vez de `"LP"`.
+4. **Carga exclusiva desde CSV y generación de 40 archivos CSV de prueba (`Archivos de Prueba/CSV_Pruebas/`)**
+   - El botón se renombró a **`"Cargar Registros desde CSV"`** y su selector de archivos restringe exclusivamente a extensión `.csv`.
+   - Se generaron 40 archivos CSV de prueba en `Archivos de Prueba/CSV_Pruebas/`, incluyendo `prueba100registros.csv`, `prueba10000registros.csv`, `prueba1000registros50campos.csv`, escalas desde 10 hasta 25,000 registros, combinaciones de 3 a 50 campos y datasets completos para `Aeropuertos`, `Vuelos`, `Pasajeros` y `Reservas`.
+
+
+---
+
+## Etapa 14 — `ArchivoImportarExportar` (JSON/CSV con Validación de Esquema), Paginación 50, Scroll Horizontal y Cierre de Emergencia con `X`
+
+### Cambios implementados
+1. **Corrección del `IndexOutOfBoundsException` de `JTabbedPane` en Nimbus (`FormPrincipal.java` y `Dlg_Campos.java`)**
+   - En `mostrarMenus(false)` y `Dlg_Campos.dejarSoloPestana(...)` se selecciona primero la pestaña activa, se eliminan las pestañas sobrantes en **orden inverso** (`removeTabAt(i)` de mayor a menor) y se invoca `revalidate()` + `repaint()` para que `BasicTabbedPaneUI` no consulte índices desfasados durante el layout.
+2. **Bloqueo también en Crear Campo cuando hay registros activos (`FormPrincipal.java` e `IOEncabezado.java`)**
+   - Crear, Modificar y Borrar campo bloquean la operación si `registrosActivos > 0` mostrando `"No se puede crear, eliminar ni modificar campos con registros activos!"`.
+3. **Eliminación definitiva del botón de depuración (`FormPrincipal.java` y `FormPrincipal.form`)**
+   - Se eliminaron `btn_debugRegistros` (`"registros prueba"`) y el método temporal `debugCrearPasajerosPrueba(...)`.
+4. **Tabla de registros con scroll horizontal y 50 registros por página (`FormPrincipal.java` y `FormPrincipal.form`)**
+   - Se activó `JTable.AUTO_RESIZE_OFF` en `tbl_registros` con ancho inicial de `135 px` por columna para poder redimensionar columnas libremente con barra horizontal, y se aumentó `registrosXPagina` de `10` a `50`.
+5. **Clase renombrada a `storage/ArchivoImportarExportar.java` con lectura/escritura JSON y validación estricta de esquema**
+   - Se renombró `ArchivoExportacion` a `ArchivoImportarExportar`.
+   - `exportarJson(...)` ahora escapa caracteres especiales (`"`, `\`, saltos de línea) para no corromper el JSON.
+   - `importarJson(File)` lee archivos `.json` en flujo carácter a carácter (`BufferedReader`, sin cargar todo el archivo en RAM) y se conectó al nuevo botón **`Importar JSON`** en la pestaña `JSON`.
+   - Tanto `importarCsv(File)` como `importarJson(File)` validan obligatoriamente que la **cantidad de campos** y el **nombre de cada campo** coincidan exactamente con el archivo `.dat` abierto antes de insertar (impidiendo mezclar archivos distintos), y devuelven un `ResumenImportacion` consolidado por categorías generales (insertados, llaves duplicadas y errores de formato/tipo).
+   - Se generaron **40 archivos `.json` de prueba** en `Archivos de Prueba/JSON_Pruebas/` espejo de los 40 CSVs.
+6. **`Orden Alcanzado` en visualización del Árbol B (`btree/ArbolB.java`)**
+   - Nuevo método `obtenerNivelesAlcanzados()` mostrado al inicio de `generarTextoPorNiveles()` como `Orden Alcanzado: <N> nivel(es)`.
+7. **Corrección de falsos positivos en bandera `modificado` y cierre de emergencia con la `X` de la ventana**
+   - `IORegistros.modificarRegistro(...)` verifica primero si algún valor cambió realmente; si el usuario dio clic en *Modificar* sin alterar ningún dato (o eligió la misma política en *Avail List*), no marca `modificado = true`.
+   - Se configuró `DO_NOTHING_ON_CLOSE` en `FormPrincipal` con un `WindowAdapter.windowClosing` nativo (`java.awt.event`, sin librerías externas) conectado a `ejecutarSalidaSegura()`: si no hay cambios cierra directo limpiando `_temp.dat`; si hay cambios ofrece **Guardar (Sí)**, **Descartar (No)** o **Cancelar cierre**.

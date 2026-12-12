@@ -1,35 +1,62 @@
 package edu.unitec.minidbms.ui;
 
+import edu.unitec.minidbms.availlist.HuecoAvailList;
+import edu.unitec.minidbms.btree.ArbolB;
 import edu.unitec.minidbms.modelo.*;
-import edu.unitec.minidbms.storage.ArchivoExportacion;
+import edu.unitec.minidbms.storage.ArchivoImportarExportar;
 import edu.unitec.minidbms.storage.IOEncabezado;
 import edu.unitec.minidbms.storage.IORegistros;
+import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.File;
 import java.io.RandomAccessFile;
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Random;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
 import javax.swing.JFileChooser;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableColumn;
 
 public class FormPrincipal extends javax.swing.JFrame {
 
     private IOEncabezado gestor;
     private IORegistros archivoDatos;
-    private ArchivoExportacion archivoExportacion;
+    private ArchivoImportarExportar archivoImportarExportar;
     private ArrayList<String> titulosPestanasSecundarias = new ArrayList<>(); // Modificaciones o agregados desde design se mantiene al ocultar y reaparecer las tabs, tabla se implementa despues
     private ArrayList<Component> panelesPestanasSecundarias = new ArrayList<>();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FormPrincipal.class.getName());
     private int paginaRegistros=1;
-    private int registrosXPagina=10;
+    private int registrosXPagina=50;
+    // Almacena únicamente los offsets de los registros mostrados en la página actual de la JTable
+    // para que Modificar y Borrar accedan directamente por offset en O(1) sin barridos secuenciales.
+    private ArrayList<Long> offsetsPaginaActual = new ArrayList<>();
     private javax.swing.table.DefaultTableModel tabla= new javax.swing.table.DefaultTableModel(){
         //Las celdas no deberian de ser editables
         @Override
         public boolean isCellEditable(int row, int collumn) {
+            return false;
+        }
+    };
+    private final DefaultTableModel modeloCamposLateral = new DefaultTableModel(
+            new Object[]{"Campo", "Tipo", "Rol / Índice"}, 0
+    ) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
             return false;
         }
     };
@@ -39,11 +66,26 @@ public class FormPrincipal extends javax.swing.JFrame {
         registrarPestanasSecundarias();
         this.gestor = new IOEncabezado();
         this.archivoDatos = new IORegistros(this.gestor);
-        this.archivoExportacion = new ArchivoExportacion(this.gestor);
+        this.archivoImportarExportar = new ArchivoImportarExportar(this.gestor, this.archivoDatos);
         mostrarMenus(false);
         this.setLocationRelativeTo(null);
 
+        // Habilitamos scroll horizontal en la tabla de registros para poder agrandar cualquier columna libremente
+        tbl_registros.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         tbl_registros.setModel(tabla);
+        tbl_camposAbiertos.setModel(modeloCamposLateral);
+        btn_ArbolB.addActionListener(this::btn_ArbolBActionPerformed);
+        btn_Mapa.addActionListener(this::btn_MapaActionPerformed);
+        limpiarPanelLateralArchivo();
+
+        // Emergencia nativa (java.awt.event.WindowAdapter, sin librerías externas) al presionar la 'X' de la ventana:
+        // protege cambios sin guardar y elimina siempre el archivo temporal _temp.dat antes de salir.
+        this.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                ejecutarSalidaSegura();
+            }
+        });
     }
 
     public static boolean textoSinDelimitador(String texto) {
@@ -90,7 +132,6 @@ public class FormPrincipal extends javax.swing.JFrame {
         tbl_registros = new javax.swing.JTable();
         btn_paginaAtras = new javax.swing.JButton();
         btn_paginaDelante = new javax.swing.JButton();
-        btn_debugRegistros = new javax.swing.JButton();
         txt_numPag = new javax.swing.JTextField();
         lbl_totalPag = new javax.swing.JLabel();
         pnl_Visualizar = new javax.swing.JPanel();
@@ -101,16 +142,17 @@ public class FormPrincipal extends javax.swing.JFrame {
         pnl_Exportar = new javax.swing.JPanel();
         lbl_Exportar = new javax.swing.JLabel();
         btn_JSON = new javax.swing.JButton();
+        btn_ImportarJSON = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        jScrollPane3 = new javax.swing.JScrollPane();
-        txt_archivoAbierto = new javax.swing.JTextArea();
+        lbl_ArchivoActualBadge = new javax.swing.JLabel();
+        lbl_ResumenArchivo = new javax.swing.JLabel();
         lbl_CamposAbiertos = new javax.swing.JLabel();
         jScrollPane2 = new javax.swing.JScrollPane();
-        txt_camposAbiertos = new javax.swing.JTextArea();
+        tbl_camposAbiertos = new javax.swing.JTable();
         btn_salir = new javax.swing.JButton();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
         setTitle("Mini DBMS");
 
         pnl_Fondo.setBackground(new java.awt.Color(255, 232, 240));
@@ -186,7 +228,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 .addGroup(pnl_ArchivoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btn_GuardarArchivo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btn_CerrarArchivo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(92, Short.MAX_VALUE))
+                .addContainerGap(114, Short.MAX_VALUE))
         );
 
         tab_PanelDeArchivos.addTab("Archivo", pnl_Archivo);
@@ -256,7 +298,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 .addGroup(pnl_CamposLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btn_BorrarCampo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btn_Listar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(92, Short.MAX_VALUE))
+                .addContainerGap(114, Short.MAX_VALUE))
         );
 
         tab_PanelDeArchivos.addTab("Campos", pnl_Campos);
@@ -296,8 +338,8 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_BorrarRegistro.addActionListener(this::btn_BorrarRegistroActionPerformed);
 
         btn_CargarRegistroPrueba.setBackground(new java.awt.Color(252, 205, 222));
-        btn_CargarRegistroPrueba.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
-        btn_CargarRegistroPrueba.setText("Cargar Registros");
+        btn_CargarRegistroPrueba.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
+        btn_CargarRegistroPrueba.setText("Cargar Registros desde CSV");
         btn_CargarRegistroPrueba.setFocusPainted(false);
         btn_CargarRegistroPrueba.setPreferredSize(new java.awt.Dimension(140, 100));
         btn_CargarRegistroPrueba.addActionListener(this::btn_CargarRegistroPruebaActionPerformed);
@@ -308,6 +350,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_CruzarArchivos.setFocusPainted(false);
         btn_CruzarArchivos.setPreferredSize(new java.awt.Dimension(140, 100));
 
+        tbl_registros.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
         tbl_registros.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {},
@@ -327,9 +370,6 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_paginaDelante.setText("->");
         btn_paginaDelante.addActionListener(this::btn_paginaDelanteActionPerformed);
 
-        btn_debugRegistros.setText("registros prueba");
-        btn_debugRegistros.addActionListener(this::btn_btn_debugRegistrosActionPerformed);
-
         txt_numPag.addActionListener(this::txt_numPagActionPerformed);
 
         lbl_totalPag.setText("/ num");
@@ -343,16 +383,15 @@ public class FormPrincipal extends javax.swing.JFrame {
                 .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(pnl_RegistrosLayout.createSequentialGroup()
                         .addComponent(lbl_Registros)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 87, Short.MAX_VALUE)
-                        .addComponent(btn_CargarRegistroPrueba, javax.swing.GroupLayout.PREFERRED_SIZE, 156, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 47, Short.MAX_VALUE)
+                        .addComponent(btn_CargarRegistroPrueba, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(pnl_RegistrosLayout.createSequentialGroup()
                         .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                             .addComponent(btn_IntroducirRegistro, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 148, Short.MAX_VALUE)
                             .addComponent(btn_BuscarRegistro, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(btn_BorrarRegistro, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(btn_ModificarRegistro, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(btn_CruzarArchivos, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(btn_debugRegistros, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addComponent(btn_CruzarArchivos, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
@@ -390,8 +429,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                         .addComponent(btn_ModificarRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btn_CruzarArchivos, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 98, Short.MAX_VALUE)
-                        .addComponent(btn_debugRegistros))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 145, Short.MAX_VALUE))
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
                 .addContainerGap())
         );
@@ -419,9 +457,9 @@ public class FormPrincipal extends javax.swing.JFrame {
 
         btn_Mapa.setBackground(new java.awt.Color(252, 205, 222));
         btn_Mapa.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
-        btn_Mapa.setText("<html><center>Mapa Del<br>Archivo</center></html>");
+        btn_Mapa.setText("Mapa del Archivo");
         btn_Mapa.setFocusPainted(false);
-        btn_Mapa.setPreferredSize(new java.awt.Dimension(140, 100));
+        btn_Mapa.setPreferredSize(new java.awt.Dimension(170, 100));
 
         javax.swing.GroupLayout pnl_VisualizarLayout = new javax.swing.GroupLayout(pnl_Visualizar);
         pnl_Visualizar.setLayout(pnl_VisualizarLayout);
@@ -449,7 +487,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                     .addComponent(btn_AvailList, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(20, 20, 20)
                 .addComponent(btn_Mapa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(92, Short.MAX_VALUE))
+                .addContainerGap(114, Short.MAX_VALUE))
         );
 
         tab_PanelDeArchivos.addTab("Visualizar", pnl_Visualizar);
@@ -458,14 +496,21 @@ public class FormPrincipal extends javax.swing.JFrame {
         pnl_Exportar.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(244, 143, 177), 1, true));
 
         lbl_Exportar.setFont(new java.awt.Font("Century Gothic", 1, 17)); // NOI18N
-        lbl_Exportar.setText("Exportar Datos");
+        lbl_Exportar.setText("Importar y Exportar Datos JSON");
 
         btn_JSON.setBackground(new java.awt.Color(244, 143, 177));
         btn_JSON.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
-        btn_JSON.setText("JSON");
+        btn_JSON.setText("Exportar JSON");
         btn_JSON.setFocusPainted(false);
-        btn_JSON.setPreferredSize(new java.awt.Dimension(140, 100));
+        btn_JSON.setPreferredSize(new java.awt.Dimension(160, 100));
         btn_JSON.addActionListener(this::btn_JSONActionPerformed);
+
+        btn_ImportarJSON.setBackground(new java.awt.Color(252, 205, 222));
+        btn_ImportarJSON.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
+        btn_ImportarJSON.setText("Importar JSON");
+        btn_ImportarJSON.setFocusPainted(false);
+        btn_ImportarJSON.setPreferredSize(new java.awt.Dimension(160, 100));
+        btn_ImportarJSON.addActionListener(this::btn_ImportarJSONActionPerformed);
 
         javax.swing.GroupLayout pnl_ExportarLayout = new javax.swing.GroupLayout(pnl_Exportar);
         pnl_Exportar.setLayout(pnl_ExportarLayout);
@@ -475,8 +520,11 @@ public class FormPrincipal extends javax.swing.JFrame {
                 .addGap(28, 28, 28)
                 .addGroup(pnl_ExportarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lbl_Exportar)
-                    .addComponent(btn_JSON, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(321, Short.MAX_VALUE))
+                    .addGroup(pnl_ExportarLayout.createSequentialGroup()
+                        .addComponent(btn_JSON, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(20, 20, 20)
+                        .addComponent(btn_ImportarJSON, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(141, Short.MAX_VALUE))
         );
         pnl_ExportarLayout.setVerticalGroup(
             pnl_ExportarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -484,11 +532,13 @@ public class FormPrincipal extends javax.swing.JFrame {
                 .addGap(24, 24, 24)
                 .addComponent(lbl_Exportar)
                 .addGap(24, 24, 24)
-                .addComponent(btn_JSON, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(212, Short.MAX_VALUE))
+                .addGroup(pnl_ExportarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btn_JSON, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btn_ImportarJSON, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(234, Short.MAX_VALUE))
         );
 
-        tab_PanelDeArchivos.addTab("Exportar", pnl_Exportar);
+        tab_PanelDeArchivos.addTab("Exportar/Importar", pnl_Exportar);
 
         jPanel1.setBackground(new java.awt.Color(255, 245, 249));
         jPanel1.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(244, 143, 177), 2, true));
@@ -497,25 +547,35 @@ public class FormPrincipal extends javax.swing.JFrame {
         jLabel1.setForeground(new java.awt.Color(255, 0, 102));
         jLabel1.setText("Archivo Actual:");
 
-        txt_archivoAbierto.setEditable(false);
-        txt_archivoAbierto.setBackground(new java.awt.Color(255, 245, 249));
-        txt_archivoAbierto.setColumns(18);
-        txt_archivoAbierto.setFont(new java.awt.Font("Century Gothic", 0, 13)); // NOI18N
-        txt_archivoAbierto.setForeground(new java.awt.Color(255, 0, 153));
-        txt_archivoAbierto.setRows(1);
-        jScrollPane3.setViewportView(txt_archivoAbierto);
+        lbl_ArchivoActualBadge.setBackground(new java.awt.Color(244, 143, 177));
+        lbl_ArchivoActualBadge.setFont(new java.awt.Font("Century Gothic", 1, 16)); // NOI18N
+        lbl_ArchivoActualBadge.setForeground(new java.awt.Color(255, 255, 255));
+        lbl_ArchivoActualBadge.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lbl_ArchivoActualBadge.setText("Ningún archivo abierto");
+        lbl_ArchivoActualBadge.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(173, 27, 85), 2, true));
+        lbl_ArchivoActualBadge.setOpaque(true);
+
+        lbl_ResumenArchivo.setFont(new java.awt.Font("Century Gothic", 1, 12)); // NOI18N
+        lbl_ResumenArchivo.setForeground(new java.awt.Color(173, 27, 85));
+        lbl_ResumenArchivo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lbl_ResumenArchivo.setText("Abra o cree un archivo para comenzar");
 
         lbl_CamposAbiertos.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         lbl_CamposAbiertos.setForeground(new java.awt.Color(255, 0, 102));
         lbl_CamposAbiertos.setText("Campos del Archivo:");
 
-        txt_camposAbiertos.setEditable(false);
-        txt_camposAbiertos.setBackground(new java.awt.Color(255, 245, 249));
-        txt_camposAbiertos.setColumns(22);
-        txt_camposAbiertos.setFont(new java.awt.Font("Century Gothic", 0, 13)); // NOI18N
-        txt_camposAbiertos.setForeground(new java.awt.Color(255, 0, 153));
-        txt_camposAbiertos.setRows(8);
-        jScrollPane2.setViewportView(txt_camposAbiertos);
+        tbl_camposAbiertos.setBackground(new java.awt.Color(255, 245, 249));
+        tbl_camposAbiertos.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
+        tbl_camposAbiertos.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+
+            }
+        ));
+        tbl_camposAbiertos.setRowHeight(24);
+        jScrollPane2.setViewportView(tbl_camposAbiertos);
 
         btn_salir.setBackground(new java.awt.Color(252, 205, 222));
         btn_salir.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
@@ -531,8 +591,9 @@ public class FormPrincipal extends javax.swing.JFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane3)
-                    .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 260, Short.MAX_VALUE)
+                    .addComponent(lbl_ArchivoActualBadge, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(lbl_ResumenArchivo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 320, Short.MAX_VALUE)
                     .addComponent(btn_salir, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -544,14 +605,16 @@ public class FormPrincipal extends javax.swing.JFrame {
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(16, 16, 16)
+                .addGap(15, 15, 15)
                 .addComponent(jLabel1)
                 .addGap(6, 6, 6)
-                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(16, 16, 16)
+                .addComponent(lbl_ArchivoActualBadge, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(6, 6, 6)
+                .addComponent(lbl_ResumenArchivo)
+                .addGap(14, 14, 14)
                 .addComponent(lbl_CamposAbiertos)
                 .addGap(6, 6, 6)
-                .addComponent(jScrollPane2)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
                 .addGap(16, 16, 16)
                 .addComponent(btn_salir, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(16, 16, 16))
@@ -616,12 +679,13 @@ public class FormPrincipal extends javax.swing.JFrame {
             try {
                 File archivoNuevo = new File(path.resolve(nombre + ".dat").toString());
                 gestor.crearArchivo(archivoNuevo, nombre, politica);
-                txt_archivoAbierto.setText(archivoNuevo.getName());
+                actualizarBadgeArchivo(archivoNuevo.getName());
                 mostrarMenus(true);
                 paginaRegistros = 1;
                 listar();
                 refrescarColumnas();
                 refrescarRegistros();
+                refrescarNumeroPaginas();
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al crear", JOptionPane.ERROR_MESSAGE);
             }
@@ -629,6 +693,13 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_CrearArchivoActionPerformed
 
     private void btn_CrearCampoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_CrearCampoActionPerformed
+        if (!hayArchivoAbierto()) {
+            return;
+        }
+        if (gestor.getMetadataActual().getRegistrosActivos() > 0) {
+            JOptionPane.showMessageDialog(this, "No se puede crear, eliminar ni modificar campos con registros activos!", "Operación no permitida", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         Dlg_Campos menuCampos = new Dlg_Campos(this, true, 0);
         menuCampos.setVisible(true);
         refrescarColumnas();
@@ -637,6 +708,13 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_CrearCampoActionPerformed
 
     private void btn_ModificarCampoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ModificarCampoActionPerformed
+        if (!hayArchivoAbierto() || !hayCampos()) {
+            return;
+        }
+        if (gestor.getMetadataActual().getRegistrosActivos() > 0) {
+            JOptionPane.showMessageDialog(this, "No se puede crear, eliminar ni modificar campos con registros activos!", "Operación no permitida", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         Dlg_Campos menuCampos = new Dlg_Campos(this, true, 1);
         menuCampos.setVisible(true);
         refrescarColumnas();
@@ -645,6 +723,13 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_ModificarCampoActionPerformed
 
     private void btn_BorrarCampoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_BorrarCampoActionPerformed
+        if (!hayArchivoAbierto() || !hayCampos()) {
+            return;
+        }
+        if (gestor.getMetadataActual().getRegistrosActivos() > 0) {
+            JOptionPane.showMessageDialog(this, "No se puede crear, eliminar ni modificar campos con registros activos!", "Operación no permitida", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         Dlg_Campos menuCampos = new Dlg_Campos(this, true, 2);
         menuCampos.setVisible(true);
         refrescarColumnas();
@@ -660,7 +745,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 File archivoSelec = fc.getSelectedFile();
                 gestor.abrirArchivo(archivoSelec);
                 JOptionPane.showMessageDialog(this, "Archivo abierto");
-                txt_archivoAbierto.setText(archivoSelec.getName());
+                actualizarBadgeArchivo(archivoSelec.getName());
                 mostrarMenus(true);
                 //Actualizar Visualizaciones
                 paginaRegistros = 1;
@@ -692,6 +777,8 @@ public class FormPrincipal extends javax.swing.JFrame {
                 }
             }
             gestor.cerrarArchivo();
+            mostrarMenus(false);
+            limpiarPanelLateralArchivo();
         }
     }
 
@@ -726,8 +813,7 @@ public class FormPrincipal extends javax.swing.JFrame {
             gestor.cerrarArchivo();
             JOptionPane.showMessageDialog(this, "Archivo cerrado!");
             mostrarMenus(false);
-            txt_archivoAbierto.setText("");
-            txt_camposAbiertos.setText("");
+            limpiarPanelLateralArchivo();
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al cerrar", JOptionPane.ERROR_MESSAGE);
         }
@@ -746,7 +832,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 if (!destino.getName().toLowerCase().endsWith(".json")) {
                     destino = new File(destino.getAbsolutePath() + ".json");
                 }
-                archivoExportacion.exportarJson(destino);
+                archivoImportarExportar.exportarJson(destino);
                 JOptionPane.showMessageDialog(this, "Exportado a JSON con éxito:\n" + destino.getAbsolutePath());
             }
         } catch (Exception ex) {
@@ -754,49 +840,128 @@ public class FormPrincipal extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btn_JSONActionPerformed
 
+    private void btn_ImportarJSONActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ImportarJSONActionPerformed
+        MetaData md = gestor.getMetadataActual();
+        if (md == null || !md.isLlaveEstablecida()) {
+            JOptionPane.showMessageDialog(this, "Debe abrir un archivo con llave primaria antes de importar desde JSON.", "Advertencia", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Seleccionar archivo JSON para importar registros");
+        chooser.setAcceptAllFileFilterUsed(false);
+        chooser.setFileFilter(new FileNameExtensionFilter("Archivos JSON (*.json)", "json"));
+        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        File archivoJson = chooser.getSelectedFile();
+        if (!archivoJson.getName().toLowerCase().endsWith(".json")) {
+            JOptionPane.showMessageDialog(this, "Solo se permite importar archivos con extensión .json", "Formato inválido", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        try {
+            ArchivoImportarExportar.ResumenImportacion resumen = archivoImportarExportar.importarJson(archivoJson);
+            listar();
+            refrescarRegistros();
+            refrescarNumeroPaginas();
+            JOptionPane.showMessageDialog(this, resumen.formatearMensaje("JSON"), "Importación JSON", JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al importar JSON", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btn_ImportarJSONActionPerformed
+
     public void actualizarVistaCampos() {
         listar();
     }
 
+    private void actualizarBadgeArchivo(String nombreArchivo) {
+        lbl_ArchivoActualBadge.setText(nombreArchivo);
+        lbl_ArchivoActualBadge.setBackground(new java.awt.Color(216, 61, 122));
+        lbl_ArchivoActualBadge.setForeground(new java.awt.Color(255, 255, 255));
+    }
+
+    private boolean hayArchivoAbierto() {
+        if (gestor.getMetadataActual() == null) {
+            JOptionPane.showMessageDialog(this, "Debe crear o abrir un archivo primero", "Sin archivo", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+        return true;
+    }
+
+    private boolean hayCampos() {
+        if (gestor.getMetadataActual().getCampos().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Agrega campos antes!", "Sin campos", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+        return true;
+    }
+
+    private void limpiarPanelLateralArchivo() {
+        lbl_ArchivoActualBadge.setText("Ningún archivo abierto");
+        lbl_ArchivoActualBadge.setBackground(new java.awt.Color(248, 200, 220));
+        lbl_ArchivoActualBadge.setForeground(new java.awt.Color(140, 40, 80));
+        lbl_ResumenArchivo.setText("Abra o cree un archivo para comenzar");
+        modeloCamposLateral.setRowCount(0);
+    }
+
+    /**
+     * Actualiza la tabla lateral sencilla de "Campos del Archivo" y el indicador superior de registros/huecos.
+     * Muestra explícitamente "Llave Primaria" en lugar de la abreviatura "LP".
+     */
     private void listar() {
         try {
             var campos = gestor.listarCampos();
             MetaData md = gestor.getMetadataActual();
-            StringBuilder sb = new StringBuilder("");
-            sb.append("Registros activos: ").append(md.getRegistrosActivos()).append("\n");
+            lbl_ResumenArchivo.setText("Registros Activos: " + md.getRegistrosActivos()
+                    + "  |  Huecos: " + md.getRegistrosEliminados()
+                    + "  |  Índices: " + md.getIndices().size());
+
+            modeloCamposLateral.setRowCount(0);
             for (var c : campos) {
-                sb.append("- ").append(c.getNombre());
-                if (c.getEsLlave()) {
-                    sb.append(" [LP]");
-                }
-                sb.append(" (").append(c.getTipoDato()).append(")");
+                String tipoTexto = c.getTipoDato().toString();
                 if (c.getTipoDato() == TipoDato.TEXTO) {
-                    sb.append("(").append(c.getLongitudMax()).append(")");
+                    tipoTexto += " (" + c.getLongitudMax() + ")";
                 } else if (c.getTipoDato() == TipoDato.ENUM) {
-                    sb.append(" ").append(c.getValoresEnum());
+                    tipoTexto += " " + c.getValoresEnum();
                 }
-                sb.append("\n");
+
+                String rol;
+                if (c.getEsLlave()) {
+                    rol = "Llave Primaria";
+                } else if (gestor.obtenerArbolDeCampo(c.getNombre()) != null) {
+                    rol = "Índice Secundario";
+                } else if (c.isObligatorio()) {
+                    rol = "Obligatorio";
+                } else {
+                    rol = "Opcional";
+                }
+                modeloCamposLateral.addRow(new Object[]{c.getNombre(), tipoTexto, rol});
             }
-            txt_camposAbiertos.setText(sb.toString());
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    private void btn_salirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_salirActionPerformed
+    /**
+     * Cierre de emergencia unificado (usado tanto por el botón 'Salir' como al presionar la 'X' de la ventana):
+     * - Si no hay cambios sin guardar (gestor.getModificado() == false), cierra directamente y limpia _temp.dat sin molestar con popups.
+     * - Si SÍ hay cambios pendientes, ofrece Guardar (Sí), Descartar (No) o Cancelar salida (Cancelar / cerrar popup).
+     */
+    private void ejecutarSalidaSegura() {
         try {
             if (gestor.getMetadataActual() != null) {
                 if (gestor.getModificado()) {
                     int respuesta = JOptionPane.showConfirmDialog(
-                        this,
-                        "¿Deseas guardar el archivo?",
-                        "Guardado",
-                        JOptionPane.YES_NO_OPTION
+                            this,
+                            "Hay cambios sin guardar en '" + gestor.getMetadataActual().getArchivo() + "'.\n¿Desea guardarlos antes de salir?",
+                            "Confirmar salida",
+                            JOptionPane.YES_NO_CANCEL_OPTION,
+                            JOptionPane.WARNING_MESSAGE
                     );
-
+                    if (respuesta == JOptionPane.CANCEL_OPTION || respuesta == JOptionPane.CLOSED_OPTION) {
+                        return; // El usuario canceló el cierre de la ventana: permanecemos en la aplicación
+                    }
                     if (respuesta == JOptionPane.YES_OPTION) {
                         gestor.guardarArchivo();
-                        JOptionPane.showMessageDialog(this, "Archivo Guardado!");
                     } else {
                         gestor.setModificado(false);
                     }
@@ -804,12 +969,16 @@ public class FormPrincipal extends javax.swing.JFrame {
                 gestor.cerrarArchivo();
                 mostrarMenus(false);
             }
-            txt_archivoAbierto.setText("");
-            txt_camposAbiertos.setText("");
+            limpiarPanelLateralArchivo();
+            this.dispose();
             System.exit(0);
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al Guardar", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al salir", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private void btn_salirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_salirActionPerformed
+        ejecutarSalidaSegura();
     }//GEN-LAST:event_btn_salirActionPerformed
 
     private void btn_ModificarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ModificarRegistroActionPerformed
@@ -818,86 +987,88 @@ public class FormPrincipal extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Ningun registro seleccionado", "Error al Modificar", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        
+
         long offset = encontrarOffset(indice);
-        try (RandomAccessFile raf = new RandomAccessFile(gestor.getArchivoActual(), "r")) {
-            Registro registroViejo = IORegistros.leerRegistroEnOffset(raf, offset, gestor.getMetadataActual().getCampos());
+        try {
+            Registro registroViejo;
+            try (RandomAccessFile raf = new RandomAccessFile(gestor.getArchivoActual(), "r")) {
+                registroViejo = IORegistros.leerRegistroEnOffset(raf, offset, gestor.getMetadataActual().getCampos());
+            }
             if (!registroViejo.isActivo()) {
                 JOptionPane.showMessageDialog(this, "Hueco", "Bloque es un hueco", JOptionPane.ERROR_MESSAGE);
                 return;
             }
+            // Importante: el RandomAccessFile de lectura ya quedó cerrado antes de abrir Dlg_Registros
+            // para no bloquear la escritura/movimiento sobre _temp.dat en Windows.
             Dlg_Registros dlg = new Dlg_Registros(this, true, 1, registroViejo);
             dlg.setVisible(true);
             listar();
             refrescarRegistros();
-            if (dlg.isModificado() == true) {
+            refrescarNumeroPaginas();
+            if (dlg.isModificado()) {
+                Registro nuevo = dlg.getRegistroGuardado();
+                String detalleMov = (nuevo != null && nuevo.getOffset() != offset)
+                        ? "\nEl registro creció y se movió del offset " + offset + " al offset " + nuevo.getOffset() + " (índices actualizados)."
+                        : "\nEl registro se actualizó en el mismo offset " + offset + ".";
                 JOptionPane.showMessageDialog(
                         this,
-                        "¡Registro modificado!",
+                        "¡Registro modificado!" + detalleMov,
                         "Registro modificado",
                         JOptionPane.INFORMATION_MESSAGE
                 );
             }
-        }
-        catch(Exception ex){
+        } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al modificar", JOptionPane.ERROR_MESSAGE);
-        }        
+        }
     }//GEN-LAST:event_btn_ModificarRegistroActionPerformed
 
     private void btn_BuscarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_BuscarRegistroActionPerformed
-        
+        mostrarDialogoBusqueda();
     }//GEN-LAST:event_btn_BuscarRegistroActionPerformed
 
 // REGISTROS
-    private void refrescarColumnas(){
+    private void refrescarColumnas() {
         tabla.setColumnCount(0);
-        for (Campo c : gestor.getMetadataActual().getCampos()) {
+        ArrayList<Campo> listaCampos = gestor.getMetadataActual().getCampos();
+        for (Campo c : listaCampos) {
             tabla.addColumn(c);
+        }
+        // Damos un ancho inicial cómodo a cada columna para que al haber varios campos aparezca la barra horizontal
+        // y el usuario pueda estirar libremente cualquier columna con el mouse.
+        for (int i = 0; i < tbl_registros.getColumnCount(); i++) {
+            TableColumn col = tbl_registros.getColumnModel().getColumn(i);
+            col.setPreferredWidth(135);
+            col.setMinWidth(80);
         }
     }
     
-    private void refrescarRegistros(){
+    /**
+     * Carga en la JTable únicamente los registros activos correspondientes a `paginaRegistros`
+     * utilizando el Árbol B primario en memoria (ordenados por llave primaria y leyendo de disco
+     * solo los `registrosXPagina` registros de esta página por su offset directo).
+     */
+    private void refrescarRegistros() {
         tabla.setRowCount(0);
-        long offset = IOEncabezado.TAM_ENCABEZADO;
-        
-        
-        //CAMBIAR AL ARBOL DESPUES
-        try (RandomAccessFile raf = new RandomAccessFile(gestor.getArchivoActual(), "r")) {
-            //Offset inicial
-            for (int i = 0; i < registrosXPagina * (paginaRegistros - 1); i++) {
-                raf.seek(offset);
-                int tamReg = raf.readInt();
-                if (offset + tamReg > raf.length()) {
-                    break;
-                }
-                offset += tamReg;
-            }
-            //Offset final
-            long offsetFinal = offset;
-            for (int i = 0; i < registrosXPagina; i++) {
-                raf.seek(offsetFinal);
-                int tamReg = raf.readInt();
-                if (offsetFinal + tamReg > raf.length()) {
-                    break;
-                }
-                offsetFinal += tamReg;
-            }
-            while (offset < offsetFinal) {
-                Registro r = IORegistros.leerRegistroEnOffset(raf, offset, gestor.getMetadataActual().getCampos());
-                if (r.isActivo()) {
-                    tabla.addRow(r.getValores().toArray());
-                } else {
-                    Object[] fillCells = new Object[gestor.getMetadataActual().getCampos().size()];
-                    Arrays.fill(fillCells, "hueco");
-                    tabla.addRow(fillCells);
-                }
-                raf.seek(offset);
-                offset += raf.readInt();
+        offsetsPaginaActual.clear();
+        if (gestor.getMetadataActual() == null || gestor.getArchivoActual() == null) {
+            return;
+        }
+        int totalPag = getTotalPaginas();
+        if (paginaRegistros > totalPag) {
+            paginaRegistros = totalPag;
+        }
+        if (paginaRegistros < 1) {
+            paginaRegistros = 1;
+        }
+        try {
+            ArrayList<Registro> pagina = archivoDatos.leerPaginaActivos(paginaRegistros, registrosXPagina);
+            for (Registro r : pagina) {
+                offsetsPaginaActual.add(r.getOffset());
+                tabla.addRow(r.getValores().toArray());
             }
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al mostrar", JOptionPane.ERROR_MESSAGE);
         }
-
     }
     
     private void btn_IntroducirRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_IntroducirRegistroActionPerformed
@@ -931,36 +1102,23 @@ public class FormPrincipal extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btn_IntroducirRegistroActionPerformed
 
-    private long encontrarOffset(int indice){
-        indice = indice + registrosXPagina * (paginaRegistros - 1);
-        long offset = IOEncabezado.TAM_ENCABEZADO;
-        try (RandomAccessFile raf = new RandomAccessFile(gestor.getArchivoActual(), "r")) {
-            for (int i = 0; i < indice; i++) {
-                raf.seek(offset);
-                offset += raf.readInt();
-            }
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al buscar offset", JOptionPane.ERROR_MESSAGE);
+    private long encontrarOffset(int indice) {
+        if (indice >= 0 && indice < offsetsPaginaActual.size()) {
+            return offsetsPaginaActual.get(indice);
         }
-        return offset;
+        return -1L;
     }
     
     private void btn_BorrarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_BorrarRegistroActionPerformed
-//        Dlg_Registros dlg = new Dlg_Registros(this, true, 1);
-//        dlg.setVisible(true);
         int indice = tbl_registros.getSelectedRow();
         if (indice == -1) {
             JOptionPane.showMessageDialog(this, "Ningun registro seleccionado", "Error al borrar", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        //String llavePrimaria = (String) tbl_registros.getModel().getValueAt(indice, 0);
-        //System.out.println(llavePrimaria);
-
-        //Placeholder secuencial para encontrar offset
         long offset = encontrarOffset(indice);
         try {
-            Registro registroBorrado = archivoDatos.borrarRegistro(offset);
-            JOptionPane.showMessageDialog(this, "Registro borrado exitosamente!", "Registro Borrado", JOptionPane.INFORMATION_MESSAGE);
+            archivoDatos.borrarRegistro(offset);
+            JOptionPane.showMessageDialog(this, "Registro borrado exitosamente (espacio enviado a Avail List e índices actualizados)!", "Registro Borrado", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al borrar", JOptionPane.ERROR_MESSAGE);
         }
@@ -970,6 +1128,9 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_BorrarRegistroActionPerformed
 
     private void btn_ListarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ListarActionPerformed
+        if (!hayArchivoAbierto()) {
+            return;
+        }
         Dlg_Campos menuCampos = new Dlg_Campos(this, true, 3);
         menuCampos.setVisible(true);
     }//GEN-LAST:event_btn_ListarActionPerformed
@@ -995,39 +1156,397 @@ public class FormPrincipal extends javax.swing.JFrame {
         lbl_totalPag.setText("/" + getTotalPaginas());
     }
     
+    /**
+     * Carga registros en flujo desde un archivo CSV externo validando previamente que la cantidad
+     * de columnas y el nombre de cada campo coincidan con el archivo .dat abierto.
+     */
     private void btn_CargarRegistroPruebaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_CargarRegistroPruebaActionPerformed
-        
-        refrescarRegistros();
+        MetaData md = gestor.getMetadataActual();
+        if (md == null || !md.isLlaveEstablecida()) {
+            JOptionPane.showMessageDialog(this, "Debe abrir un archivo con llave primaria antes de cargar registros.", "Advertencia", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        JFileChooser fc = new JFileChooser();
+        fc.setDialogTitle("Seleccionar archivo CSV de registros");
+        fc.setAcceptAllFileFilterUsed(false);
+        fc.setFileFilter(new FileNameExtensionFilter("Archivos CSV (*.csv)", "csv"));
+        if (fc.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        File csv = fc.getSelectedFile();
+        if (!csv.getName().toLowerCase().endsWith(".csv")) {
+            JOptionPane.showMessageDialog(this, "Solo se permite cargar registros desde archivos con extensión .csv", "Formato inválido", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        try {
+            ArchivoImportarExportar.ResumenImportacion resumen = archivoImportarExportar.importarCsv(csv);
+            listar();
+            refrescarRegistros();
+            refrescarNumeroPaginas();
+            JOptionPane.showMessageDialog(this, resumen.formatearMensaje("CSV"), "Carga de Registros CSV", JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al cargar CSV", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btn_CargarRegistroPruebaActionPerformed
 
-    private void btn_btn_debugRegistrosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_btn_debugRegistrosActionPerformed
-        try{
-            int cant = debugCrearPasajerosPrueba(100,1,true);
-        }
-        catch(Exception ex){
-            System.out.println(ex);
-        }
-        listar();
-        refrescarRegistros();
-        refrescarNumeroPaginas();
-    }//GEN-LAST:event_btn_btn_debugRegistrosActionPerformed
-
+    /**
+     * Visualización detallada de la Avail List en orden de sus punteros en disco,
+     * mostrando posición (offset), tamaño en bytes, enlaces anterior/siguiente, indicadores
+     * de fragmentación y opción directa para Compactar el archivo (PDF pág. 5 y 7).
+     */
     private void btn_AvailListActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_AvailListActionPerformed
-        long offset = gestor.getMetadataActual().getCabeza();
-        System.out.println(offset);
+        MetaData md = gestor.getMetadataActual();
+        if (md == null || gestor.getArchivoActual() == null) {
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        long tamArchivo = gestor.getArchivoActual().length();
+        long bytesDatos = Math.max(0L, tamArchivo - IOEncabezado.TAM_ENCABEZADO);
+        double fragmentacion = (bytesDatos > 0) ? (md.getBytesLibres() * 100.0 / bytesDatos) : 0.0;
+
+        sb.append("=== ESTADO DE LA AVAIL LIST ===\n");
+        sb.append("Política activa: ").append(md.getEstrategia()).append("\n");
+        sb.append("Tamaño mínimo de hueco: ").append(md.getTamMinimoHueco()).append(" bytes\n");
+        sb.append("Cabeza de la lista: ").append(md.getCabeza()).append("\n");
+        sb.append("Registros activos: ").append(md.getRegistrosActivos()).append("\n");
+        sb.append("Huecos en Avail List: ").append(md.getRegistrosEliminados()).append("\n");
+        sb.append("Bytes libres en huecos: ").append(md.getBytesLibres()).append(" bytes\n");
+        sb.append(String.format("Fragmentación externa: %.2f%%\n\n", fragmentacion));
+
+        long offset = md.getCabeza();
         try (RandomAccessFile raf = new RandomAccessFile(gestor.getArchivoActual(), "r")) {
-            while (offset != -1) {
-                System.out.print(offset + "<->");
-                raf.seek(offset+17);
-                offset = raf.readLong();
+            if (offset < IOEncabezado.TAM_ENCABEZADO) {
+                sb.append("(La Avail List está vacía: no hay huecos libres).\n");
+            } else {
+                int paso = 1;
+                while (offset != -1L) {
+                    HuecoAvailList h = archivoDatos.getGestorAvailList().leerHueco(raf, offset);
+                    sb.append(paso).append(". Offset: ").append(h.getOffset())
+                      .append(" | Tamaño: ").append(h.getTamano()).append(" B")
+                      .append(" | Ant: ").append(h.getOffsetAnterior())
+                      .append(" | Sig: ").append(h.getOffsetSiguiente()).append("\n");
+                    offset = h.getOffsetSiguiente();
+                    paso++;
+                }
             }
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al Imprimir Avail List", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al leer Avail List", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        Object[] opciones = {"Cerrar", "Compactar Archivo", "Cambiar Política"};
+        JTextArea area = crearAreaMonoespaciada(sb.toString(), 18, 65);
+        int eleccion = JOptionPane.showOptionDialog(
+                this,
+                new JScrollPane(area),
+                "Avail List y Espacio Libre",
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.INFORMATION_MESSAGE,
+                null,
+                opciones,
+                opciones[0]
+        );
+        if (eleccion == 1) {
+            try {
+                String resumen = archivoDatos.compactarArchivo();
+                listar();
+                refrescarRegistros();
+                refrescarNumeroPaginas();
+                JOptionPane.showMessageDialog(this, resumen, "Compactación", JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al compactar", JOptionPane.ERROR_MESSAGE);
+            }
+        } else if (eleccion == 2) {
+            PoliticaDeReutilizacion nueva = (PoliticaDeReutilizacion) JOptionPane.showInputDialog(
+                    this,
+                    "Seleccione la política de reutilización de huecos:",
+                    "Política de Avail List",
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    PoliticaDeReutilizacion.values(),
+                    md.getEstrategia()
+            );
+            if (nueva != null && nueva != md.getEstrategia()) {
+                try {
+                    md.setEstrategia(nueva);
+                    gestor.setModificado(true);
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            }
         }
     }//GEN-LAST:event_btn_AvailListActionPerformed
 
-    private int getTotalPaginas(){
-        return (int)(Math.ceil(((double)gestor.getMetadataActual().getRegistrosActivos() + gestor.getMetadataActual().getRegistrosEliminados()) / registrosXPagina));
+    /**
+     * Visualización por niveles de todos los Árboles B del archivo + opciones para
+     * Crear Índice Secundario, Reconstruir Índices, Cambiar Orden y Verificar Integridad (PDF pág. 5–7 y 10).
+     */
+    @SuppressWarnings("rawtypes")
+    private void btn_ArbolBActionPerformed(java.awt.event.ActionEvent evt) {
+        MetaData md = gestor.getMetadataActual();
+        if (md == null) {
+            return;
+        }
+        try {
+            ArrayList<IndiceDefinido> defs = md.getIndices();
+            ArrayList<ArbolB> arboles = gestor.getArbolesIndices();
+            StringBuilder sb = new StringBuilder();
+            if (defs.isEmpty()) {
+                sb.append("Este archivo aún no tiene índices definidos (agregue una llave primaria o un índice secundario).\n");
+            } else {
+                for (int i = 0; i < defs.size(); i++) {
+                    IndiceDefinido def = defs.get(i);
+                    sb.append("====================================================\n");
+                    sb.append("ÍNDICE #").append(i + 1).append(": Campo '").append(def.getCampo())
+                      .append("' | Archivo: ").append(def.getArchivoDeIndice()).append("\n");
+                    sb.append("====================================================\n");
+                    sb.append(arboles.get(i).generarTextoPorNiveles()).append("\n");
+                }
+            }
+
+            Object[] opciones = {"Cerrar", "Crear Índice Secundario", "Cambiar Orden y Reconstruir", "Verificar Integridad"};
+            JTextArea area = crearAreaMonoespaciada(sb.toString(), 22, 75);
+            int op = JOptionPane.showOptionDialog(
+                    this,
+                    new JScrollPane(area),
+                    "Visualización de Índices Árbol B",
+                    JOptionPane.DEFAULT_OPTION,
+                    JOptionPane.INFORMATION_MESSAGE,
+                    null,
+                    opciones,
+                    opciones[0]
+            );
+
+            if (op == 1) {
+                ArrayList<String> disponibles = new ArrayList<>();
+                for (Campo c : md.getCampos()) {
+                    if (gestor.obtenerArbolDeCampo(c.getNombre()) == null) {
+                        disponibles.add(c.getNombre());
+                    }
+                }
+                if (disponibles.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Todos los campos del archivo ya tienen un índice.", "Índices", JOptionPane.INFORMATION_MESSAGE);
+                    return;
+                }
+                String campoElegido = (String) JOptionPane.showInputDialog(
+                        this, "Campo a indexar:", "Nuevo Índice Secundario",
+                        JOptionPane.QUESTION_MESSAGE, null, disponibles.toArray(), disponibles.get(0));
+                if (campoElegido == null) {
+                    return;
+                }
+                String ordenTxt = JOptionPane.showInputDialog(this, "Orden (vías) del Árbol B (mínimo 3, por defecto 6):", "6");
+                if (ordenTxt == null) {
+                    return;
+                }
+                int orden = Integer.parseInt(ordenTxt.trim());
+                int respUnico = JOptionPane.showConfirmDialog(this, "¿El índice sobre '" + campoElegido + "' debe ser ÚNICO?", "Tipo de Índice", JOptionPane.YES_NO_OPTION);
+                boolean esUnico = (respUnico == JOptionPane.YES_OPTION);
+                gestor.crearIndiceSecundario(campoElegido, orden, esUnico);
+                JOptionPane.showMessageDialog(this, "Índice secundario creado y construido sobre '" + campoElegido + "'.");
+            } else if (op == 2 && !defs.isEmpty()) {
+                String[] nombresIdx = new String[defs.size()];
+                for (int i = 0; i < defs.size(); i++) {
+                    nombresIdx[i] = defs.get(i).getCampo() + " (orden actual: " + defs.get(i).getOrden() + ")";
+                }
+                String seleccion = (String) JOptionPane.showInputDialog(
+                        this, "Seleccione índice (o cancele para reconstruir todos con su orden actual):",
+                        "Cambiar Orden / Reconstruir", JOptionPane.QUESTION_MESSAGE, null, nombresIdx, nombresIdx[0]);
+                if (seleccion != null) {
+                    int idxSel = java.util.Arrays.asList(nombresIdx).indexOf(seleccion);
+                    String nuevoOrdenTxt = JOptionPane.showInputDialog(this, "Nuevo orden del Árbol B (ej. 4, 6, 8):", String.valueOf(defs.get(idxSel).getOrden()));
+                    if (nuevoOrdenTxt != null) {
+                        int nuevoOrden = Integer.parseInt(nuevoOrdenTxt.trim());
+                        if (nuevoOrden < 3) {
+                            throw new Exception("El orden debe ser al menos 3.");
+                        }
+                        defs.get(idxSel).setOrden(nuevoOrden);
+                    }
+                }
+                gestor.reconstruirTodosLosIndices();
+                refrescarRegistros();
+                JOptionPane.showMessageDialog(this, "Todos los índices Árbol B fueron reconstruidos desde el archivo de datos.");
+            } else if (op == 3) {
+                boolean integro = gestor.verificarIntegridadTodosLosIndices();
+                JOptionPane.showMessageDialog(
+                        this,
+                        integro ? "Integridad verificada: todos los offsets de todos los Árboles B apuntan a registros activos válidos."
+                                : "Se detectaron inconsistencias entre los índices y el archivo de datos. Use 'Cambiar Orden y Reconstruir'.",
+                        "Verificación de Integridad",
+                        integro ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE
+                );
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error en Árbol B", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /**
+     * Visualización del Mapa del Archivo en su orden físico real en disco desde el byte 0:
+     * muestra el encabezado y cada bloque consecutivo (Registro Activo vs Hueco de Avail List).
+     */
+    private void btn_MapaActionPerformed(java.awt.event.ActionEvent evt) {
+        MetaData md = gestor.getMetadataActual();
+        if (md == null || gestor.getArchivoActual() == null) {
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        File arch = gestor.getArchivoActual();
+        sb.append("=== MAPA FÍSICO DEL ARCHIVO DE DATOS ===\n");
+        sb.append("Tamaño total en disco: ").append(arch.length()).append(" bytes\n\n");
+        sb.append(String.format("[0 .. %d] ENCABEZADO + METADATA (%d bytes)\n", IOEncabezado.TAM_ENCABEZADO - 1, IOEncabezado.TAM_ENCABEZADO));
+
+        try (RandomAccessFile raf = new RandomAccessFile(arch, "r")) {
+            long offset = IOEncabezado.TAM_ENCABEZADO;
+            long fin = raf.length();
+            int numBloque = 1;
+            while (offset < fin) {
+                Registro r = IORegistros.leerRegistroEnOffset(raf, offset, md.getCampos());
+                long finBloque = offset + r.getTamanoBytes() - 1;
+                if (r.isActivo()) {
+                    Object pk = (r.getValores() != null && !r.getValores().isEmpty()) ? r.getValores().get(0) : "?";
+                    sb.append(String.format("Bloque #%d [%d .. %d] (%d B) -> ACTIVO (LP=%s)\n",
+                            numBloque, offset, finBloque, r.getTamanoBytes(), pk));
+                } else {
+                    HuecoAvailList h = archivoDatos.getGestorAvailList().leerHueco(raf, offset);
+                    sb.append(String.format("Bloque #%d [%d .. %d] (%d B) -> HUECO  (ant=%d, sig=%d)\n",
+                            numBloque, offset, finBloque, h.getTamano(), h.getOffsetAnterior(), h.getOffsetSiguiente()));
+                }
+                if (r.getTamanoBytes() <= 0) {
+                    break;
+                }
+                offset += r.getTamanoBytes();
+                numBloque++;
+            }
+            if (fin == IOEncabezado.TAM_ENCABEZADO) {
+                sb.append("(Sin bloques de registros ni huecos después del encabezado).\n");
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al generar Mapa", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        JTextArea area = crearAreaMonoespaciada(sb.toString(), 22, 72);
+        JOptionPane.showMessageDialog(this, new JScrollPane(area), "Mapa del Archivo", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    /**
+     * Ventana de Búsqueda Exacta / Por Rango y Comparación lado a lado Con Índice vs Sin Índice (PDF pág. 6 y 7).
+     */
+    private void mostrarDialogoBusqueda() {
+        MetaData md = gestor.getMetadataActual();
+        if (md == null || md.getCampos().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Abra un archivo con campos primero.", "Búsqueda", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        JDialog dlg = new JDialog(this, "Buscar Registros y Comparar Métricas", true);
+        dlg.setLayout(new BorderLayout(10, 10));
+
+        JPanel pnlControles = new JPanel(new GridLayout(4, 2, 8, 6));
+        JComboBox<Campo> cmbCampo = new JComboBox<>(md.getCampos().toArray(new Campo[0]));
+        JComboBox<String> cmbModo = new JComboBox<>(new String[]{
+            "Exacta (usa Árbol B si existe)",
+            "Por Rango [Desde .. Hasta]",
+            "Comparar Exacta: Con Índice vs Secuencial"
+        });
+        JTextField txtValorODesde = new JTextField();
+        JTextField txtHasta = new JTextField();
+
+        pnlControles.add(new JLabel("  Campo a consultar:"));
+        pnlControles.add(cmbCampo);
+        pnlControles.add(new JLabel("  Tipo de consulta:"));
+        pnlControles.add(cmbModo);
+        pnlControles.add(new JLabel("  Valor exacto / Desde:"));
+        pnlControles.add(txtValorODesde);
+        pnlControles.add(new JLabel("  Hasta (solo para rango):"));
+        pnlControles.add(txtHasta);
+
+        DefaultTableModel modeloRes = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int r, int c) {
+                return false;
+            }
+        };
+        modeloRes.addColumn("Offset");
+        for (Campo c : md.getCampos()) {
+            modeloRes.addColumn(c.getNombre());
+        }
+        JTable tblRes = new JTable(modeloRes);
+        JTextArea txtMetricas = crearAreaMonoespaciada("Ingrese un criterio y presione Ejecutar Consulta.", 5, 65);
+
+        JButton btnEjecutar = new JButton("Ejecutar Consulta");
+        btnEjecutar.addActionListener(e -> {
+            try {
+                Campo campo = (Campo) cmbCampo.getSelectedItem();
+                int modo = cmbModo.getSelectedIndex();
+                modeloRes.setRowCount(0);
+                IORegistros.ResultadoBusqueda resPrincipal;
+
+                if (modo == 0) {
+                    resPrincipal = archivoDatos.buscarExacto(campo.getNombre(), txtValorODesde.getText(), false);
+                    txtMetricas.setText(formatearMetricas("Búsqueda Exacta (" + (resPrincipal.usoIndice ? "Árbol B" : "Secuencial") + ")", resPrincipal));
+                } else if (modo == 1) {
+                    resPrincipal = archivoDatos.buscarPorRango(campo.getNombre(), txtValorODesde.getText(), txtHasta.getText(), false);
+                    txtMetricas.setText(formatearMetricas("Búsqueda por Rango (" + (resPrincipal.usoIndice ? "Árbol B" : "Secuencial") + ")", resPrincipal));
+                } else {
+                    if (gestor.obtenerArbolDeCampo(campo.getNombre()) == null) {
+                        throw new Exception("El campo '" + campo.getNombre() + "' no tiene Árbol B. Cree un índice primero en Visualizar -> Arbol B.");
+                    }
+                    resPrincipal = archivoDatos.buscarExacto(campo.getNombre(), txtValorODesde.getText(), false);
+                    IORegistros.ResultadoBusqueda resSec = archivoDatos.buscarExacto(campo.getNombre(), txtValorODesde.getText(), true);
+                    txtMetricas.setText(
+                            formatearMetricas("CON ÍNDICE ÁRBOL B", resPrincipal) + "\n"
+                            + formatearMetricas("SIN ÍNDICE (SECUENCIAL)", resSec)
+                    );
+                }
+
+                for (Registro r : resPrincipal.registros) {
+                    Object[] fila = new Object[md.getCampos().size() + 1];
+                    fila[0] = r.getOffset();
+                    for (int i = 0; i < md.getCampos().size(); i++) {
+                        fila[i + 1] = r.getValores().get(i);
+                    }
+                    modeloRes.addRow(fila);
+                }
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(dlg, ex.getMessage(), "Error en búsqueda", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+
+        JPanel pnlNorte = new JPanel(new BorderLayout(6, 6));
+        pnlNorte.add(pnlControles, BorderLayout.CENTER);
+        pnlNorte.add(btnEjecutar, BorderLayout.SOUTH);
+
+        JScrollPane spTabla = new JScrollPane(tblRes);
+        spTabla.setPreferredSize(new Dimension(680, 240));
+
+        dlg.add(pnlNorte, BorderLayout.NORTH);
+        dlg.add(spTabla, BorderLayout.CENTER);
+        dlg.add(new JScrollPane(txtMetricas), BorderLayout.SOUTH);
+        dlg.pack();
+        dlg.setLocationRelativeTo(this);
+        dlg.setVisible(true);
+    }
+
+    private String formatearMetricas(String etiqueta, IORegistros.ResultadoBusqueda res) {
+        return String.format("%s -> Resultados: %d | Registros leídos disco: %d | Nodos Árbol B visitados: %d | Tiempo: %.3f ms",
+                etiqueta, res.registros.size(), res.registrosLeidosDisco, res.nodosVisitadosArbol, res.tiempoMs);
+    }
+
+    private JTextArea crearAreaMonoespaciada(String texto, int filas, int columnas) {
+        JTextArea area = new JTextArea(texto, filas, columnas);
+        area.setEditable(false);
+        area.setFont(new Font("Monospaced", Font.PLAIN, 12));
+        area.setCaretPosition(0);
+        return area;
+    }
+
+    private int getTotalPaginas() {
+        if (gestor.getMetadataActual() == null) {
+            return 1;
+        }
+        int total = (int) Math.ceil((double) gestor.getMetadataActual().getRegistrosActivos() / registrosXPagina);
+        return Math.max(1, total);
     }
     
     private void txt_numPagActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txt_numPagActionPerformed
@@ -1046,92 +1565,18 @@ public class FormPrincipal extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_txt_numPagActionPerformed
 
-//BORRAR DESPUES
-    public int debugCrearPasajerosPrueba(int cantidad, int idInicial, boolean conCasosBorde) throws Exception {
-        ArrayList<Campo> campos = gestor.getMetadataActual().getCampos();
-
-        // Verifica que el archivo abierto tenga la estructura de Pasajeros, en este orden
-        String[] esperados = {"PasajeroID", "NombreCompleto", "Documento", "Nacionalidad",
-            "FechaNacimiento", "Correo", "ViajeroFrecuente"};
-        if (campos.size() != esperados.length) {
-            throw new Exception("El archivo abierto no tiene los 7 campos de Pasajeros.");
-        }
-        for (int i = 0; i < esperados.length; i++) {
-            if (!campos.get(i).getNombre().equals(esperados[i])) {
-                throw new Exception("Se esperaba el campo '" + esperados[i] + "' en la posición " + i
-                        + " y se encontró '" + campos.get(i).getNombre() + "'.");
-            }
-        }
-
-        String[] nombres = {"Carlos", "María", "José", "Ana", "Luis", "Sofía", "Miguel", "Lucía",
-            "Jorge", "Valeria", "Andrés", "Daniela", "Fernando", "Camila", "Ricardo", "Paola"};
-        String[] apellidos = {"Hernández", "Martínez", "López", "García", "Rodríguez", "Pérez",
-            "Sánchez", "Ramírez", "Flores", "Castillo", "Reyes", "Mejía", "Núñez", "Zelaya"};
-        String[] nacionalidades = {"Hondureña", "Salvadoreña", "Guatemalteca", "Nicaragüense",
-            "Costarricense", "Panameña", "Mexicana", "Colombiana", "Estadounidense"};
-
-        Random rnd = new Random(12345);                       // semilla fija: datos reproducibles
-        LocalDate base = LocalDate.of(1945, 1, 1);
-        int diasRango = (int) (LocalDate.of(2008, 12, 31).toEpochDay() - base.toEpochDay());
-
-        int insertados = 0, rechazados = 0;
-
-        for (int i = 0; i < cantidad; i++) {
-            int id = idInicial + i;
-            String nombre = nombres[rnd.nextInt(nombres.length)];
-            String apellido1 = apellidos[rnd.nextInt(apellidos.length)];
-            String apellido2 = apellidos[rnd.nextInt(apellidos.length)];
-            String nombreCompleto = nombre + " " + apellido1 + " " + apellido2;
-
-            // Correo sin tildes ni ñ: "maria.hernandez123@correo.test"
-            String correo = ((nombre) + "." + (apellido1) + id + "@correo.test");
-
-            // Documento único derivado del id (el índice de Documento es único)
-            String documento = "HN-" + String.format("%07d", id);
-
-            String nacionalidad = nacionalidades[rnd.nextInt(nacionalidades.length)];
-            String fechaNac = base.plusDays(rnd.nextInt(diasRango)).toString();   // yyyy-MM-dd
-            String frecuente = String.valueOf(rnd.nextInt(4) == 0);               // ~25% true
-
-            // Casos borde para probar exportación e importación (cada 50 registros)
-            if (conCasosBorde && i % 50 == 7) {
-                nombreCompleto = "Pedro \"Pedrito\" O'Brien, Jr.";    // comillas, apóstrofe y coma
-            } else if (conCasosBorde && i % 50 == 21) {
-                nombreCompleto = "Ñandú Pérez Gómez";                 // ñ y tildes (UTF-8 de varios bytes)
-            } else if (conCasosBorde && i % 50 == 35) {
-                nombreCompleto = "A".repeat(100);                     // longitud máxima exacta
-            }
-
-            ArrayList<String> entradas = new ArrayList<>();
-            entradas.add(String.valueOf(id));
-            entradas.add(nombreCompleto);
-            entradas.add(documento);
-            entradas.add(nacionalidad);
-            entradas.add(fechaNac);
-            entradas.add(correo);
-            entradas.add(frecuente);
-
-            try {
-                archivoDatos.insertarRegistro(entradas);
-                insertados++;
-            } catch (Exception ex) {
-                rechazados++;
-                if (rechazados <= 10) {                           // no inundar la consola
-                    System.out.println("[DEBUG] Rechazado id " + id + ": " + ex.getMessage());
-                }
-            }
-        }
-        System.out.println("[DEBUG] Pasajeros de prueba -> insertados: " + insertados + ", rechazados: " + rechazados);
-        return insertados;
-    }
-
-    
+    /**
+     * Oculta o vuelve a mostrar las pestañas secundarias del JTabbedPane principal.
+     * Se eliminan por índice en orden inverso (de mayor a menor) y se invoca revalidate()/repaint()
+     * para evitar el bug interno de BasicTabbedPaneUI (IndexOutOfBoundsException en calculateTabRects)
+     * cuando Nimbus recalcula rectángulos de pestañas durante eventos de layout pendientes.
+     */
     private void mostrarMenus(boolean b) {
         if (!b) {
-            for (Component panel : panelesPestanasSecundarias) {
-                tab_PanelDeArchivos.remove(panel);
+            tab_PanelDeArchivos.setSelectedIndex(0);
+            for (int i = tab_PanelDeArchivos.getTabCount() - 1; i >= 1; i--) {
+                tab_PanelDeArchivos.removeTabAt(i);
             }
-            tab_PanelDeArchivos.setSelectedComponent(pnl_Archivo);
         } else {
             for (int i = 0; i < panelesPestanasSecundarias.size(); i++) {
                 Component panel = panelesPestanasSecundarias.get(i);
@@ -1140,6 +1585,8 @@ public class FormPrincipal extends javax.swing.JFrame {
                 }
             }
         }
+        tab_PanelDeArchivos.revalidate();
+        tab_PanelDeArchivos.repaint();
     }
 
     public IOEncabezado getArchivo() {
@@ -1178,13 +1625,13 @@ public class FormPrincipal extends javax.swing.JFrame {
     private javax.swing.JButton btn_CrearCampo;
     private javax.swing.JButton btn_CruzarArchivos;
     private javax.swing.JButton btn_GuardarArchivo;
+    private javax.swing.JButton btn_ImportarJSON;
     private javax.swing.JButton btn_IntroducirRegistro;
     private javax.swing.JButton btn_JSON;
     private javax.swing.JButton btn_Listar;
     private javax.swing.JButton btn_Mapa;
     private javax.swing.JButton btn_ModificarCampo;
     private javax.swing.JButton btn_ModificarRegistro;
-    private javax.swing.JButton btn_debugRegistros;
     private javax.swing.JButton btn_paginaAtras;
     private javax.swing.JButton btn_paginaDelante;
     private javax.swing.JButton btn_salir;
@@ -1192,12 +1639,13 @@ public class FormPrincipal extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JLabel lbl_Archivo;
+    private javax.swing.JLabel lbl_ArchivoActualBadge;
     private javax.swing.JLabel lbl_Campos;
     private javax.swing.JLabel lbl_CamposAbiertos;
     private javax.swing.JLabel lbl_Exportar;
     private javax.swing.JLabel lbl_Registros;
+    private javax.swing.JLabel lbl_ResumenArchivo;
     private javax.swing.JLabel lbl_Titulo;
     private javax.swing.JLabel lbl_Visualizar;
     private javax.swing.JLabel lbl_totalPag;
@@ -1208,9 +1656,8 @@ public class FormPrincipal extends javax.swing.JFrame {
     private javax.swing.JPanel pnl_Registros;
     private javax.swing.JPanel pnl_Visualizar;
     private javax.swing.JTabbedPane tab_PanelDeArchivos;
+    private javax.swing.JTable tbl_camposAbiertos;
     private javax.swing.JTable tbl_registros;
-    private javax.swing.JTextArea txt_archivoAbierto;
-    private javax.swing.JTextArea txt_camposAbiertos;
     private javax.swing.JTextField txt_numPag;
     // End of variables declaration//GEN-END:variables
 }

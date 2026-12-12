@@ -107,35 +107,37 @@ public class Dlg_Campos extends javax.swing.JDialog {
         cmbPredDia.setSelectedItem(Math.min(diaPrevio, maxDias));
     }
 
+    private void dejarSoloPestana(javax.swing.JPanel pestanaActiva) {
+        jTabbedPane1.setSelectedComponent(pestanaActiva);
+        for (int i = jTabbedPane1.getTabCount() - 1; i >= 0; i--) {
+            if (jTabbedPane1.getComponentAt(i) != pestanaActiva) {
+                jTabbedPane1.removeTabAt(i);
+            }
+        }
+        jTabbedPane1.revalidate();
+        jTabbedPane1.repaint();
+    }
+
     private void configurarModo(int modo) {
         if (modo == 0) {
             setTitle("Crear Campo");
-            jTabbedPane1.remove(pnl_Modificar);
-            jTabbedPane1.remove(pnl_Borrar);
-            jTabbedPane1.remove(pnl_Listar);
+            dejarSoloPestana(pnl_Crear);
         } else if (modo == 1) {
             setTitle("Modificar Campo");
-            jTabbedPane1.remove(pnl_Crear);
-            jTabbedPane1.remove(pnl_Borrar);
-            jTabbedPane1.remove(pnl_Listar);
+            dejarSoloPestana(pnl_Modificar);
         } else if (modo == 2) {
             setTitle("Borrar Campo");
-            jTabbedPane1.remove(pnl_Crear);
-            jTabbedPane1.remove(pnl_Modificar);
-            jTabbedPane1.remove(pnl_Listar);
-        } else if (modo == 3){
-            setTitle("Borrar Campo");
-            jTabbedPane1.remove(pnl_Crear);
-            jTabbedPane1.remove(pnl_Borrar);
-            jTabbedPane1.remove(pnl_Modificar);
+            dejarSoloPestana(pnl_Borrar);
+        } else if (modo == 3) {
+            setTitle("Listar Campos");
+            dejarSoloPestana(pnl_Listar);
             for (Campo c : campos) {
-                ((javax.swing.table.DefaultTableModel)tbl_Campos.getModel()).addRow(new Object[]{c.getNombre(),
+                ((javax.swing.table.DefaultTableModel) tbl_Campos.getModel()).addRow(new Object[]{c.getNombre(),
                     c.getTipoDato(),
                     (c.getTipoDato() == TipoDato.TEXTO) ? c.getLongitudMax() : "-",
                     c.getEsLlave(),
                     c.isObligatorio(),
                     c.isObligatorio() ? c.getValorPred() : "-"});
-                System.out.println(c.getValorPred());
             }
         }
     }
