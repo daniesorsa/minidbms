@@ -42,6 +42,46 @@
         <Property name="enabled" type="boolean" value="false"/>
       </Properties>
 
+      <Layout>
+        <DimensionLayout dim="0">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" alignment="0" attributes="0">
+                  <EmptySpace min="-2" pref="24" max="-2" attributes="0"/>
+                  <Group type="103" groupAlignment="0" max="-2" attributes="0">
+                      <Component id="lbl_Titulo" min="-2" max="-2" attributes="0"/>
+                      <Component id="lbl_VistaPrevia" alignment="0" min="-2" max="-2" attributes="0"/>
+                      <Group type="102" alignment="0" attributes="0">
+                          <Group type="103" groupAlignment="0" attributes="0">
+                              <Component id="lbl_ListaCampos" min="-2" max="-2" attributes="0"/>
+                              <Component id="jScrollPane1" min="-2" pref="185" max="-2" attributes="0"/>
+                          </Group>
+                          <EmptySpace min="-2" pref="24" max="-2" attributes="0"/>
+                          <Group type="103" groupAlignment="0" attributes="0">
+                              <Component id="lbl_CampoActual" min="-2" max="-2" attributes="0"/>
+                              <Component id="cb_dejarVacio" min="-2" max="-2" attributes="0"/>
+                              <Component id="btn_SiguienteCampo" min="-2" max="-2" attributes="0"/>
+                              <Group type="102" alignment="0" attributes="0">
+                                  <Group type="103" groupAlignment="0" attributes="0">
+                                      <Component id="lbl_ValorTexto" alignment="0" min="-2" pref="130" max="-2" attributes="0"/>
+                                      <Component id="lbl_ValorEntero" alignment="0" min="-2" pref="130" max="-2" attributes="0"/>
+                                      <Component id="lbl_ValorDecimal" alignment="0" min="-2" pref="130" max="-2" attributes="0"/>
+                                      <Component id="lbl_ValorBooleano" alignment="0" min="-2" pref="130" max="-2" attributes="0"/>
+                                      <Component id="lbl_ValorEnum" alignment="0" min="-2" pref="130" max="-2" attributes="0"/>
+                                      <Component id="lbl_ValorFecha" alignment="0" min="-2" pref="130" max="-2" attributes="0"/>
+                                  </Group>
+                                  <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
+                                  <Group type="103" groupAlignment="0" max="-2" attributes="0">
+                                      <Component id="txt_valorTexto" max="32767" attributes="0"/>
+                                      <Component id="spn_valorEntero" max="32767" attributes="0"/>
+                                      <Component id="spn_valorDecimal" max="32767" attributes="0"/>
+                                      <Component id="cmb_valorBooleano" max="32767" attributes="0"/>
+                                      <Component id="cmb_valorEnum" max="32767" attributes="0"/>
+                                      <Group type="102" alignment="0" attributes="0">
+                                          <Component id="cmb_dia" min="-2" pref="66" max="-2" attributes="0"/>
+                                          <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
+                                          <Component id="cmb_mes" min="-2" pref="66" max="-2" attributes="0"/>
+                                          <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
+                                          <Component id="cmb_anio" max="32767" attributes="0"/>
       <Layout class="org.netbeans.modules.form.compat2.layouts.support.JTabbedPaneSupportLayout"/>
       <SubComponents>
         <Container class="javax.swing.JPanel" name="pnl_Introducir">
