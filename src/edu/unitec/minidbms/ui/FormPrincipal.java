@@ -6,8 +6,12 @@ import edu.unitec.minidbms.storage.IOEncabezado;
 import edu.unitec.minidbms.storage.IORegistros;
 import java.awt.Component;
 import java.io.File;
+import java.io.RandomAccessFile;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Random;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -20,7 +24,16 @@ public class FormPrincipal extends javax.swing.JFrame {
     private ArrayList<String> titulosPestanasSecundarias = new ArrayList<>(); // Modificaciones o agregados desde design se mantiene al ocultar y reaparecer las tabs, tabla se implementa despues
     private ArrayList<Component> panelesPestanasSecundarias = new ArrayList<>();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FormPrincipal.class.getName());
-
+    private int paginaRegistros=1;
+    private int registrosXPagina=10;
+    private javax.swing.table.DefaultTableModel tabla= new javax.swing.table.DefaultTableModel(){
+        //Las celdas no deberian de ser editables
+        @Override
+        public boolean isCellEditable(int row, int collumn) {
+            return false;
+        }
+    };
+    
     public FormPrincipal() {
         initComponents();
         registrarPestanasSecundarias();
@@ -29,6 +42,8 @@ public class FormPrincipal extends javax.swing.JFrame {
         this.archivoExportacion = new ArchivoExportacion(this.gestor);
         mostrarMenus(false);
         this.setLocationRelativeTo(null);
+
+        tbl_registros.setModel(tabla);
     }
 
     public static boolean textoSinDelimitador(String texto) {
@@ -62,15 +77,22 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_CrearCampo = new javax.swing.JButton();
         btn_ModificarCampo = new javax.swing.JButton();
         btn_BorrarCampo = new javax.swing.JButton();
+        btn_Listar = new javax.swing.JButton();
         pnl_Registros = new javax.swing.JPanel();
         lbl_Registros = new javax.swing.JLabel();
         btn_IntroducirRegistro = new javax.swing.JButton();
         btn_BuscarRegistro = new javax.swing.JButton();
         btn_ModificarRegistro = new javax.swing.JButton();
         btn_BorrarRegistro = new javax.swing.JButton();
-        btn_ListarRegistro = new javax.swing.JButton();
         btn_CargarRegistroPrueba = new javax.swing.JButton();
         btn_CruzarArchivos = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tbl_registros = new javax.swing.JTable();
+        btn_paginaAtras = new javax.swing.JButton();
+        btn_paginaDelante = new javax.swing.JButton();
+        btn_debugRegistros = new javax.swing.JButton();
+        txt_numPag = new javax.swing.JTextField();
+        lbl_totalPag = new javax.swing.JLabel();
         pnl_Visualizar = new javax.swing.JPanel();
         lbl_Visualizar = new javax.swing.JLabel();
         btn_ArbolB = new javax.swing.JButton();
@@ -149,7 +171,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                         .addComponent(btn_GuardarArchivo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(20, 20, 20)
                         .addComponent(btn_CerrarArchivo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(188, Short.MAX_VALUE))
+                .addContainerGap(161, Short.MAX_VALUE))
         );
         pnl_ArchivoLayout.setVerticalGroup(
             pnl_ArchivoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -164,7 +186,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 .addGroup(pnl_ArchivoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btn_GuardarArchivo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btn_CerrarArchivo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(114, Short.MAX_VALUE))
+                .addContainerGap(92, Short.MAX_VALUE))
         );
 
         tab_PanelDeArchivos.addTab("Archivo", pnl_Archivo);
@@ -196,6 +218,13 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_BorrarCampo.setPreferredSize(new java.awt.Dimension(140, 100));
         btn_BorrarCampo.addActionListener(this::btn_BorrarCampoActionPerformed);
 
+        btn_Listar.setBackground(new java.awt.Color(252, 205, 222));
+        btn_Listar.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
+        btn_Listar.setText("Listar");
+        btn_Listar.setFocusPainted(false);
+        btn_Listar.setPreferredSize(new java.awt.Dimension(140, 100));
+        btn_Listar.addActionListener(this::btn_ListarActionPerformed);
+
         javax.swing.GroupLayout pnl_CamposLayout = new javax.swing.GroupLayout(pnl_Campos);
         pnl_Campos.setLayout(pnl_CamposLayout);
         pnl_CamposLayout.setHorizontalGroup(
@@ -205,11 +234,14 @@ public class FormPrincipal extends javax.swing.JFrame {
                 .addGroup(pnl_CamposLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lbl_Campos)
                     .addGroup(pnl_CamposLayout.createSequentialGroup()
-                        .addComponent(btn_CrearCampo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(pnl_CamposLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(btn_CrearCampo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btn_BorrarCampo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(20, 20, 20)
-                        .addComponent(btn_ModificarCampo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(btn_BorrarCampo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(188, Short.MAX_VALUE))
+                        .addGroup(pnl_CamposLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(btn_Listar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btn_ModificarCampo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addContainerGap(161, Short.MAX_VALUE))
         );
         pnl_CamposLayout.setVerticalGroup(
             pnl_CamposLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -221,8 +253,10 @@ public class FormPrincipal extends javax.swing.JFrame {
                     .addComponent(btn_CrearCampo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btn_ModificarCampo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(20, 20, 20)
-                .addComponent(btn_BorrarCampo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(114, Short.MAX_VALUE))
+                .addGroup(pnl_CamposLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btn_BorrarCampo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btn_Listar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(92, Short.MAX_VALUE))
         );
 
         tab_PanelDeArchivos.addTab("Campos", pnl_Campos);
@@ -245,6 +279,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_BuscarRegistro.setText("Buscar");
         btn_BuscarRegistro.setFocusPainted(false);
         btn_BuscarRegistro.setPreferredSize(new java.awt.Dimension(140, 100));
+        btn_BuscarRegistro.addActionListener(this::btn_BuscarRegistroActionPerformed);
 
         btn_ModificarRegistro.setBackground(new java.awt.Color(252, 205, 222));
         btn_ModificarRegistro.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
@@ -258,24 +293,46 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_BorrarRegistro.setText("Borrar");
         btn_BorrarRegistro.setFocusPainted(false);
         btn_BorrarRegistro.setPreferredSize(new java.awt.Dimension(140, 100));
-
-        btn_ListarRegistro.setBackground(new java.awt.Color(252, 205, 222));
-        btn_ListarRegistro.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
-        btn_ListarRegistro.setText("Listar");
-        btn_ListarRegistro.setFocusPainted(false);
-        btn_ListarRegistro.setPreferredSize(new java.awt.Dimension(140, 100));
+        btn_BorrarRegistro.addActionListener(this::btn_BorrarRegistroActionPerformed);
 
         btn_CargarRegistroPrueba.setBackground(new java.awt.Color(252, 205, 222));
         btn_CargarRegistroPrueba.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
-        btn_CargarRegistroPrueba.setText("<html><center>Cargar<br>Registros</center></html>");
+        btn_CargarRegistroPrueba.setText("Cargar Registros");
         btn_CargarRegistroPrueba.setFocusPainted(false);
         btn_CargarRegistroPrueba.setPreferredSize(new java.awt.Dimension(140, 100));
+        btn_CargarRegistroPrueba.addActionListener(this::btn_CargarRegistroPruebaActionPerformed);
 
         btn_CruzarArchivos.setBackground(new java.awt.Color(252, 205, 222));
         btn_CruzarArchivos.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
-        btn_CruzarArchivos.setText("<html><center>Cruzar<br>Archivos</center></html>");
+        btn_CruzarArchivos.setText("Cruzar Archivos");
         btn_CruzarArchivos.setFocusPainted(false);
         btn_CruzarArchivos.setPreferredSize(new java.awt.Dimension(140, 100));
+
+        tbl_registros.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {},
+                {},
+                {},
+                {}
+            },
+            new String [] {
+
+            }
+        ));
+        jScrollPane1.setViewportView(tbl_registros);
+
+        btn_paginaAtras.setText("<-");
+        btn_paginaAtras.addActionListener(this::btn_paginaAtrasActionPerformed);
+
+        btn_paginaDelante.setText("->");
+        btn_paginaDelante.addActionListener(this::btn_paginaDelanteActionPerformed);
+
+        btn_debugRegistros.setText("registros prueba");
+        btn_debugRegistros.addActionListener(this::btn_btn_debugRegistrosActionPerformed);
+
+        txt_numPag.addActionListener(this::txt_numPagActionPerformed);
+
+        lbl_totalPag.setText("/ num");
 
         javax.swing.GroupLayout pnl_RegistrosLayout = new javax.swing.GroupLayout(pnl_Registros);
         pnl_Registros.setLayout(pnl_RegistrosLayout);
@@ -284,40 +341,59 @@ public class FormPrincipal extends javax.swing.JFrame {
             .addGroup(pnl_RegistrosLayout.createSequentialGroup()
                 .addGap(28, 28, 28)
                 .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lbl_Registros)
                     .addGroup(pnl_RegistrosLayout.createSequentialGroup()
-                        .addComponent(btn_IntroducirRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(20, 20, 20)
-                        .addComponent(btn_BuscarRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(20, 20, 20)
-                        .addComponent(btn_ModificarRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(lbl_Registros)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 87, Short.MAX_VALUE)
+                        .addComponent(btn_CargarRegistroPrueba, javax.swing.GroupLayout.PREFERRED_SIZE, 156, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(pnl_RegistrosLayout.createSequentialGroup()
-                        .addComponent(btn_BorrarRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(20, 20, 20)
-                        .addComponent(btn_ListarRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(20, 20, 20)
-                        .addComponent(btn_CargarRegistroPrueba, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(btn_CruzarArchivos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(28, Short.MAX_VALUE))
+                        .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                            .addComponent(btn_IntroducirRegistro, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 148, Short.MAX_VALUE)
+                            .addComponent(btn_BuscarRegistro, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btn_BorrarRegistro, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btn_ModificarRegistro, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btn_CruzarArchivos, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btn_debugRegistros, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                            .addGroup(pnl_RegistrosLayout.createSequentialGroup()
+                                .addComponent(btn_paginaAtras, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(txt_numPag, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(lbl_totalPag, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btn_paginaDelante, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                .addContainerGap())
         );
         pnl_RegistrosLayout.setVerticalGroup(
             pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnl_RegistrosLayout.createSequentialGroup()
-                .addGap(24, 24, 24)
-                .addComponent(lbl_Registros)
                 .addGap(20, 20, 20)
+                .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lbl_Registros)
+                    .addComponent(btn_CargarRegistroPrueba, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(13, 13, 13)
+                .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btn_IntroducirRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btn_paginaAtras)
+                    .addComponent(btn_paginaDelante)
+                    .addComponent(txt_numPag, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lbl_totalPag))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(btn_IntroducirRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btn_BuscarRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btn_ModificarRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(16, 16, 16)
-                .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(btn_BorrarRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btn_ListarRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btn_CargarRegistroPrueba, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(16, 16, 16)
-                .addComponent(btn_CruzarArchivos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(pnl_RegistrosLayout.createSequentialGroup()
+                        .addComponent(btn_BuscarRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btn_BorrarRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btn_ModificarRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btn_CruzarArchivos, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 98, Short.MAX_VALUE)
+                        .addComponent(btn_debugRegistros))
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
+                .addContainerGap())
         );
 
         tab_PanelDeArchivos.addTab("Registros", pnl_Registros);
@@ -339,6 +415,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_AvailList.setText("Avail List");
         btn_AvailList.setFocusPainted(false);
         btn_AvailList.setPreferredSize(new java.awt.Dimension(140, 100));
+        btn_AvailList.addActionListener(this::btn_AvailListActionPerformed);
 
         btn_Mapa.setBackground(new java.awt.Color(252, 205, 222));
         btn_Mapa.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
@@ -359,7 +436,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                         .addGap(20, 20, 20)
                         .addComponent(btn_AvailList, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(btn_Mapa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(188, Short.MAX_VALUE))
+                .addContainerGap(161, Short.MAX_VALUE))
         );
         pnl_VisualizarLayout.setVerticalGroup(
             pnl_VisualizarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -372,7 +449,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                     .addComponent(btn_AvailList, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(20, 20, 20)
                 .addComponent(btn_Mapa, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(114, Short.MAX_VALUE))
+                .addContainerGap(92, Short.MAX_VALUE))
         );
 
         tab_PanelDeArchivos.addTab("Visualizar", pnl_Visualizar);
@@ -399,7 +476,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 .addGroup(pnl_ExportarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lbl_Exportar)
                     .addComponent(btn_JSON, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(348, Short.MAX_VALUE))
+                .addContainerGap(321, Short.MAX_VALUE))
         );
         pnl_ExportarLayout.setVerticalGroup(
             pnl_ExportarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -408,7 +485,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 .addComponent(lbl_Exportar)
                 .addGap(24, 24, 24)
                 .addComponent(btn_JSON, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(234, Short.MAX_VALUE))
+                .addContainerGap(212, Short.MAX_VALUE))
         );
 
         tab_PanelDeArchivos.addTab("Exportar", pnl_Exportar);
@@ -541,7 +618,10 @@ public class FormPrincipal extends javax.swing.JFrame {
                 gestor.crearArchivo(archivoNuevo, nombre, politica);
                 txt_archivoAbierto.setText(archivoNuevo.getName());
                 mostrarMenus(true);
+                paginaRegistros = 1;
                 listar();
+                refrescarColumnas();
+                refrescarRegistros();
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al crear", JOptionPane.ERROR_MESSAGE);
             }
@@ -551,18 +631,24 @@ public class FormPrincipal extends javax.swing.JFrame {
     private void btn_CrearCampoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_CrearCampoActionPerformed
         Dlg_Campos menuCampos = new Dlg_Campos(this, true, 0);
         menuCampos.setVisible(true);
+        refrescarColumnas();
+        refrescarRegistros();
         listar();
     }//GEN-LAST:event_btn_CrearCampoActionPerformed
 
     private void btn_ModificarCampoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ModificarCampoActionPerformed
         Dlg_Campos menuCampos = new Dlg_Campos(this, true, 1);
         menuCampos.setVisible(true);
+        refrescarColumnas();
+        refrescarRegistros();
         listar();
     }//GEN-LAST:event_btn_ModificarCampoActionPerformed
 
     private void btn_BorrarCampoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_BorrarCampoActionPerformed
         Dlg_Campos menuCampos = new Dlg_Campos(this, true, 2);
         menuCampos.setVisible(true);
+        refrescarColumnas();
+        refrescarRegistros();
         listar();
     }//GEN-LAST:event_btn_BorrarCampoActionPerformed
 
@@ -576,7 +662,12 @@ public class FormPrincipal extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(this, "Archivo abierto");
                 txt_archivoAbierto.setText(archivoSelec.getName());
                 mostrarMenus(true);
+                //Actualizar Visualizaciones
+                paginaRegistros = 1;
                 listar();
+                refrescarColumnas();
+                refrescarRegistros();
+                refrescarNumeroPaginas();
             }
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al abrir", JOptionPane.ERROR_MESSAGE);
@@ -641,42 +732,6 @@ public class FormPrincipal extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al cerrar", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btn_CerrarArchivoActionPerformed
-// REGISTROS
-    private void btn_IntroducirRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_IntroducirRegistroActionPerformed
-        MetaData md = gestor.getMetadataActual();
-        if (md == null) {
-            JOptionPane.showMessageDialog(this, "Abrir o crear un archivo primero.", "Advertencia", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (md.getCampos().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "El archivo no tiene campos. Agreguelos primero.", "Advertencia", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (!md.isLlaveEstablecida()) {
-            JOptionPane.showMessageDialog(this, "El archivo debe tener una llave primaria antes de agregar registros.", "Advertencia", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        Dlg_Registros dlg = new Dlg_Registros(this, true);
-        dlg.setVisible(true);
-        listar();
-        if (dlg.getRegistroGuardado() != null) {
-            JOptionPane.showMessageDialog(
-                this,
-                "¡Registro añadido!",
-                "Registro Guardado",
-                JOptionPane.INFORMATION_MESSAGE
-            );
-        }
-    }//GEN-LAST:event_btn_IntroducirRegistroActionPerformed
-
-    private void btn_ModificarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ModificarRegistroActionPerformed
-        JOptionPane.showMessageDialog(
-            this,
-            "La opción de modificar se encuentra en  implementación D:",
-            "",
-            JOptionPane.INFORMATION_MESSAGE
-        );
-    }//GEN-LAST:event_btn_ModificarRegistroActionPerformed
 
     private void btn_JSONActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_JSONActionPerformed
         try {
@@ -757,6 +812,320 @@ public class FormPrincipal extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btn_salirActionPerformed
 
+    private void btn_ModificarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ModificarRegistroActionPerformed
+        int indice = tbl_registros.getSelectedRow();
+        if (indice == -1) {
+            JOptionPane.showMessageDialog(this, "Ningun registro seleccionado", "Error al Modificar", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        long offset = encontrarOffset(indice);
+        try (RandomAccessFile raf = new RandomAccessFile(gestor.getArchivoActual(), "r")) {
+            Registro registroViejo = IORegistros.leerRegistroEnOffset(raf, offset, gestor.getMetadataActual().getCampos());
+            if (!registroViejo.isActivo()) {
+                JOptionPane.showMessageDialog(this, "Hueco", "Bloque es un hueco", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            Dlg_Registros dlg = new Dlg_Registros(this, true, 1, registroViejo);
+            dlg.setVisible(true);
+            listar();
+            refrescarRegistros();
+            if (dlg.isModificado() == true) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "¡Registro modificado!",
+                        "Registro modificado",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+        }
+        catch(Exception ex){
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al modificar", JOptionPane.ERROR_MESSAGE);
+        }        
+    }//GEN-LAST:event_btn_ModificarRegistroActionPerformed
+
+    private void btn_BuscarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_BuscarRegistroActionPerformed
+        
+    }//GEN-LAST:event_btn_BuscarRegistroActionPerformed
+
+// REGISTROS
+    private void refrescarColumnas(){
+        tabla.setColumnCount(0);
+        for (Campo c : gestor.getMetadataActual().getCampos()) {
+            tabla.addColumn(c);
+        }
+    }
+    
+    private void refrescarRegistros(){
+        tabla.setRowCount(0);
+        long offset = IOEncabezado.TAM_ENCABEZADO;
+        
+        
+        //CAMBIAR AL ARBOL DESPUES
+        try (RandomAccessFile raf = new RandomAccessFile(gestor.getArchivoActual(), "r")) {
+            //Offset inicial
+            for (int i = 0; i < registrosXPagina * (paginaRegistros - 1); i++) {
+                raf.seek(offset);
+                int tamReg = raf.readInt();
+                if (offset + tamReg > raf.length()) {
+                    break;
+                }
+                offset += tamReg;
+            }
+            //Offset final
+            long offsetFinal = offset;
+            for (int i = 0; i < registrosXPagina; i++) {
+                raf.seek(offsetFinal);
+                int tamReg = raf.readInt();
+                if (offsetFinal + tamReg > raf.length()) {
+                    break;
+                }
+                offsetFinal += tamReg;
+            }
+            while (offset < offsetFinal) {
+                Registro r = IORegistros.leerRegistroEnOffset(raf, offset, gestor.getMetadataActual().getCampos());
+                if (r.isActivo()) {
+                    tabla.addRow(r.getValores().toArray());
+                } else {
+                    Object[] fillCells = new Object[gestor.getMetadataActual().getCampos().size()];
+                    Arrays.fill(fillCells, "hueco");
+                    tabla.addRow(fillCells);
+                }
+                raf.seek(offset);
+                offset += raf.readInt();
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al mostrar", JOptionPane.ERROR_MESSAGE);
+        }
+
+    }
+    
+    private void btn_IntroducirRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_IntroducirRegistroActionPerformed
+        MetaData md = gestor.getMetadataActual();
+        if (md == null) {
+            JOptionPane.showMessageDialog(this, "Abrir o crear un archivo primero.", "Advertencia", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (md.getCampos().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "El archivo no tiene campos. Agreguelos primero.", "Advertencia", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (!md.isLlaveEstablecida()) {
+            JOptionPane.showMessageDialog(this, "El archivo debe tener una llave primaria antes de agregar registros.", "Advertencia", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        Dlg_Registros dlg = new Dlg_Registros(this, true,0);
+        dlg.setVisible(true);
+        
+        //Actualizar visualizaciones
+        listar();
+        refrescarRegistros();
+        refrescarNumeroPaginas();
+        if (dlg.getRegistroGuardado() != null) {
+            JOptionPane.showMessageDialog(
+                this,
+                "¡Registro añadido!",
+                "Registro Guardado",
+                JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+    }//GEN-LAST:event_btn_IntroducirRegistroActionPerformed
+
+    private long encontrarOffset(int indice){
+        indice = indice + registrosXPagina * (paginaRegistros - 1);
+        long offset = IOEncabezado.TAM_ENCABEZADO;
+        try (RandomAccessFile raf = new RandomAccessFile(gestor.getArchivoActual(), "r")) {
+            for (int i = 0; i < indice; i++) {
+                raf.seek(offset);
+                offset += raf.readInt();
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al buscar offset", JOptionPane.ERROR_MESSAGE);
+        }
+        return offset;
+    }
+    
+    private void btn_BorrarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_BorrarRegistroActionPerformed
+//        Dlg_Registros dlg = new Dlg_Registros(this, true, 1);
+//        dlg.setVisible(true);
+        int indice = tbl_registros.getSelectedRow();
+        if (indice == -1) {
+            JOptionPane.showMessageDialog(this, "Ningun registro seleccionado", "Error al borrar", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        //String llavePrimaria = (String) tbl_registros.getModel().getValueAt(indice, 0);
+        //System.out.println(llavePrimaria);
+
+        //Placeholder secuencial para encontrar offset
+        long offset = encontrarOffset(indice);
+        try {
+            Registro registroBorrado = archivoDatos.borrarRegistro(offset);
+            JOptionPane.showMessageDialog(this, "Registro borrado exitosamente!", "Registro Borrado", JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al borrar", JOptionPane.ERROR_MESSAGE);
+        }
+        listar();
+        refrescarRegistros();
+        refrescarNumeroPaginas();
+    }//GEN-LAST:event_btn_BorrarRegistroActionPerformed
+
+    private void btn_ListarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ListarActionPerformed
+        Dlg_Campos menuCampos = new Dlg_Campos(this, true, 3);
+        menuCampos.setVisible(true);
+    }//GEN-LAST:event_btn_ListarActionPerformed
+
+    private void btn_paginaAtrasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_paginaAtrasActionPerformed
+        if (paginaRegistros>1) {
+            paginaRegistros--;
+            txt_numPag.setText(Integer.toString(paginaRegistros));
+            refrescarRegistros();
+        }
+    }//GEN-LAST:event_btn_paginaAtrasActionPerformed
+
+    private void btn_paginaDelanteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_paginaDelanteActionPerformed
+        if (paginaRegistros < (getTotalPaginas())) {
+            paginaRegistros++;
+            txt_numPag.setText(Integer.toString(paginaRegistros));
+            refrescarRegistros();
+        }
+    }//GEN-LAST:event_btn_paginaDelanteActionPerformed
+
+    private void refrescarNumeroPaginas(){
+        txt_numPag.setText(Integer.toString(paginaRegistros));
+        lbl_totalPag.setText("/" + getTotalPaginas());
+    }
+    
+    private void btn_CargarRegistroPruebaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_CargarRegistroPruebaActionPerformed
+        
+        refrescarRegistros();
+    }//GEN-LAST:event_btn_CargarRegistroPruebaActionPerformed
+
+    private void btn_btn_debugRegistrosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_btn_debugRegistrosActionPerformed
+        try{
+            int cant = debugCrearPasajerosPrueba(100,1,true);
+        }
+        catch(Exception ex){
+            System.out.println(ex);
+        }
+        listar();
+        refrescarRegistros();
+        refrescarNumeroPaginas();
+    }//GEN-LAST:event_btn_btn_debugRegistrosActionPerformed
+
+    private void btn_AvailListActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_AvailListActionPerformed
+        long offset = gestor.getMetadataActual().getCabeza();
+        System.out.println(offset);
+        try (RandomAccessFile raf = new RandomAccessFile(gestor.getArchivoActual(), "r")) {
+            while (offset != -1) {
+                System.out.print(offset + "<->");
+                raf.seek(offset+17);
+                offset = raf.readLong();
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al Imprimir Avail List", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btn_AvailListActionPerformed
+
+    private int getTotalPaginas(){
+        return (int)(Math.ceil(((double)gestor.getMetadataActual().getRegistrosActivos() + gestor.getMetadataActual().getRegistrosEliminados()) / registrosXPagina));
+    }
+    
+    private void txt_numPagActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txt_numPagActionPerformed
+        String text = txt_numPag.getText();
+        try{
+            int num = Integer.parseInt(text);
+            if (num<1 || num>getTotalPaginas()) {
+                txt_numPag.setText(Integer.toString(paginaRegistros));
+                return;
+            }
+            paginaRegistros = num;
+            refrescarRegistros();
+        }
+        catch(Exception ex){
+            txt_numPag.setText(Integer.toString(paginaRegistros));
+        }
+    }//GEN-LAST:event_txt_numPagActionPerformed
+
+//BORRAR DESPUES
+    public int debugCrearPasajerosPrueba(int cantidad, int idInicial, boolean conCasosBorde) throws Exception {
+        ArrayList<Campo> campos = gestor.getMetadataActual().getCampos();
+
+        // Verifica que el archivo abierto tenga la estructura de Pasajeros, en este orden
+        String[] esperados = {"PasajeroID", "NombreCompleto", "Documento", "Nacionalidad",
+            "FechaNacimiento", "Correo", "ViajeroFrecuente"};
+        if (campos.size() != esperados.length) {
+            throw new Exception("El archivo abierto no tiene los 7 campos de Pasajeros.");
+        }
+        for (int i = 0; i < esperados.length; i++) {
+            if (!campos.get(i).getNombre().equals(esperados[i])) {
+                throw new Exception("Se esperaba el campo '" + esperados[i] + "' en la posición " + i
+                        + " y se encontró '" + campos.get(i).getNombre() + "'.");
+            }
+        }
+
+        String[] nombres = {"Carlos", "María", "José", "Ana", "Luis", "Sofía", "Miguel", "Lucía",
+            "Jorge", "Valeria", "Andrés", "Daniela", "Fernando", "Camila", "Ricardo", "Paola"};
+        String[] apellidos = {"Hernández", "Martínez", "López", "García", "Rodríguez", "Pérez",
+            "Sánchez", "Ramírez", "Flores", "Castillo", "Reyes", "Mejía", "Núñez", "Zelaya"};
+        String[] nacionalidades = {"Hondureña", "Salvadoreña", "Guatemalteca", "Nicaragüense",
+            "Costarricense", "Panameña", "Mexicana", "Colombiana", "Estadounidense"};
+
+        Random rnd = new Random(12345);                       // semilla fija: datos reproducibles
+        LocalDate base = LocalDate.of(1945, 1, 1);
+        int diasRango = (int) (LocalDate.of(2008, 12, 31).toEpochDay() - base.toEpochDay());
+
+        int insertados = 0, rechazados = 0;
+
+        for (int i = 0; i < cantidad; i++) {
+            int id = idInicial + i;
+            String nombre = nombres[rnd.nextInt(nombres.length)];
+            String apellido1 = apellidos[rnd.nextInt(apellidos.length)];
+            String apellido2 = apellidos[rnd.nextInt(apellidos.length)];
+            String nombreCompleto = nombre + " " + apellido1 + " " + apellido2;
+
+            // Correo sin tildes ni ñ: "maria.hernandez123@correo.test"
+            String correo = ((nombre) + "." + (apellido1) + id + "@correo.test");
+
+            // Documento único derivado del id (el índice de Documento es único)
+            String documento = "HN-" + String.format("%07d", id);
+
+            String nacionalidad = nacionalidades[rnd.nextInt(nacionalidades.length)];
+            String fechaNac = base.plusDays(rnd.nextInt(diasRango)).toString();   // yyyy-MM-dd
+            String frecuente = String.valueOf(rnd.nextInt(4) == 0);               // ~25% true
+
+            // Casos borde para probar exportación e importación (cada 50 registros)
+            if (conCasosBorde && i % 50 == 7) {
+                nombreCompleto = "Pedro \"Pedrito\" O'Brien, Jr.";    // comillas, apóstrofe y coma
+            } else if (conCasosBorde && i % 50 == 21) {
+                nombreCompleto = "Ñandú Pérez Gómez";                 // ñ y tildes (UTF-8 de varios bytes)
+            } else if (conCasosBorde && i % 50 == 35) {
+                nombreCompleto = "A".repeat(100);                     // longitud máxima exacta
+            }
+
+            ArrayList<String> entradas = new ArrayList<>();
+            entradas.add(String.valueOf(id));
+            entradas.add(nombreCompleto);
+            entradas.add(documento);
+            entradas.add(nacionalidad);
+            entradas.add(fechaNac);
+            entradas.add(correo);
+            entradas.add(frecuente);
+
+            try {
+                archivoDatos.insertarRegistro(entradas);
+                insertados++;
+            } catch (Exception ex) {
+                rechazados++;
+                if (rechazados <= 10) {                           // no inundar la consola
+                    System.out.println("[DEBUG] Rechazado id " + id + ": " + ex.getMessage());
+                }
+            }
+        }
+        System.out.println("[DEBUG] Pasajeros de prueba -> insertados: " + insertados + ", rechazados: " + rechazados);
+        return insertados;
+    }
+
+    
     private void mostrarMenus(boolean b) {
         if (!b) {
             for (Component panel : panelesPestanasSecundarias) {
@@ -811,13 +1180,17 @@ public class FormPrincipal extends javax.swing.JFrame {
     private javax.swing.JButton btn_GuardarArchivo;
     private javax.swing.JButton btn_IntroducirRegistro;
     private javax.swing.JButton btn_JSON;
-    private javax.swing.JButton btn_ListarRegistro;
+    private javax.swing.JButton btn_Listar;
     private javax.swing.JButton btn_Mapa;
     private javax.swing.JButton btn_ModificarCampo;
     private javax.swing.JButton btn_ModificarRegistro;
+    private javax.swing.JButton btn_debugRegistros;
+    private javax.swing.JButton btn_paginaAtras;
+    private javax.swing.JButton btn_paginaDelante;
     private javax.swing.JButton btn_salir;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JLabel lbl_Archivo;
@@ -827,6 +1200,7 @@ public class FormPrincipal extends javax.swing.JFrame {
     private javax.swing.JLabel lbl_Registros;
     private javax.swing.JLabel lbl_Titulo;
     private javax.swing.JLabel lbl_Visualizar;
+    private javax.swing.JLabel lbl_totalPag;
     private javax.swing.JPanel pnl_Archivo;
     private javax.swing.JPanel pnl_Campos;
     private javax.swing.JPanel pnl_Exportar;
@@ -834,7 +1208,9 @@ public class FormPrincipal extends javax.swing.JFrame {
     private javax.swing.JPanel pnl_Registros;
     private javax.swing.JPanel pnl_Visualizar;
     private javax.swing.JTabbedPane tab_PanelDeArchivos;
+    private javax.swing.JTable tbl_registros;
     private javax.swing.JTextArea txt_archivoAbierto;
     private javax.swing.JTextArea txt_camposAbiertos;
+    private javax.swing.JTextField txt_numPag;
     // End of variables declaration//GEN-END:variables
 }

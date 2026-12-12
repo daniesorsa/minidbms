@@ -4,10 +4,10 @@ public class HuecoAvailList {
 
     public static final int TAM_ESTRUCTURA_MINIMA = 25;
 
-    private long offset;
-    private int tamano;
-    private boolean disponible;
-    private long offsetAnterior;
+    private long offset; //8
+    private int tamano; //4
+    private boolean disponible; //1
+    private long offsetAnterior; //4
     private long offsetSiguiente;
 
     public HuecoAvailList() {
