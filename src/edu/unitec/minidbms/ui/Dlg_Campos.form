@@ -187,6 +187,9 @@
                   <Connection code="new javax.swing.DefaultComboBoxModel&lt;&gt;(TipoDato.values())" type="code"/>
                 </Property>
               </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cmb_tipoDatoCrearActionPerformed"/>
+              </Events>
               <AuxValues>
                 <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;TipoDato&gt;"/>
               </AuxValues>
@@ -443,6 +446,9 @@
                   <Connection code="new javax.swing.DefaultComboBoxModel&lt;&gt;(TipoDato.values())" type="code"/>
                 </Property>
               </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cmb_tipoDatoActionPerformed"/>
+              </Events>
               <AuxValues>
                 <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;TipoDato&gt;"/>
               </AuxValues>

@@ -20,11 +20,13 @@ public class Dlg_Registros extends javax.swing.JDialog {
         this.campos = parent.getArchivo().getMetadataActual().getCampos();
         initComponents();
         if (modo == 0) {
-            tab_opcionesRegistros.remove(pnl_Modificar);
             armarTablaNueva();
         } else {
-            tab_opcionesRegistros.remove(pnl_Introducir);
             armarTablasModificar();
+        }
+        tab_opcionesRegistros.setSelectedIndex(modo);
+        for (int i = 0; i < tab_opcionesRegistros.getTabCount(); i++) {
+            tab_opcionesRegistros.setEnabledAt(i, i == modo); // deja activa solo la pestana que se esta usando
         }
         this.setLocationRelativeTo(parent);
     }

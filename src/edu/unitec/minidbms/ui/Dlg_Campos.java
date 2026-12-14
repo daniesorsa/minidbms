@@ -15,6 +15,11 @@ public class Dlg_Campos extends javax.swing.JDialog {
         initComponents();
         cargarDatosCampos();
         jTabbedPane1.setSelectedIndex(modo); // abre la pestana segun el boton que tocaron
+        for (int i = 0; i < jTabbedPane1.getTabCount(); i++) {
+            jTabbedPane1.setEnabledAt(i, i == modo); // deshabilita las demas pestanas
+        }
+        spn_longitudMaxCrear.setEnabled(cmb_tipoDatoCrear.getSelectedItem() == TipoDato.TEXTO);
+        txt_valoresEnumCrear.setEnabled(cmb_tipoDatoCrear.getSelectedItem() == TipoDato.ENUM);
         this.setLocationRelativeTo(parent);
     }
 
@@ -119,6 +124,11 @@ public class Dlg_Campos extends javax.swing.JDialog {
         cmb_tipoDatoCrear.setBackground(new java.awt.Color(255, 245, 249));
         cmb_tipoDatoCrear.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
         cmb_tipoDatoCrear.setModel(new javax.swing.DefaultComboBoxModel<>(TipoDato.values()));
+        cmb_tipoDatoCrear.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmb_tipoDatoCrearActionPerformed(evt);
+            }
+        });
 
         btn_Crear.setBackground(new java.awt.Color(244, 143, 177));
         btn_Crear.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
@@ -248,6 +258,11 @@ public class Dlg_Campos extends javax.swing.JDialog {
         cmb_tipoDato.setBackground(new java.awt.Color(255, 245, 249));
         cmb_tipoDato.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
         cmb_tipoDato.setModel(new javax.swing.DefaultComboBoxModel<>(TipoDato.values()));
+        cmb_tipoDato.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmb_tipoDatoActionPerformed(evt);
+            }
+        });
 
         spn_longitudMax.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
         spn_longitudMax.setModel(new javax.swing.SpinnerNumberModel(1, 0, null, 1));
@@ -454,7 +469,23 @@ public class Dlg_Campos extends javax.swing.JDialog {
             textoE += campoElegido.getValoresEnum().get(i);
         }
         txt_valoresEnum.setText(textoE);
+        spn_longitudMax.setEnabled(campoElegido.getTipoDato() == TipoDato.TEXTO);
+        txt_valoresEnum.setEnabled(campoElegido.getTipoDato() == TipoDato.ENUM);
     }//GEN-LAST:event_lst_camposValueChanged
+
+    private void cmb_tipoDatoCrearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmb_tipoDatoCrearActionPerformed
+        // TODO add your handling code here:
+        TipoDato td = (TipoDato) cmb_tipoDatoCrear.getSelectedItem();
+        spn_longitudMaxCrear.setEnabled(td == TipoDato.TEXTO); // solo se habilita si es texto
+        txt_valoresEnumCrear.setEnabled(td == TipoDato.ENUM); // solo se habilita si es enum
+    }//GEN-LAST:event_cmb_tipoDatoCrearActionPerformed
+
+    private void cmb_tipoDatoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmb_tipoDatoActionPerformed
+        // TODO add your handling code here:
+        TipoDato td = (TipoDato) cmb_tipoDato.getSelectedItem();
+        spn_longitudMax.setEnabled(td == TipoDato.TEXTO);
+        txt_valoresEnum.setEnabled(td == TipoDato.ENUM);
+    }//GEN-LAST:event_cmb_tipoDatoActionPerformed
 
     private void btn_BorrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_BorrarActionPerformed
         // TODO add your handling code here:

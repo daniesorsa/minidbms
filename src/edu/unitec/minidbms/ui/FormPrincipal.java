@@ -39,6 +39,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         tbl_camposAbiertos.setModel(modeloCampos);
         tbl_registros.setAutoResizeMode(JTable.AUTO_RESIZE_OFF); // para que salga scroll horizontal si hay muchos campos
         tbl_registros.setModel(modeloTabla);
+        habilitarPestanas(false); // al inicio solo esta activa la pestana Archivo
     }
 
     @SuppressWarnings("unchecked")
@@ -655,6 +656,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 File f = fc.getSelectedFile();
                 gestor.abrirArchivo(f);
                 lbl_ArchivoActual.setText(f.getName());
+                habilitarPestanas(true);
                 paginaRegistros = 1;
                 actualizarVistaCampos();
                 refrescarColumnas();
@@ -741,6 +743,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 }
                 gestor.crearArchivo(f, nombre, pol);
                 lbl_ArchivoActual.setText(f.getName());
+                habilitarPestanas(true);
                 paginaRegistros = 1;
                 actualizarVistaCampos();
                 refrescarColumnas();
@@ -814,6 +817,10 @@ public class FormPrincipal extends javax.swing.JFrame {
     private void btn_BorrarCampoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_BorrarCampoActionPerformed
         // TODO add your handling code here:
         if (!verificarAbierto()) {
+            return;
+        }
+        if (gestor.getMetadataActual().getCampos().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No hay campos creados");
             return;
         }
         if (gestor.getMetadataActual().getRegistrosActivos() > 0) {
@@ -1086,6 +1093,10 @@ public class FormPrincipal extends javax.swing.JFrame {
         if (!verificarAbierto()) {
             return;
         }
+        if (gestor.getMetadataActual().getCampos().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No hay campos creados");
+            return;
+        }
         if (gestor.getMetadataActual().getRegistrosActivos() > 0) {
             JOptionPane.showMessageDialog(this, "No se pueden cambiar campos si ya hay registros");
             return;
@@ -1194,6 +1205,15 @@ public class FormPrincipal extends javax.swing.JFrame {
             modeloCampos.setRowCount(0);
             modeloTabla.setRowCount(0);
             modeloTabla.setColumnCount(0);
+            tab_PanelDeArchivos.setSelectedIndex(0);
+            habilitarPestanas(false);
+        }
+    }
+
+    // habilita o deshabilita las pestanas aunque sigan visibles
+    private void habilitarPestanas(boolean activo) {
+        for (int i = 1; i < tab_PanelDeArchivos.getTabCount(); i++) {
+            tab_PanelDeArchivos.setEnabledAt(i, activo);
         }
     }
 
