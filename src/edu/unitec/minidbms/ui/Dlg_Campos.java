@@ -18,8 +18,8 @@ public class Dlg_Campos extends javax.swing.JDialog {
         for (int i = 0; i < jTabbedPane1.getTabCount(); i++) {
             jTabbedPane1.setEnabledAt(i, i == modo); // deshabilita las demas pestanas
         }
-        spn_longitudMaxCrear.setEnabled(cmb_tipoDatoCrear.getSelectedItem() == TipoDato.TEXTO);
-        txt_valoresEnumCrear.setEnabled(cmb_tipoDatoCrear.getSelectedItem() == TipoDato.ENUM);
+        ocultarSegunTipoCrear();
+        ocultarSegunTipoModificar();
         this.setLocationRelativeTo(parent);
     }
 
@@ -469,23 +469,34 @@ public class Dlg_Campos extends javax.swing.JDialog {
             textoE += campoElegido.getValoresEnum().get(i);
         }
         txt_valoresEnum.setText(textoE);
-        spn_longitudMax.setEnabled(campoElegido.getTipoDato() == TipoDato.TEXTO);
-        txt_valoresEnum.setEnabled(campoElegido.getTipoDato() == TipoDato.ENUM);
     }//GEN-LAST:event_lst_camposValueChanged
 
     private void cmb_tipoDatoCrearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmb_tipoDatoCrearActionPerformed
         // TODO add your handling code here:
-        TipoDato td = (TipoDato) cmb_tipoDatoCrear.getSelectedItem();
-        spn_longitudMaxCrear.setEnabled(td == TipoDato.TEXTO); // solo se habilita si es texto
-        txt_valoresEnumCrear.setEnabled(td == TipoDato.ENUM); // solo se habilita si es enum
+        ocultarSegunTipoCrear();
     }//GEN-LAST:event_cmb_tipoDatoCrearActionPerformed
 
     private void cmb_tipoDatoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmb_tipoDatoActionPerformed
         // TODO add your handling code here:
-        TipoDato td = (TipoDato) cmb_tipoDato.getSelectedItem();
-        spn_longitudMax.setEnabled(td == TipoDato.TEXTO);
-        txt_valoresEnum.setEnabled(td == TipoDato.ENUM);
+        ocultarSegunTipoModificar();
     }//GEN-LAST:event_cmb_tipoDatoActionPerformed
+
+    // muestra el tamano solo si es TEXTO y las opciones solo si es ENUM
+    private void ocultarSegunTipoCrear() {
+        TipoDato td = (TipoDato) cmb_tipoDatoCrear.getSelectedItem();
+        jLabel3.setVisible(td == TipoDato.TEXTO);
+        spn_longitudMaxCrear.setVisible(td == TipoDato.TEXTO);
+        jLabel5.setVisible(td == TipoDato.ENUM);
+        txt_valoresEnumCrear.setVisible(td == TipoDato.ENUM);
+    }
+
+    private void ocultarSegunTipoModificar() {
+        TipoDato td = (TipoDato) cmb_tipoDato.getSelectedItem();
+        jLabel9.setVisible(td == TipoDato.TEXTO);
+        spn_longitudMax.setVisible(td == TipoDato.TEXTO);
+        jLabel10.setVisible(td == TipoDato.ENUM);
+        txt_valoresEnum.setVisible(td == TipoDato.ENUM);
+    }
 
     private void btn_BorrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_BorrarActionPerformed
         // TODO add your handling code here:
