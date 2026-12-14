@@ -119,7 +119,7 @@ public class ArchivoImportarExportar {
                     for (int i = 0; i < nombres.length; i++) {
                         Object valor = valores.get(i);
                         if (valor == null) {
-                            continue;   // campo opcional vacío: no se escribe el elemento
+                            continue;
                         }
                         bf.write("    <" + nombres[i] + ">"
                                 + valor
@@ -227,7 +227,7 @@ public class ArchivoImportarExportar {
         StringBuilder sb = new StringBuilder(nombre.length()+1);
         for (int i = 0; i < nombre.length(); i++) {
             char c = nombre.charAt(i);
-            sb.append((c == ' ') ? c : '_');
+            sb.append((c != ' ') ? c : '_');
         }
         return sb.toString();
     }
