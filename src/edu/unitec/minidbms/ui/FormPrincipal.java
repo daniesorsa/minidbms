@@ -143,6 +143,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         lbl_Exportar = new javax.swing.JLabel();
         btn_JSON = new javax.swing.JButton();
         btn_ImportarJSON = new javax.swing.JButton();
+        btn_XML = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         lbl_ArchivoActualBadge = new javax.swing.JLabel();
@@ -512,6 +513,13 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_ImportarJSON.setPreferredSize(new java.awt.Dimension(160, 100));
         btn_ImportarJSON.addActionListener(this::btn_ImportarJSONActionPerformed);
 
+        btn_XML.setBackground(new java.awt.Color(244, 143, 177));
+        btn_XML.setFont(new java.awt.Font("Century Gothic", 1, 14)); // NOI18N
+        btn_XML.setText("Exportar XML");
+        btn_XML.setFocusPainted(false);
+        btn_XML.setPreferredSize(new java.awt.Dimension(160, 100));
+        btn_XML.addActionListener(this::btn_XMLActionPerformed);
+
         javax.swing.GroupLayout pnl_ExportarLayout = new javax.swing.GroupLayout(pnl_Exportar);
         pnl_Exportar.setLayout(pnl_ExportarLayout);
         pnl_ExportarLayout.setHorizontalGroup(
@@ -519,12 +527,13 @@ public class FormPrincipal extends javax.swing.JFrame {
             .addGroup(pnl_ExportarLayout.createSequentialGroup()
                 .addGap(28, 28, 28)
                 .addGroup(pnl_ExportarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btn_XML, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lbl_Exportar)
                     .addGroup(pnl_ExportarLayout.createSequentialGroup()
                         .addComponent(btn_JSON, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(20, 20, 20)
                         .addComponent(btn_ImportarJSON, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(141, Short.MAX_VALUE))
+                .addContainerGap(165, Short.MAX_VALUE))
         );
         pnl_ExportarLayout.setVerticalGroup(
             pnl_ExportarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -535,7 +544,9 @@ public class FormPrincipal extends javax.swing.JFrame {
                 .addGroup(pnl_ExportarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btn_JSON, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btn_ImportarJSON, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(234, Short.MAX_VALUE))
+                .addGap(18, 18, 18)
+                .addComponent(btn_XML, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(116, Short.MAX_VALUE))
         );
 
         tab_PanelDeArchivos.addTab("Exportar/Importar", pnl_Exportar);
@@ -1565,6 +1576,28 @@ public class FormPrincipal extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_txt_numPagActionPerformed
 
+    private void btn_XMLActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_XMLActionPerformed
+        try{
+            MetaData md = gestor.getMetadataActual();
+            JFileChooser chooser = new JFileChooser();
+            chooser.setDialogTitle("Exportar a XML");
+            chooser.setFileFilter(new FileNameExtensionFilter("Archivos XML", "xml"));
+            chooser.setSelectedFile(new File(md.getArchivo()+".xml"));
+
+            if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+                File destino = chooser.getSelectedFile();
+                if (!destino.getName().toLowerCase().endsWith(".xml")) {
+                    destino = new File(destino.getAbsolutePath()+".xml");
+                }
+                archivoImportarExportar.exportarXML(destino);
+                JOptionPane.showMessageDialog(this, "Exportado a XML con éxito:\n" + destino.getAbsolutePath());
+            }
+        }
+        catch(Exception ex){
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Error al exportar", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btn_XMLActionPerformed
+
     /**
      * Oculta o vuelve a mostrar las pestañas secundarias del JTabbedPane principal.
      * Se eliminan por índice en orden inverso (de mayor a menor) y se invoca revalidate()/repaint()
@@ -1632,6 +1665,7 @@ public class FormPrincipal extends javax.swing.JFrame {
     private javax.swing.JButton btn_Mapa;
     private javax.swing.JButton btn_ModificarCampo;
     private javax.swing.JButton btn_ModificarRegistro;
+    private javax.swing.JButton btn_XML;
     private javax.swing.JButton btn_paginaAtras;
     private javax.swing.JButton btn_paginaDelante;
     private javax.swing.JButton btn_salir;

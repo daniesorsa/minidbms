@@ -71,6 +71,15 @@ public class ArchivoImportarExportar {
         this.ioRegistros = ioRegistros;
     }
 
+    public void exportarXML(File archivoXML) throws Exception{
+        File archivoDatos = ioEncabezado.getArchivoActual();
+        MetaData md = ioEncabezado.getMetadataActual();
+        if (md == null || archivoDatos == null) {
+            throw new Exception("No hay ningún archivo abierto para exportar.");
+        }
+        ArrayList<Campo> campos = md.getCampos();
+        
+    }
     /**
      * Exporta en flujo todos los registros activos del archivo abierto hacia un documento JSON válido,
      * escapando adecuadamente comillas, barras invertidas y saltos de línea en campos de texto.
