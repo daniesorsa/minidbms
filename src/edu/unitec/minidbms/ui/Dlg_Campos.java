@@ -21,7 +21,12 @@ public class Dlg_Campos extends javax.swing.JDialog {
     // llena las dos listas y la tabla con los campos actuales
     private void cargarDatosCampos() {
         DefaultListModel<Campo> modLista = new DefaultListModel<>();
-        DefaultTableModel modTabla = new DefaultTableModel();
+        DefaultTableModel modTabla = new DefaultTableModel() {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
         modTabla.addColumn("Nombre");
         modTabla.addColumn("Tipo");
         modTabla.addColumn("Tamano");

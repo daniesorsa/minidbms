@@ -14,7 +14,6 @@ import java.awt.event.ActionListener;
 import java.io.File;
 import java.io.RandomAccessFile;
 import java.util.ArrayList;
-import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
@@ -37,7 +36,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         this.gestor = new IOEncabezado();
         this.archivoDatos = new IORegistros(this.gestor);
         this.exportador = new ArchivoImportarExportar(this.gestor, this.archivoDatos);
-        lst_camposAbiertos.setModel(new DefaultListModel<String>());
+        tbl_camposAbiertos.setModel(modeloCampos);
         tbl_registros.setAutoResizeMode(JTable.AUTO_RESIZE_OFF); // para que salga scroll horizontal si hay muchos campos
         tbl_registros.setModel(modeloTabla);
     }
@@ -52,7 +51,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_salir = new javax.swing.JButton();
         lbl_ArchivoActual = new javax.swing.JLabel();
         jScrollPane2 = new javax.swing.JScrollPane();
-        lst_camposAbiertos = new javax.swing.JList<>();
+        tbl_camposAbiertos = new javax.swing.JTable();
         jLabel5 = new javax.swing.JLabel();
         lbl_ResumenArchivo = new javax.swing.JLabel();
         lbl_Titulo = new javax.swing.JLabel();
@@ -119,9 +118,17 @@ public class FormPrincipal extends javax.swing.JFrame {
         lbl_ArchivoActual.setText("Ninguno");
         lbl_ArchivoActual.setOpaque(true);
 
-        lst_camposAbiertos.setBackground(new java.awt.Color(255, 245, 249));
-        lst_camposAbiertos.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
-        jScrollPane2.setViewportView(lst_camposAbiertos);
+        tbl_camposAbiertos.setBackground(new java.awt.Color(255, 245, 249));
+        tbl_camposAbiertos.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
+        tbl_camposAbiertos.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+
+            }
+        ));
+        jScrollPane2.setViewportView(tbl_camposAbiertos);
 
         jLabel5.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
         jLabel5.setText("Campos:");
@@ -1184,30 +1191,29 @@ public class FormPrincipal extends javax.swing.JFrame {
             gestor.cerrarArchivo();
             lbl_ArchivoActual.setText("Ninguno");
             lbl_ResumenArchivo.setText("Activos: 0 | Huecos: 0");
-            ((DefaultListModel<String>) lst_camposAbiertos.getModel()).clear();
+            modeloCampos.setRowCount(0);
             modeloTabla.setRowCount(0);
             modeloTabla.setColumnCount(0);
         }
     }
 
-    // actualiza la lista de campos del panel derecho
+    // actualiza la tabla de campos del panel derecho
     public void actualizarVistaCampos() {
         MetaData md = gestor.getMetadataActual();
         if (md == null) {
             return;
         }
         lbl_ResumenArchivo.setText("Activos: " + md.getRegistrosActivos() + " | Huecos: " + md.getRegistrosEliminados());
-        DefaultListModel<String> mod = (DefaultListModel<String>) lst_camposAbiertos.getModel();
-        mod.clear();
+        modeloCampos.setRowCount(0);
         for (int i = 0; i < md.getCampos().size(); i++) {
             Campo c = md.getCampos().get(i);
-            String linea = c.getNombre() + " - " + c.getTipoDato();
+            String llave = "No";
             if (c.getEsLlave()) {
-                linea += " - Primaria";
+                llave = "Primaria";
             } else if (gestor.obtenerArbolDeCampo(c.getNombre()) != null) {
-                linea += " - Indexado";
+                llave = "Indexado";
             }
-            mod.addElement(linea);
+            modeloCampos.addRow(new Object[]{c.getNombre(), c.getTipoDato(), llave});
         }
     }
 
@@ -1430,7 +1436,6 @@ public class FormPrincipal extends javax.swing.JFrame {
     private javax.swing.JLabel lbl_ResumenArchivo;
     private javax.swing.JLabel lbl_Titulo;
     private javax.swing.JLabel lbl_totalPag;
-    private javax.swing.JList<String> lst_camposAbiertos;
     private javax.swing.JPanel pnl_Archivo;
     private javax.swing.JPanel pnl_Campos;
     private javax.swing.JPanel pnl_Exportar;
@@ -1438,6 +1443,7 @@ public class FormPrincipal extends javax.swing.JFrame {
     private javax.swing.JPanel pnl_Registros;
     private javax.swing.JPanel pnl_Visualizar;
     private javax.swing.JTabbedPane tab_PanelDeArchivos;
+    private javax.swing.JTable tbl_camposAbiertos;
     private javax.swing.JTable tbl_registros;
     private javax.swing.JTextField txt_numPag;
     // End of variables declaration//GEN-END:variables
@@ -1448,6 +1454,12 @@ public class FormPrincipal extends javax.swing.JFrame {
     int paginaRegistros = 1;
     int registrosXPagina = 50;
     ArrayList<Long> offsetsPagina = new ArrayList<>(); // guarda los offsets de las filas mostradas
+    DefaultTableModel modeloCampos = new DefaultTableModel(new Object[]{"Nombre", "Tipo", "Llave"}, 0) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
     DefaultTableModel modeloTabla = new DefaultTableModel() {
         @Override
         public boolean isCellEditable(int row, int column) {
