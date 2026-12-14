@@ -351,7 +351,8 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_CruzarArchivos.setFocusPainted(false);
         btn_CruzarArchivos.setPreferredSize(new java.awt.Dimension(140, 100));
 
-        tbl_registros.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
+        tbl_registros.setBackground(new java.awt.Color(255, 245, 249));
+        tbl_registros.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
         tbl_registros.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {},
@@ -363,16 +364,21 @@ public class FormPrincipal extends javax.swing.JFrame {
 
             }
         ));
+        tbl_registros.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
         jScrollPane1.setViewportView(tbl_registros);
 
-        btn_paginaAtras.setText("<-");
+        btn_paginaAtras.setBackground(new java.awt.Color(244, 143, 177));
+        btn_paginaAtras.setText("←");
         btn_paginaAtras.addActionListener(this::btn_paginaAtrasActionPerformed);
 
-        btn_paginaDelante.setText("->");
+        btn_paginaDelante.setBackground(new java.awt.Color(244, 143, 177));
+        btn_paginaDelante.setText("→");
         btn_paginaDelante.addActionListener(this::btn_paginaDelanteActionPerformed);
 
+        txt_numPag.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
         txt_numPag.addActionListener(this::txt_numPagActionPerformed);
 
+        lbl_totalPag.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
         lbl_totalPag.setText("/ num");
 
         javax.swing.GroupLayout pnl_RegistrosLayout = new javax.swing.GroupLayout(pnl_Registros);
