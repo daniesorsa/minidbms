@@ -224,10 +224,16 @@ public class ArchivoImportarExportar {
         if (nombre.isEmpty()) {
             return "_";
         }
+        
         StringBuilder sb = new StringBuilder(nombre.length()+1);
+        
         for (int i = 0; i < nombre.length(); i++) {
             char c = nombre.charAt(i);
             sb.append((c != ' ') ? c : '_');
+        }
+        
+        if (!Character.isLetter(nombre.charAt(0)) && nombre.charAt(0) != '_') {
+            sb.insert(0, '_');
         }
         return sb.toString();
     }
