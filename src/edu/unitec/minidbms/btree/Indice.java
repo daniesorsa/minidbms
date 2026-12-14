@@ -1,43 +1,22 @@
 package edu.unitec.minidbms.btree;
 
-import java.util.Objects;
+public class Indice implements Comparable<Indice> {
 
-/**
- * Representa una entrada dentro de un nodo del Árbol B:
- * asocia una llave (valor del campo indexado) con el byte offset del registro
- * dentro del archivo de datos (.dat).
- *
- * - Si el índice es ÚNICO (esUnico == true), la comparación entre dos entradas
- *   depende exclusivamente de la llave, impidiendo llaves repetidas.
- * - Si el índice es NO ÚNICO (esUnico == false), la llave efectiva se compone
- *   del par (llave, offset), permitiendo que múltiples registros compartan el
- *   mismo valor de campo pero manteniéndolos ordenados y diferenciables por su offset.
- */
-public class Indice<K extends Comparable<K>> implements Comparable<Indice<K>> {
-
-    private K llave;
-    private long offset;
+    private Comparable llave; // valor del campo indexado
+    private long offset; // posicion en bytes dentro del .dat
     private boolean esUnico;
 
-    public Indice(K llave, long offset) {
-        this(llave, offset, true);
-    }
-
-    public Indice(K llave, long offset, boolean esUnico) {
-        // Valida que la llave no sea nula porque compareTo, equals y hashCode operan sobre ella.
-        if (llave == null) {
-            throw new IllegalArgumentException("La llave del índice no puede ser nula");
-        }
+    public Indice(Comparable llave, long offset, boolean esUnico) {
         this.llave = llave;
         this.offset = offset;
         this.esUnico = esUnico;
     }
 
-    public K getLlave() {
+    public Comparable getLlave() {
         return llave;
     }
 
-    public void setLlave(K llave) {
+    public void setLlave(Comparable llave) {
         this.llave = llave;
     }
 
@@ -57,49 +36,21 @@ public class Indice<K extends Comparable<K>> implements Comparable<Indice<K>> {
         this.esUnico = esUnico;
     }
 
-    /**
-     * Compara dos entradas del árbol B:
-     * 1. Primero compara el valor de la llave (K).
-     * 2. Si las llaves son iguales y ambos índices son únicos, son equivalentes (0).
-     * 3. Si el índice NO es único, desempata comparando el offset en bytes del registro
-     *    para que cada entrada (llave + offset) sea única y ordenable dentro del árbol.
-     */
+    // compara primero la llave y si no es unico tambien compara el offset
     @Override
-    public int compareTo(Indice<K> indice) {
-        int cmp = this.llave.compareTo(indice.llave);
-        if (cmp != 0) {
-            return cmp;
+    public int compareTo(Indice otro) {
+        int comp = this.llave.compareTo(otro.llave);
+        if (comp != 0) {
+            return comp;
         }
-        if (this.esUnico && indice.esUnico) {
-            return 0;
-        }
-        return Long.compare(this.offset, indice.offset);
-    }
-
-    @Override
-    public int hashCode() {
-        if (this.esUnico) {
-            return Objects.hash(llave);
-        }
-        return Objects.hash(llave, offset);
-    }
-
-    @Override
-    public boolean equals(Object objeto) {
-        if (this == objeto) {
-            return true;
-        } else if (!(objeto instanceof Indice<?>)) {
-            return false;
-        }
-        Indice<?> otro = (Indice<?>) objeto;
         if (this.esUnico && otro.esUnico) {
-            return Objects.equals(this.llave, otro.llave);
+            return 0; // si es unico no pueden repetirse llaves
         }
-        return Objects.equals(this.llave, otro.llave) && this.offset == otro.offset;
+        return Long.compare(this.offset, otro.offset);
     }
 
     @Override
     public String toString() {
-        return "[" + llave + " | " + offset + ']';
+        return "[" + llave + " | " + offset + "]";
     }
 }

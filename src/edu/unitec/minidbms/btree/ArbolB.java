@@ -2,47 +2,37 @@ package edu.unitec.minidbms.btree;
 
 import java.util.ArrayList;
 
-/**
- * Implementación propia de Árbol B de orden m configurable (por defecto 6 vías).
- *
- * Cubre todas las operaciones requeridas por la especificación del Mini DBMS:
- * - Inserción con división proactiva de nodos (split) y crecimiento por la raíz.
- * - Búsqueda exacta en índices únicos y no únicos, registrando nodos visitados.
- * - Búsqueda por rango [desde, hasta] en orden ascendente podando ramas fuera del rango.
- * - Eliminación completa con redistribución (rotaciones) y fusión (merge), incluyendo decrecimiento de raíz.
- * - Actualización de offset cuando un registro cambia de posición en el archivo .dat sin cambiar su llave.
- * - Recorrido por niveles y en orden para visualización y paginación ordenada.
- */
-public class ArbolB<K extends Comparable<K>> {
+public class ArbolB {
 
-    private NodoB<K> raiz;
-    private int grado; // Orden m del árbol (máximo de hijos por nodo; por defecto 6)
+    private NodoB raiz;
+    private int grado; // orden del arbol (por defecto 6)
     private int minLlaves;
     private int maxLlaves;
     private boolean esUnico = true;
     private int cantidadEntradas = 0;
     private int ultimosNodosVisitados = 0;
-
-    public ArbolB(int grado) {
-        this(grado, true);
-    }
+    private String campo = ""; // nombre del campo que indexa este arbol
+    private String archivoDeIndice = ""; // nombre del archivo .idx
 
     public ArbolB(int grado, boolean esUnico) {
-        if (grado < 3) {
-            throw new IllegalArgumentException("El orden del Árbol B debe ser al menos 3");
-        }
         this.grado = grado;
         this.minLlaves = ((grado + 1) / 2) - 1;
         this.maxLlaves = grado - 1;
         this.esUnico = esUnico;
-        this.raiz = new NodoB<>(grado, true);
+        this.raiz = new NodoB(grado, true); // al inicio la raiz es hoja
     }
 
-    public NodoB<K> getRaiz() {
+    public ArbolB(String campo, int grado, boolean esUnico, String archivoDeIndice) {
+        this(grado, esUnico);
+        this.campo = campo;
+        this.archivoDeIndice = archivoDeIndice;
+    }
+
+    public NodoB getRaiz() {
         return raiz;
     }
 
-    public void setRaiz(NodoB<K> raiz) {
+    public void setRaiz(NodoB raiz) {
         this.raiz = raiz;
     }
 
@@ -51,20 +41,9 @@ public class ArbolB<K extends Comparable<K>> {
     }
 
     public void setGrado(int grado) {
-        if (grado < 3) {
-            throw new IllegalArgumentException("El orden del Árbol B debe ser al menos 3");
-        }
         this.grado = grado;
         this.minLlaves = ((grado + 1) / 2) - 1;
         this.maxLlaves = grado - 1;
-    }
-
-    public int getMinLlaves() {
-        return minLlaves;
-    }
-
-    public int getMaxLlaves() {
-        return maxLlaves;
     }
 
     public boolean isEsUnico() {
@@ -83,49 +62,54 @@ public class ArbolB<K extends Comparable<K>> {
         this.cantidadEntradas = cantidadEntradas;
     }
 
-    /**
-     * Retorna cuántos nodos del árbol fueron inspeccionados en la última operación de búsqueda.
-     */
     public int getNodosVisitados() {
         return ultimosNodosVisitados;
     }
 
-    /**
-     * Reinicia el árbol vacío conservando su orden y configuración de unicidad.
-     */
+    public String getCampo() {
+        return campo;
+    }
+
+    public void setCampo(String campo) {
+        this.campo = campo;
+    }
+
+    public String getArchivoDeIndice() {
+        return archivoDeIndice;
+    }
+
+    public void setArchivoDeIndice(String archivoDeIndice) {
+        this.archivoDeIndice = archivoDeIndice;
+    }
+
     public void limpiar() {
-        this.raiz = new NodoB<>(grado, true);
+        this.raiz = new NodoB(grado, true);
         this.cantidadEntradas = 0;
         this.ultimosNodosVisitados = 0;
     }
 
-    /**
-     * Búsqueda exacta de una llave K:
-     * - Si el índice es único, desciende directamente hasta la llave y retorna su offset (o -1L si no existe).
-     * - Si el índice NO es único, resuelve la consulta como un rango [k, k] y retorna el primer offset (o -1L).
-     */
-    public long buscar(K k) {
+    // busca una llave y devuelve el offset en el .dat o -1 si no esta
+    public long buscar(Comparable k) {
         if (k == null) {
             ultimosNodosVisitados = 0;
             return -1L;
         }
         if (esUnico) {
             int[] visitados = new int[]{0};
-            Indice<K> objetivo = new Indice<>(k, 0L, true);
-            long offset = raiz.buscar(objetivo, visitados);
+            long off = raiz.buscar(new Indice(k, 0L, true), visitados);
             ultimosNodosVisitados = visitados[0];
-            return offset;
+            return off;
         } else {
             ArrayList<Long> todos = buscarTodos(k);
-            return todos.isEmpty() ? -1L : todos.get(0);
+            if (todos.isEmpty()) {
+                return -1L;
+            }
+            return todos.get(0);
         }
     }
 
-    /**
-     * Retorna todos los offsets asociados a una llave exacta K.
-     * Útil tanto en índices únicos (0 o 1 resultado) como en índices secundarios no únicos (1:N resultados).
-     */
-    public ArrayList<Long> buscarTodos(K k) {
+    // devuelve todos los offsets que tengan esa llave (sirve cuando el indice no es unico)
+    public ArrayList<Long> buscarTodos(Comparable k) {
         ArrayList<Long> offsets = new ArrayList<>();
         if (k == null) {
             ultimosNodosVisitados = 0;
@@ -138,19 +122,16 @@ public class ArbolB<K extends Comparable<K>> {
             }
             return offsets;
         }
-        ArrayList<Indice<K>> entradas = buscarRango(k, k);
-        for (Indice<K> entrada : entradas) {
-            offsets.add(entrada.getOffset());
+        ArrayList<Indice> entradas = buscarRango(k, k);
+        for (int i = 0; i < entradas.size(); i++) {
+            offsets.add(entradas.get(i).getOffset());
         }
         return offsets;
     }
 
-    /**
-     * Búsqueda por rango [desde, hasta] (ambos inclusive; cualquiera puede ser null para rango abierto).
-     * Recorre en orden únicamente los nodos que intersectan el rango y actualiza ultimosNodosVisitados.
-     */
-    public ArrayList<Indice<K>> buscarRango(K desde, K hasta) {
-        ArrayList<Indice<K>> resultados = new ArrayList<>();
+    // busca las entradas entre desde y hasta
+    public ArrayList<Indice> buscarRango(Comparable desde, Comparable hasta) {
+        ArrayList<Indice> resultados = new ArrayList<>();
         int[] visitados = new int[]{0};
         if (desde != null && hasta != null && desde.compareTo(hasta) > 0) {
             ultimosNodosVisitados = 0;
@@ -161,79 +142,56 @@ public class ArbolB<K extends Comparable<K>> {
         return resultados;
     }
 
-    /**
-     * Retorna todas las entradas (llave, offset) del árbol ordenadas ascendentemente.
-     */
-    public ArrayList<Indice<K>> obtenerEntradasEnOrden() {
-        ArrayList<Indice<K>> lista = new ArrayList<>(cantidadEntradas);
+    public ArrayList<Indice> obtenerEntradasEnOrden() {
+        ArrayList<Indice> lista = new ArrayList<>();
         raiz.recolectarEnOrden(lista);
         return lista;
     }
 
-    /**
-     * Inserta el par (llave, offset) en el Árbol B.
-     * Si la raíz está llena (maxLlaves), crea una nueva raíz y divide la raíz anterior (crecimiento hacia arriba).
-     */
-    public void insertar(K k, long offset) {
-        if (esUnico && buscar(k) != -1L) {
-            throw new IllegalArgumentException("La llave '" + k + "' ya existe en el índice único.");
-        }
-        Indice<K> nueva = new Indice<>(k, offset, esUnico);
-        NodoB<K> r = raiz;
-        if (r.getCantidadLlaves() >= maxLlaves) {
-            NodoB<K> s = new NodoB<>(grado, false);
-            s.setUnHijo(0, r);
-            raiz = s;
-            s.split(0);
-            s.insertarNoLleno(nueva);
+    // inserta la llave con su posicion en bytes
+    public void insertar(Comparable k, long offset) {
+        Indice nueva = new Indice(k, offset, esUnico);
+        NodoB r = raiz;
+        if (r.getCantidadLlaves() >= maxLlaves) { // si la raiz esta llena creamos una nueva raiz arriba
+            NodoB nuevaRaiz = new NodoB(grado, false);
+            nuevaRaiz.setUnHijo(0, r);
+            raiz = nuevaRaiz;
+            nuevaRaiz.split(0);
+            nuevaRaiz.insertarNoLleno(nueva);
         } else {
             r.insertarNoLleno(nueva);
         }
         cantidadEntradas++;
     }
 
-    /**
-     * Elimina el par (llave, offset) del Árbol B.
-     * Si tras una fusión la raíz interna queda con 0 llaves, su único hijo pasa a ser la nueva raíz (decrecimiento).
-     */
-    @SuppressWarnings("unchecked")
-    public boolean eliminar(K k, long offset) {
+    // borra una llave del arbol
+    public boolean eliminar(Comparable k, long offset) {
         if (k == null || cantidadEntradas == 0) {
             return false;
         }
-        boolean eliminado = raiz.eliminar(new Indice<>(k, offset, esUnico));
+        boolean eliminado = raiz.eliminar(new Indice(k, offset, esUnico));
         if (eliminado) {
             cantidadEntradas--;
             if (raiz.getCantidadLlaves() == 0 && !raiz.isEsHoja()) {
-                raiz = (NodoB<K>) raiz.getHijos()[0];
+                raiz = raiz.getHijos()[0]; // si la raiz se quedo vacia baja un nivel
             } else if (raiz.getCantidadLlaves() > maxLlaves) {
-                NodoB<K> s = new NodoB<>(grado, false);
-                s.setUnHijo(0, raiz);
-                raiz = s;
-                s.split(0);
+                NodoB nuevaRaiz = new NodoB(grado, false);
+                nuevaRaiz.setUnHijo(0, raiz);
+                raiz = nuevaRaiz;
+                nuevaRaiz.split(0);
             }
         }
         return eliminado;
     }
 
-    /**
-     * Actualiza el byte offset de un registro que cambió de posición física en el archivo .dat
-     * sin haber cambiado el valor de su llave K:
-     * - En un índice ÚNICO, el orden depende solo de K, por lo que basta localizar el nodo y reemplazar el offset.
-     * - En un índice NO ÚNICO, el orden depende del par compuesto (K, offset), por lo que debemos
-     *   eliminar (K, offsetViejo) y reinsertar (K, offsetNuevo) para preservar el invariante de orden del Árbol B.
-     */
-    @SuppressWarnings("unchecked")
-    public boolean actualizarOffset(K k, long offsetViejo, long offsetNuevo) {
-        if (k == null) {
-            return false;
-        }
-        if (offsetViejo == offsetNuevo) {
+    // cambia solo el offset cuando un registro se mueve de lugar en el .dat
+    public boolean actualizarOffset(Comparable k, long offsetViejo, long offsetNuevo) {
+        if (k == null || offsetViejo == offsetNuevo) {
             return true;
         }
         if (esUnico) {
-            NodoB<K> actual = raiz;
-            Indice<K> buscado = new Indice<>(k, offsetViejo, true);
+            NodoB actual = raiz;
+            Indice buscado = new Indice(k, offsetViejo, true);
             while (actual != null) {
                 int i = actual.buscarEnNodo(buscado);
                 if (i < actual.getCantidadLlaves() && buscado.compareTo(actual.getLlaves()[i]) == 0) {
@@ -243,86 +201,69 @@ public class ArbolB<K extends Comparable<K>> {
                 if (actual.isEsHoja()) {
                     return false;
                 }
-                actual = (NodoB<K>) actual.getHijos()[i];
+                actual = actual.getHijos()[i];
             }
             return false;
         } else {
-            boolean borrado = eliminar(k, offsetViejo);
-            if (borrado) {
+            // si no es unico lo quitamos y lo volvemos a meter con el nuevo offset
+            if (eliminar(k, offsetViejo)) {
                 insertar(k, offsetNuevo);
+                return true;
             }
-            return borrado;
+            return false;
         }
     }
 
-    /**
-     * Calcula la cantidad de niveles actualmente alcanzados por el Árbol B
-     * (0 si está vacío; 1 si solo existe la raíz con llaves; 2, 3... conforme crece en altura).
-     */
-    @SuppressWarnings("unchecked")
-    public int obtenerNivelesAlcanzados() {
+    public int obtenerNiveles() {
         if (raiz == null || raiz.getCantidadLlaves() == 0) {
             return 0;
         }
-        int niveles = 1;
-        NodoB<K> actual = raiz;
+        int niv = 1;
+        NodoB actual = raiz;
         while (!actual.isEsHoja() && actual.getHijos()[0] != null) {
-            niveles++;
-            actual = (NodoB<K>) actual.getHijos()[0];
+            niv++;
+            actual = actual.getHijos()[0];
         }
-        return niveles;
+        return niv;
     }
 
-    /**
-     * Genera una representación legible por niveles (BFS) de los nodos y sus llaves,
-     * lista para mostrarse en la pestaña de visualización del Árbol B.
-     */
-    @SuppressWarnings("unchecked")
+    // arma el texto para mostrar el arbol nivel por nivel en pantalla
     public String generarTextoPorNiveles() {
         if (raiz == null || raiz.getCantidadLlaves() == 0) {
-            return "Orden Alcanzado: 0 niveles\nÁrbol B vacío (orden máximo configurado: " + grado + " vías, entradas: 0)";
+            return "Arbol vacio (Orden: " + grado + ")\n";
         }
-        int nivelesAlcanzados = obtenerNivelesAlcanzados();
-        StringBuilder sb = new StringBuilder();
-        sb.append("Orden Alcanzado: ").append(nivelesAlcanzados)
-          .append(nivelesAlcanzados == 1 ? " nivel\n" : " niveles\n");
-        sb.append("Orden (vías): ").append(grado)
-          .append(" | Máx llaves: ").append(maxLlaves)
-          .append(" | Mín llaves: ").append(minLlaves)
-          .append(" | Único: ").append(esUnico ? "Sí" : "No")
-          .append(" | Total entradas: ").append(cantidadEntradas).append("\n\n");
+        String texto = "Orden: " + grado + " | Niveles: " + obtenerNiveles()
+                + " | Unico: " + (esUnico ? "Si" : "No")
+                + " | Total llaves: " + cantidadEntradas + "\n\n";
 
-        ArrayList<NodoB<K>> nivelActual = new ArrayList<>();
-        nivelActual.add(raiz);
+        ArrayList<NodoB> actual = new ArrayList<>();
+        actual.add(raiz);
         int nivel = 0;
 
-        while (!nivelActual.isEmpty()) {
-            sb.append("Nivel ").append(nivel).append(" (").append(nivelActual.size()).append(" nodo(s)):\n");
-            ArrayList<NodoB<K>> siguienteNivel = new ArrayList<>();
+        while (!actual.isEmpty()) {
+            texto += "Nivel " + nivel + ":\n";
+            ArrayList<NodoB> siguiente = new ArrayList<>();
 
-            for (int n = 0; n < nivelActual.size(); n++) {
-                NodoB<K> nodo = nivelActual.get(n);
-                sb.append("  Nodo ").append(n + 1).append(nodo.isEsHoja() ? " [Hoja]: " : " [Interno]: ");
+            for (int n = 0; n < actual.size(); n++) {
+                NodoB nodo = actual.get(n);
+                texto += "  Nodo " + (n + 1) + (nodo.isEsHoja() ? " (Hoja): " : " (Interno): ");
                 for (int i = 0; i < nodo.getCantidadLlaves(); i++) {
-                    if (i > 0) {
-                        sb.append("  ");
-                    }
-                    sb.append(nodo.getLlaves()[i].toString());
+                    texto += nodo.getLlaves()[i].toString() + " ";
                 }
-                sb.append("\n");
+                texto += "\n";
 
                 if (!nodo.isEsHoja()) {
                     for (int h = 0; h <= nodo.getCantidadLlaves(); h++) {
                         if (nodo.getHijos()[h] != null) {
-                            siguienteNivel.add((NodoB<K>) nodo.getHijos()[h]);
+                            siguiente.add(nodo.getHijos()[h]);
                         }
                     }
                 }
             }
-            sb.append("\n");
-            nivelActual = siguienteNivel;
+            texto += "\n";
+            actual = siguiente;
             nivel++;
         }
-        return sb.toString();
+        return texto;
     }
 }
