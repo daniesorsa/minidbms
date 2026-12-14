@@ -10,12 +10,19 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import javax.xml.XMLConstants;
+import javax.xml.transform.stream.StreamSource;
+import javax.xml.validation.Schema;
+import javax.xml.validation.SchemaFactory;
+import javax.xml.validation.Validator;
+import org.xml.sax.SAXException;
 
 /**
  * Gestiona la exportación e importación en flujo (streaming, sin cargar nunca todo el archivo
@@ -79,7 +86,152 @@ public class ArchivoImportarExportar {
         }
         ArrayList<Campo> campos = md.getCampos();
         
+        File xml = archivoXML.getAbsoluteFile();
+        //El nombre del archivo reemplazando el .xml con .xsd
+        String nombreXSD = xml.getName().substring(0,xml.getName().lastIndexOf('.')) + ".xsd";
+        File xsd = new File(xml.getParentFile(),nombreXSD);
+        generarXSD(xsd,campos);
+        
+        String raiz = nombreXml(md.getArchivo());
+        String[] nombres = new String[campos.size()];
+        TipoDato[] tipos = new TipoDato[campos.size()];
+        for (int i = 0; i < campos.size(); i++) {
+            nombres[i] = nombreXml(campos.get(i).getNombre());
+            tipos[i] = campos.get(i).getTipoDato();
+        }
+        try (BufferedWriter bf = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(xml), StandardCharsets.UTF_8));
+                RandomAccessFile raf = new RandomAccessFile(archivoDatos, "r")) {
+            bf.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+            bf.write("<" + raiz + " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\""
+                    + " xsi:noNamespaceSchemaLocation=\"" + (xsd.getName()) + "\">\n");
+
+            long offset = IOEncabezado.TAM_ENCABEZADO;
+            long longitudArchivo = raf.length();
+
+            while (offset < longitudArchivo) {
+                Registro registroActual = IORegistros.leerRegistroEnOffset(raf, offset, campos);
+                if (registroActual.getTamanoBytes() <= 0) {
+                    throw new IOException("Archivo dañado: tamaño de bloque inválido en la posición " + offset + ".");
+                }
+                if (registroActual.isActivo() && registroActual.getValores() != null) {
+                    ArrayList<Object> valores = registroActual.getValores();
+                    bf.write("  <Registro>\n");
+                    for (int i = 0; i < nombres.length; i++) {
+                        Object valor = valores.get(i);
+                        if (valor == null) {
+                            continue;   // campo opcional vacío: no se escribe el elemento
+                        }
+                        bf.write("    <" + nombres[i] + ">"
+                                + valor
+                                + "</" + nombres[i] + ">\n");
+                    }
+                    bf.write("  </Registro>\n");
+                }
+                offset += registroActual.getTamanoBytes();
+            }
+
+            bf.write("</" + raiz + ">\n");
+        }
+        validarXml(xml,xsd);
     }
+
+    public void validarXml(File archivoXml, File archivoXsd) throws Exception {
+        Schema esquema;
+        try {
+            esquema = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI).newSchema(archivoXsd);
+            Validator validador = esquema.newValidator();
+            validador.validate(new StreamSource(archivoXml));
+        } catch (SAXException ex) {
+            throw new Exception("El archivo XSD no es válido: " + ex.getMessage());
+        }
+    }
+    
+    public void generarXSD(File archivoXSD, ArrayList<Campo> campos) throws Exception{
+        MetaData md = ioEncabezado.getMetadataActual();
+        
+        try(BufferedWriter bf = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(archivoXSD), StandardCharsets.UTF_8))){
+            bf.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+            bf.write("<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\">\n");
+            bf.write("  <xs:element name=\"" + nombreXml(md.getArchivo()) + "\">\n");
+
+            bf.write("    <xs:complexType>\n");
+            bf.write("      <xs:sequence>\n");
+            bf.write("        <xs:element name=\"Registro\" minOccurs=\"0\" maxOccurs=\"unbounded\">\n");
+            bf.write("          <xs:complexType>\n");
+            bf.write("            <xs:sequence>\n");
+            for (Campo c : campos) {
+                escribirElementoXsd(bf, c);
+            }
+            bf.write("            </xs:sequence>\n");
+            bf.write("          </xs:complexType>\n");
+            bf.write("        </xs:element>\n");
+            bf.write("      </xs:sequence>\n");
+            bf.write("    </xs:complexType>\n");
+
+            if (md.isLlaveEstablecida()) {
+                String pk = nombreXml(campos.get(0).getNombre());
+                bf.write("    <xs:key name=\"pk_" + pk + "\">\n");
+                bf.write("      <xs:selector xpath=\"" + "Registro" + "\"/>\n");
+                bf.write("      <xs:field xpath=\"" + pk + "\"/>\n");
+                bf.write("    </xs:key>\n");
+            }
+
+            bf.write("  </xs:element>\n");
+            bf.write("</xs:schema>\n");
+        }
+    }
+    
+    private void escribirElementoXsd(BufferedWriter bf, Campo c) throws IOException {
+        String pad = "              ";
+        String nombre = nombreXml(c.getNombre());
+        boolean obligatorio = c.isObligatorio() || c.getEsLlave();   // xs:key exige que la llave esté presente
+        String minOccurs = obligatorio ? "1" : "0";
+        String tipoXsd = tipoXsd(c.getTipoDato());
+
+        if (tipoXsd != null) {
+            bf.write(pad + "<xs:element name=\"" + nombre + "\" type=\"" + tipoXsd
+                    + "\" minOccurs=\"" + minOccurs + "\"/>\n");
+        } else {
+            bf.write(pad + "<xs:element name=\"" + nombre + "\" minOccurs=\"" + minOccurs + "\">\n");
+            bf.write(pad + "  <xs:simpleType>\n");
+            bf.write(pad + "    <xs:restriction base=\"xs:string\">\n");
+            if (obligatorio) {
+                bf.write(pad + "      <xs:minLength value=\"1\"/>\n");
+            }
+            bf.write(pad + "      <xs:maxLength value=\"" + c.getLongitudMax() + "\"/>\n");
+            bf.write(pad + "    </xs:restriction>\n");
+            bf.write(pad + "  </xs:simpleType>\n");
+            bf.write(pad + "</xs:element>\n");
+        }
+    }
+    
+    private String tipoXsd(TipoDato tipo) {
+        switch (tipo) {
+            case ENTERO:
+                return "xs:int";        
+            case DECIMAL:
+                return "xs:decimal";
+            case BOOLEANO:
+                return "xs:boolean";
+            case FECHA:
+                return "xs:date";
+            default:
+                return null;
+        }
+    }
+    
+    public static String nombreXml(String nombre){
+        if (nombre.isEmpty()) {
+            return "_";
+        }
+        StringBuilder sb = new StringBuilder(nombre.length()+1);
+        for (int i = 0; i < nombre.length(); i++) {
+            char c = nombre.charAt(i);
+            sb.append((c == ' ') ? c : '_');
+        }
+        return sb.toString();
+    }
+    
     /**
      * Exporta en flujo todos los registros activos del archivo abierto hacia un documento JSON válido,
      * escapando adecuadamente comillas, barras invertidas y saltos de línea en campos de texto.
