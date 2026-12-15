@@ -503,4 +503,30 @@ public class IORegistros {
     public AvailList getGestorAvailList() {
         return gestorAvailList;
     }
+    
+    public static ArrayList<long[]> cruzarArchivos(IOEncabezado enc1, IOEncabezado enc2, boolean sinCoincidencia) throws Exception{
+        ArrayList<long[]> pares = new ArrayList<>();
+        MetaData md1 = enc1.getMetadataActual();
+        MetaData md2 = enc2.getMetadataActual();
+            
+        long leidos = 0;
+        long nodosVisitados = 0;
+        
+        RandomAccessFile raf1 = new RandomAccessFile(enc1.getArchivoActual(), "r");
+        RandomAccessFile raf2 = new RandomAccessFile(enc2.getArchivoActual(), "r");
+        
+        try{
+            long off1 = IOEncabezado.TAM_ENCABEZADO;
+            long fin1 = raf1.length();
+            while (off1<fin1) {
+                Registro r1 = leerRegistroEnOffset(raf1, off1, md1.getCampos());
+            }
+            
+        }
+        finally{
+            raf1.close();
+            raf2.close();
+        }
+        return null;
+    }
 }

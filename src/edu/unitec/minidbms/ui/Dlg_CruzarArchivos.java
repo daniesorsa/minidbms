@@ -4,6 +4,7 @@
  */
 package edu.unitec.minidbms.ui;
 
+import edu.unitec.minidbms.btree.*;
 import edu.unitec.minidbms.modelo.*;
 import edu.unitec.minidbms.storage.*;
 import java.io.File;
@@ -52,7 +53,7 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
         btn_cruzar = new javax.swing.JButton();
         jSeparator1 = new javax.swing.JSeparator();
         jLabel6 = new javax.swing.JLabel();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        cmb_modo = new javax.swing.JComboBox<>();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
@@ -87,16 +88,12 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
         jLabel6.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
         jLabel6.setText("Modo");
 
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Solo registros relacionados", "Todos los registros del primer archivo" }));
+        cmb_modo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Solo registros relacionados", "Todos los registros del primer archivo" }));
 
         javax.swing.GroupLayout pnl_fondoLayout = new javax.swing.GroupLayout(pnl_fondo);
         pnl_fondo.setLayout(pnl_fondoLayout);
         pnl_fondoLayout.setHorizontalGroup(
             pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnl_fondoLayout.createSequentialGroup()
-                .addGap(99, 99, 99)
-                .addComponent(btn_cruzar, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnl_fondoLayout.createSequentialGroup()
                 .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(javax.swing.GroupLayout.Alignment.LEADING, pnl_fondoLayout.createSequentialGroup()
@@ -116,7 +113,7 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
                             .addGroup(pnl_fondoLayout.createSequentialGroup()
                                 .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(jComboBox1, 0, 1, Short.MAX_VALUE))
+                                .addComponent(cmb_modo, 0, 1, Short.MAX_VALUE))
                             .addGroup(pnl_fondoLayout.createSequentialGroup()
                                 .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(jLabel5)
@@ -130,6 +127,10 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(btn_archivoUno, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)))))
                 .addGap(35, 35, 35))
+            .addGroup(pnl_fondoLayout.createSequentialGroup()
+                .addGap(126, 126, 126)
+                .addComponent(btn_cruzar, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         pnl_fondoLayout.setVerticalGroup(
             pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -161,10 +162,10 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel6)
-                    .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(30, 30, 30)
+                    .addComponent(cmb_modo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(31, 31, 31)
                 .addComponent(btn_cruzar, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(31, 31, 31))
+                .addGap(30, 30, 30))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -198,6 +199,33 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
             JOptionPane.showMessageDialog(this, "Los campos son de diferentes tipos y son incompatibles");
             return;
         }
+        
+        ArbolB indice2 = encArchivoDos.obtenerArbolDeCampo(campo2.getNombre());
+        if (indice2 == null) {
+            int resp = JOptionPane.showConfirmDialog(this, "Desea crear el indice del campo", "No hay indice en el campo", JOptionPane.YES_NO_OPTION);
+            if(resp == JOptionPane.YES_OPTION){
+                try{
+                    //Si el usuario dice que si crea el indice secundario y guarda el archivo
+                    encArchivoDos.crearIndiceSecundario(campo2.getNombre(), 6, campo2.getEsLlave());
+                    encArchivoDos.guardarArchivo();
+                    indice2 = encArchivoDos.obtenerArbolDeCampo(campo2.getNombre());
+                }
+                catch(Exception ex){
+                    JOptionPane.showMessageDialog(this, ex.getMessage());
+                }
+            }
+            else{
+                return;
+            }
+        }
+        
+        boolean sinCoincidencia = cmb_modo.getSelectedIndex() == 0 ? true : false;
+        try{
+            ArrayList<long[]> paresOffset = IORegistros.cruzarArchivos(encArchivoUno, encArchivoDos, sinCoincidencia);
+        }catch (Exception ex){
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+
     }//GEN-LAST:event_btn_cruzarActionPerformed
 
     private void btn_archivoUnoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_archivoUnoActionPerformed
@@ -286,7 +314,7 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
     private javax.swing.JButton btn_cruzar;
     private javax.swing.JComboBox<Campo> cmb_campoDos;
     private javax.swing.JComboBox<Campo> cmb_campoUno;
-    private javax.swing.JComboBox<String> jComboBox1;
+    private javax.swing.JComboBox<String> cmb_modo;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
