@@ -218,10 +218,10 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
                 return;
             }
         }
-        
+        int posCampo1 = encArchivoUno.getMetadataActual().getCampos().indexOf(campo1);
         boolean sinCoincidencia = cmb_modo.getSelectedIndex() == 0 ? true : false;
         try{
-            ArrayList<long[]> paresOffset = IORegistros.cruzarArchivos(encArchivoUno, encArchivoDos, sinCoincidencia);
+            ArrayList<long[]> paresOffset = IORegistros.cruzarArchivos(posCampo1,indice2,encArchivoUno, encArchivoDos, sinCoincidencia);
         }catch (Exception ex){
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }

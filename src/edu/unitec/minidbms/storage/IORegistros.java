@@ -504,7 +504,7 @@ public class IORegistros {
         return gestorAvailList;
     }
     
-    public static ArrayList<long[]> cruzarArchivos(IOEncabezado enc1, IOEncabezado enc2, boolean sinCoincidencia) throws Exception{
+    public static ArrayList<long[]> cruzarArchivos(int posCampo1, ArbolB indice2, IOEncabezado enc1, IOEncabezado enc2, boolean sinCoincidencia) throws Exception{
         ArrayList<long[]> pares = new ArrayList<>();
         MetaData md1 = enc1.getMetadataActual();
         MetaData md2 = enc2.getMetadataActual();
@@ -518,15 +518,42 @@ public class IORegistros {
         try{
             long off1 = IOEncabezado.TAM_ENCABEZADO;
             long fin1 = raf1.length();
+            //Recorre los valores de el campo de 
             while (off1<fin1) {
                 Registro r1 = leerRegistroEnOffset(raf1, off1, md1.getCampos());
+                leidos++;
+                if (r1.isActivo() && r1.getValores() != null) {
+                    Object valor = r1.getValores().get(posCampo1);
+                    ArrayList<Long> matches = new ArrayList<>();
+
+                    //El valor podria ser null, para buscar el valor en las llaves de el campo del segundo archivo revisa que no lo sea
+                    if (valor != null) {
+                        Comparable k = IOEncabezado.aComparable(valor);
+                        matches = indice2.buscarTodos(k);
+                        nodosVisitados = indice2.getNodosVisitados();
+                    }
+                    
+                    if (!matches.isEmpty()) {
+                        
+                        for (int i = 0; i < matches.size(); i++) {
+                            Registro r2 = leerRegistroEnOffset(raf2, matches.get(i), md2.getCampos());
+                            leidos++;
+                            if (r2.isActivo()) {
+                                pares.add(new long[]{off1,matches.get(i)});
+                            }
+                        }
+                    }
+                    else if(sinCoincidencia){
+                        pares.add(new long[]{off1,-1L});
+                    }
+                }
+                off1 += r1.getTamanoBytes();
             }
-            
         }
         finally{
             raf1.close();
             raf2.close();
         }
-        return null;
+        return pares;
     }
 }
