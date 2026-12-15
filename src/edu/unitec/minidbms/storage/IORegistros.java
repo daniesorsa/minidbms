@@ -530,7 +530,7 @@ public class IORegistros {
                     if (valor != null) {
                         Comparable k = IOEncabezado.aComparable(valor);
                         matches = indice2.buscarTodos(k);
-                        nodosVisitados = indice2.getNodosVisitados();
+                        nodosVisitados += indice2.getNodosVisitados();
                     }
                     
                     if (!matches.isEmpty()) {
@@ -554,6 +554,8 @@ public class IORegistros {
             raf1.close();
             raf2.close();
         }
+        
+        System.out.println("Registros leidos: "+ leidos + "\nNodos Visitados" + nodosVisitados);
         return pares;
     }
 }

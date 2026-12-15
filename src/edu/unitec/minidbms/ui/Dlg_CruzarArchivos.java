@@ -222,12 +222,13 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
         boolean sinCoincidencia = cmb_modo.getSelectedIndex() == 0 ? true : false;
         try{
             ArrayList<long[]> paresOffset = IORegistros.cruzarArchivos(posCampo1,indice2,encArchivoUno, encArchivoDos, sinCoincidencia);
+            
         }catch (Exception ex){
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
 
     }//GEN-LAST:event_btn_cruzarActionPerformed
-
+    
     private void btn_archivoUnoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_archivoUnoActionPerformed
         try{
             // abre el primer archivo
