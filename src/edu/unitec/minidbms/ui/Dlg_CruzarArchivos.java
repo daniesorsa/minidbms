@@ -51,10 +51,11 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
         modeloTabla.setColumnCount(0);
         
         this.archivoPariente = archivoPariente;
+        
         try {
             // inicializa el primer archivo con el que esta en el form princiapl
+            encArchivoUno = principal.getArchivo();
             txt_primerArchivo.setText(archivoPariente.getAbsolutePath());
-            encArchivoUno.abrirArchivo(archivoPariente);
             ArrayList<Campo> campos1 = encArchivoUno.getMetadataActual().getCampos();
             for (Campo c : campos1) {
                 cmb_campoUno.addItem(c);
@@ -347,11 +348,11 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btn_cruzarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_cruzarActionPerformed
-        if (txt_primerArchivo.getText().isBlank() || btn_archivoDos.getText().isEmpty()) {
+        if (txt_primerArchivo.getText().isBlank() || txt_segundoArchivo.getText().isEmpty()) {
             JOptionPane.showMessageDialog(this, "Selecciona los dos archivos");
             return;
         }
-        if (txt_primerArchivo.getText().equals(btn_archivoDos.getText())) {
+        if (txt_primerArchivo.getText().equals(txt_segundoArchivo.getText())) {
             JOptionPane.showMessageDialog(this, "No se puede cruzar el mismo archivo");
             return;
         }
@@ -508,16 +509,27 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
     
     private void btn_archivoUnoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_archivoUnoActionPerformed
         try{
+            if (encArchivoUno != null && !principalArchivoUno) {
+                encArchivoUno.setModificado(false);
+                encArchivoUno.cerrarArchivo();
+            }
             cmb_campoUno.removeAllItems();
             // abre el primer archivo
             File archivoUno = seleccionarArchivo();
+            if(archivoUno.getAbsolutePath().equals(archivoPariente.getAbsolutePath())){
+                principalArchivoUno = true;
+                encArchivoUno = principal.getArchivo();
+            }
+            else{
+                principalArchivoUno = false;
+                encArchivoUno = new IOEncabezado();
+                encArchivoUno.abrirArchivo(archivoUno);
+            }
             txt_primerArchivo.setText(archivoUno.getAbsolutePath());
-            encArchivoUno.abrirArchivo(archivoUno);
             ArrayList<Campo> campos1 = encArchivoUno.getMetadataActual().getCampos();
             for (Campo c : campos1) {
                 cmb_campoUno.addItem(c);
             }
-            principalArchivoUno = archivoUno.getAbsolutePath().equals(archivoPariente.getAbsolutePath());
         }
         catch(Exception ex){
             JOptionPane.showMessageDialog(this, ex.getMessage());
@@ -526,16 +538,27 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
 
     private void btn_archivoDosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_archivoDosActionPerformed
         try {
+            if (encArchivoDos != null && !principalArchivoDos) {
+                encArchivoDos.setModificado(false);
+                encArchivoDos.cerrarArchivo();
+            }
             cmb_campoDos.removeAllItems();
             // abre el segundo archivo
             File archivoDos = seleccionarArchivo();
+            if (archivoDos.getAbsolutePath().equals(archivoPariente.getAbsolutePath())) {
+                principalArchivoDos = true;
+                encArchivoDos = principal.getArchivo();
+            } else {
+                principalArchivoDos = false;
+                encArchivoDos = new IOEncabezado();
+                encArchivoDos.abrirArchivo(archivoDos);
+
+            }
             txt_segundoArchivo.setText(archivoDos.getAbsolutePath());
-            encArchivoDos.abrirArchivo(archivoDos);
             ArrayList<Campo> campos2 = encArchivoDos.getMetadataActual().getCampos();
             for (Campo c : campos2) {
                 cmb_campoDos.addItem(c);
             }
-            principalArchivoDos = archivoDos.getAbsolutePath().equals(archivoPariente.getAbsolutePath());
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
@@ -631,7 +654,7 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
     private File seleccionarArchivo() throws Exception{
         JFileChooser fc = new JFileChooser("./");
         fc.setDialogTitle("Seleccionar Archivo");
-        if (fc.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+        if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             File f = fc.getSelectedFile();
             return f;
         }
