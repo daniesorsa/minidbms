@@ -43,6 +43,7 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
         initComponents();
         tbl_cruzar.setModel(modeloTabla);
         tbl_cruzar.setEnabled(false);
+        tbl_cruzar.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
         modeloTabla.setColumnCount(0);
     }
 
@@ -212,6 +213,7 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
+        tbl_cruzar.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
         jScrollPane1.setViewportView(tbl_cruzar);
 
         btn_paginaAtras.setBackground(new java.awt.Color(244, 143, 177));
@@ -318,7 +320,7 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
             }
         }
         int posCampo1 = encArchivoUno.getMetadataActual().getCampos().indexOf(campo1);
-        boolean sinCoincidencia = cmb_modo.getSelectedIndex() == 0 ? true : false;
+        boolean sinCoincidencia = cmb_modo.getSelectedIndex() != 0 ? true : false;
         try{
             paresOffsets = IORegistros.cruzarArchivos(posCampo1,indice2,encArchivoUno, encArchivoDos, sinCoincidencia);
             actualizarTabla(campo1,campo2);
@@ -334,6 +336,7 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
         
         modeloTabla.setColumnCount(0);
         
+        //Actualiza las columnas de las tablas, agregando una por cada campo de los dos archivos
         for (Campo c : campos1){
             if (c.getNombre().equals(campo1.getNombre())) {
                 modeloTabla.addColumn(encArchivoUno.getMetadataActual().getArchivo()+"."+c.getNombre());
@@ -349,6 +352,12 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
             }
             modeloTabla.addColumn(c);
         }
+        
+        //Actualiza lo ancho de las columnas para que no se vea feo
+        for (int i = 0; i < tbl_cruzar.getColumnCount(); i++) {
+            tbl_cruzar.getColumnModel().getColumn(i).setPreferredWidth(130);
+        }
+        
         posCampo2 = encArchivoDos.obtenerPosicionCampo(campo2.getNombre());
         refrescarRegistros();
     }
@@ -404,7 +413,7 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
                     }
                 } else {
                     for (int c = 0; c < cant2; c++) {
-                        fila[cant1 + c] = (c == posCampo2) ? "SIN COINCIDENCIA" : "---";
+                        fila[cant1 + c] = "SIN COINCIDENCIA";
                     }
                 }
 
