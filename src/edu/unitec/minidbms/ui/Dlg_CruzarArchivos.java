@@ -31,6 +31,7 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
     private IOEncabezado encArchivoDos = new IOEncabezado();
     private ArrayList<long[]> paresOffsets = new ArrayList<>();;
     ArrayList<Long> offsetsPagina = new ArrayList<>();
+    FormPrincipal principal;
     int paginaRegistros = 1;
     int registrosPorPagina = 50;
     private int posCampo2 = -1;
@@ -40,8 +41,9 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
     /**
      * Creates new form Dlg_CruzarArchivos
      */
-    public Dlg_CruzarArchivos(File archivoPariente, java.awt.Frame parent, boolean modal) {
+    public Dlg_CruzarArchivos(File archivoPariente, FormPrincipal parent, boolean modal) {
         super(parent, modal);
+        principal = parent;
         initComponents();
         tbl_cruzar.setModel(modeloTabla);
         tbl_cruzar.setEnabled(false);
@@ -571,11 +573,38 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
     }//GEN-LAST:event_btn_paginaDelanteActionPerformed
 
     private void btn_JSONActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_JSONActionPerformed
-        
+        try{
+            JFileChooser selector = new JFileChooser("./");
+            selector.setSelectedFile(new File(encArchivoUno.getMetadataActual().getArchivo() +"x" + encArchivoDos.getMetadataActual().getArchivo() + ".json"));
+            if (selector.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+                File destino = selector.getSelectedFile();
+                if (!destino.getName().toLowerCase().endsWith(".json")) {
+                    destino = new File(destino.getAbsolutePath() + ".json");
+                }
+                principal.exportador.exportarCruceJson(encArchivoUno, encArchivoDos, paresOffsets, destino);
+                JOptionPane.showMessageDialog(this, "JSON exportado");
+            }
+        }
+        catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
     }//GEN-LAST:event_btn_JSONActionPerformed
 
     private void btn_XMLActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_XMLActionPerformed
-        
+        try {
+            JFileChooser selector = new JFileChooser("./");
+            selector.setSelectedFile(new File(encArchivoUno.getMetadataActual().getArchivo() + "x" + encArchivoDos.getMetadataActual().getArchivo() + ".xml"));
+            if (selector.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+                File destino = selector.getSelectedFile();
+                if (!destino.getName().toLowerCase().endsWith(".xml")) {
+                    destino = new File(destino.getAbsolutePath() + ".xml");
+                }
+                principal.exportador.exportarCruceXML(encArchivoUno, encArchivoDos, paresOffsets, destino);
+                JOptionPane.showMessageDialog(this, "XML y XSD exportados");
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
     }//GEN-LAST:event_btn_XMLActionPerformed
 
     private void close(){
