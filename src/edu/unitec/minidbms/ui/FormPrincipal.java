@@ -82,6 +82,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_ImportarJSON = new javax.swing.JButton();
         btn_paginaDelante = new javax.swing.JButton();
         lbl_totalPag = new javax.swing.JLabel();
+        btn_cruzarArchivos = new javax.swing.JButton();
         pnl_Visualizar = new javax.swing.JPanel();
         btn_AvailList = new javax.swing.JButton();
         jLabel6 = new javax.swing.JLabel();
@@ -166,7 +167,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 .addGap(12, 12, 12)
                 .addComponent(jLabel5)
                 .addGap(6, 6, 6)
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 240, Short.MAX_VALUE)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
                 .addGap(14, 14, 14)
                 .addComponent(btn_salir, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(14, 14, 14))
@@ -421,6 +422,15 @@ public class FormPrincipal extends javax.swing.JFrame {
         lbl_totalPag.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
         lbl_totalPag.setText("/ 1");
 
+        btn_cruzarArchivos.setBackground(new java.awt.Color(252, 205, 222));
+        btn_cruzarArchivos.setFont(new java.awt.Font("Century Gothic", 1, 12)); // NOI18N
+        btn_cruzarArchivos.setText("Cruzar Archivos");
+        btn_cruzarArchivos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btn_cruzarArchivosActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout pnl_RegistrosLayout = new javax.swing.GroupLayout(pnl_Registros);
         pnl_Registros.setLayout(pnl_RegistrosLayout);
         pnl_RegistrosLayout.setHorizontalGroup(
@@ -430,13 +440,18 @@ public class FormPrincipal extends javax.swing.JFrame {
                 .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel4)
                     .addGroup(pnl_RegistrosLayout.createSequentialGroup()
-                        .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(btn_IntroducirRegistro, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(btn_BuscarRegistro, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(btn_ModificarRegistro, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(btn_BorrarRegistro, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(btn_ImportarJSON, javax.swing.GroupLayout.DEFAULT_SIZE, 125, Short.MAX_VALUE))
-                        .addGap(14, 14, 14)
+                        .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(pnl_RegistrosLayout.createSequentialGroup()
+                                .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(btn_IntroducirRegistro, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(btn_BuscarRegistro, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(btn_ModificarRegistro, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(btn_BorrarRegistro, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(btn_ImportarJSON, javax.swing.GroupLayout.DEFAULT_SIZE, 125, Short.MAX_VALUE))
+                                .addGap(14, 14, 14))
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnl_RegistrosLayout.createSequentialGroup()
+                                .addComponent(btn_cruzarArchivos, javax.swing.GroupLayout.DEFAULT_SIZE, 127, Short.MAX_VALUE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)))
                         .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 435, Short.MAX_VALUE)
                             .addGroup(pnl_RegistrosLayout.createSequentialGroup()
@@ -472,7 +487,9 @@ public class FormPrincipal extends javax.swing.JFrame {
                         .addComponent(btn_BorrarRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(8, 8, 8)
                         .addComponent(btn_ImportarJSON, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 130, Short.MAX_VALUE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btn_cruzarArchivos, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 106, Short.MAX_VALUE))
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
                 .addGap(14, 14, 14))
         );
@@ -1120,6 +1137,11 @@ public class FormPrincipal extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btn_XMLActionPerformed
 
+    private void btn_cruzarArchivosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_cruzarArchivosActionPerformed
+        Dlg_CruzarArchivos dlg = new Dlg_CruzarArchivos(this,true);
+        dlg.setVisible(true);
+    }//GEN-LAST:event_btn_cruzarArchivosActionPerformed
+
     private boolean verificarAbierto() {
         if (gestor.getMetadataActual() == null) {
             JOptionPane.showMessageDialog(this, "Primero abra o cree un archivo");
@@ -1360,6 +1382,7 @@ public class FormPrincipal extends javax.swing.JFrame {
     private javax.swing.JButton btn_ModificarCampo;
     private javax.swing.JButton btn_ModificarRegistro;
     private javax.swing.JButton btn_XML;
+    private javax.swing.JButton btn_cruzarArchivos;
     private javax.swing.JButton btn_paginaAtras;
     private javax.swing.JButton btn_paginaDelante;
     private javax.swing.JButton btn_salir;
