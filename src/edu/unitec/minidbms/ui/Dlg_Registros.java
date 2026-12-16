@@ -13,10 +13,10 @@ public class Dlg_Registros extends javax.swing.JDialog {
         this(parent, modal, modo, null);
     }
 
-    public Dlg_Registros(FormPrincipal parent, boolean modal, int modo, Registro reg) {
+    public Dlg_Registros(FormPrincipal parent, boolean modal, int modo, Registro registro) {
         super(parent, modal);
         this.ventanaPadre = parent;
-        this.oldRegistro = reg;
+        this.registroAnterior = registro;
         this.campos = parent.getArchivo().getMetadataActual().getCampos();
         initComponents();
         if (modo == 0) {
@@ -26,20 +26,19 @@ public class Dlg_Registros extends javax.swing.JDialog {
         }
         tab_opcionesRegistros.setSelectedIndex(modo);
         for (int i = 0; i < tab_opcionesRegistros.getTabCount(); i++) {
-            tab_opcionesRegistros.setEnabledAt(i, i == modo); // deja activa solo la pestana que se esta usando
+            tab_opcionesRegistros.setEnabledAt(i, i == modo); // activa solo la pestana usada
         }
         this.setLocationRelativeTo(parent);
     }
 
-    // pone los nombres de los campos como columnas y agrega 1 fila vacia para llenar
     private void armarTablaNueva() {
         DefaultTableModel modelo = new DefaultTableModel();
         Object[] fila = new Object[campos.size()];
         for (int i = 0; i < campos.size(); i++) {
-            Campo c = campos.get(i);
-            modelo.addColumn(c.getNombre());
-            if (c.getValorPred() != null && !c.getValorPred().equals("")) {
-                fila[i] = c.getValorPred();
+            Campo campo = campos.get(i);
+            modelo.addColumn(campo.getNombre());
+            if (campo.getValorPred() != null && !campo.getValorPred().equals("")) {
+                fila[i] = campo.getValorPred();
             } else {
                 fila[i] = "";
             }
@@ -48,29 +47,28 @@ public class Dlg_Registros extends javax.swing.JDialog {
         tbl_Introducir.setModel(modelo);
     }
 
-    // llena la tabla de arriba con el registro viejo y la de abajo para editarlo
     private void armarTablasModificar() {
-        DefaultTableModel modViejo = new DefaultTableModel() {
+        DefaultTableModel modeloViejo = new DefaultTableModel() {
             @Override
-            public boolean isCellEditable(int r, int c) {
+            public boolean isCellEditable(int fila, int columna) {
                 return false;
             }
         };
-        DefaultTableModel modNuevo = new DefaultTableModel();
+        DefaultTableModel modeloNuevo = new DefaultTableModel();
 
-        Object[] filaV = new Object[campos.size()];
-        Object[] filaN = new Object[campos.size()];
+        Object[] filaVieja = new Object[campos.size()];
+        Object[] filaNueva = new Object[campos.size()];
         for (int i = 0; i < campos.size(); i++) {
-            modViejo.addColumn(campos.get(i).getNombre());
-            modNuevo.addColumn(campos.get(i).getNombre());
-            Object v = (oldRegistro != null && oldRegistro.getValores() != null) ? oldRegistro.getValores().get(i) : null;
-            filaV[i] = (v == null) ? "" : v.toString();
-            filaN[i] = (v == null) ? "" : v.toString();
+            modeloViejo.addColumn(campos.get(i).getNombre());
+            modeloNuevo.addColumn(campos.get(i).getNombre());
+            Object valor = (registroAnterior != null && registroAnterior.getValores() != null) ? registroAnterior.getValores().get(i) : null;
+            filaVieja[i] = (valor == null) ? "" : valor.toString();
+            filaNueva[i] = (valor == null) ? "" : valor.toString();
         }
-        modViejo.addRow(filaV);
-        modNuevo.addRow(filaN);
-        tbl_RegistroViejo.setModel(modViejo);
-        tbl_Modificar.setModel(modNuevo);
+        modeloViejo.addRow(filaVieja);
+        modeloNuevo.addRow(filaNueva);
+        tbl_RegistroViejo.setModel(modeloViejo);
+        tbl_Modificar.setModel(modeloNuevo);
     }
 
     @SuppressWarnings("unchecked")
@@ -297,10 +295,9 @@ public class Dlg_Registros extends javax.swing.JDialog {
     }//GEN-LAST:event_btn_CancelarActionPerformed
 
     private void btn_ModificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ModificarActionPerformed
-        // TODO add your handling code here:
         try {
             ArrayList<String> datos = leerFila(tbl_Modificar);
-            this.registroGuardado = ventanaPadre.getArchivoDatos().modificarRegistro(oldRegistro.getOffset(), datos);
+            this.registroGuardado = ventanaPadre.getArchivoDatos().modificarRegistro(registroAnterior.getOffset(), datos);
             this.modificado = true;
             this.dispose();
         } catch (Exception ex) {
@@ -309,23 +306,21 @@ public class Dlg_Registros extends javax.swing.JDialog {
     }//GEN-LAST:event_btn_ModificarActionPerformed
 
     private void btn_CancelarModificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_CancelarModificarActionPerformed
-        // TODO add your handling code here:
         this.dispose();
     }//GEN-LAST:event_btn_CancelarModificarActionPerformed
 
-    // saca los textos escritos en la fila 0 de la tabla
     private ArrayList<String> leerFila(JTable tabla) throws Exception {
         if (tabla.isEditing() && tabla.getCellEditor() != null) {
-            tabla.getCellEditor().stopCellEditing(); // guarda lo que se estaba escribiendo en la celda
+            tabla.getCellEditor().stopCellEditing(); // guarda la celda que se estaba editando
         }
         ArrayList<String> valores = new ArrayList<>();
         for (int i = 0; i < campos.size(); i++) {
-            Object v = tabla.getValueAt(0, i);
-            String txt = (v == null) ? "" : v.toString().trim();
-            if (txt.contains("|")) {
+            Object valor = tabla.getValueAt(0, i);
+            String texto = (valor == null) ? "" : valor.toString().trim();
+            if (texto.contains("|")) {
                 throw new Exception("No se puede usar el caracter |");
             }
-            valores.add(txt);
+            valores.add(texto);
         }
         return valores;
     }
@@ -361,6 +356,6 @@ public class Dlg_Registros extends javax.swing.JDialog {
     FormPrincipal ventanaPadre;
     ArrayList<Campo> campos;
     Registro registroGuardado = null;
-    Registro oldRegistro = null;
+    Registro registroAnterior = null;
     boolean modificado = false;
 }

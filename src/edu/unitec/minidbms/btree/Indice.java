@@ -3,7 +3,7 @@ package edu.unitec.minidbms.btree;
 public class Indice implements Comparable<Indice> {
 
     private Comparable llave; // valor del campo indexado
-    private long offset; // posicion en bytes dentro del .dat
+    private long offset; // posicion en bytes en el .dat
     private boolean esUnico;
 
     public Indice(Comparable llave, long offset, boolean esUnico) {
@@ -36,15 +36,15 @@ public class Indice implements Comparable<Indice> {
         this.esUnico = esUnico;
     }
 
-    // compara primero la llave y si no es unico tambien compara el offset
+    // compara la llave y si no es unico desempata con el offset
     @Override
     public int compareTo(Indice otro) {
-        int comp = this.llave.compareTo(otro.llave);
-        if (comp != 0) {
-            return comp;
+        int comparacion = this.llave.compareTo(otro.llave);
+        if (comparacion != 0) {
+            return comparacion;
         }
         if (this.esUnico && otro.esUnico) {
-            return 0; // si es unico no pueden repetirse llaves
+            return 0;
         }
         return Long.compare(this.offset, otro.offset);
     }

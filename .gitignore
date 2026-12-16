@@ -7,14 +7,17 @@ target/
 # Configuraciones locales de NetBeans
 nbproject/private/
 
-# Archivos binarios de prueba locales (excepto los de Archivos de Prueba)
+# Archivos binarios y de exportacion locales (excepto Archivos de Prueba)
 *.dat
-!Archivos de Prueba/*.dat
 *.idx
 *.tmp
-
-# Archivos de Exportación
 *.csv
 *.xlsx
 *.json
 *.xsd
+
+!Archivos de Prueba/
+!Archivos de Prueba/**/*.dat
+!Archivos de Prueba/**/*.idx
+!Archivos de Prueba/**/*.json
+Archivos de Prueba/**/*_temp.dat

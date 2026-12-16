@@ -20,7 +20,7 @@ public class IORegistros {
     private IOEncabezado ioEncabezado;
     private AvailList gestorAvailList;
 
-    // variables para guardar los datos de la ultima busqueda y mostrarlos en pantalla
+    // datos de la ultima busqueda para mostrarlos en pantalla
     public int ultimosLeidos = 0;
     public int ultimosNodos = 0;
     public double ultimoTiempo = 0;
@@ -31,52 +31,53 @@ public class IORegistros {
         this.gestorAvailList = new AvailList();
     }
 
-    // guarda un registro nuevo buscando espacio en el avail list o al final del archivo
     public Registro insertarRegistro(ArrayList<String> entradas) throws Exception {
-        MetaData md = ioEncabezado.getMetadataActual();
-        File archivo = ioEncabezado.getArchivoActual();
-        ArrayList<Campo> campos = md.getCampos();
+        RandomAccessFile raf = new RandomAccessFile(ioEncabezado.getArchivoActual(), "rw");
+        try {
+            return insertarRegistroEnArchivo(entradas, raf);
+        } finally {
+            raf.close();
+        }
+    }
+
+    public Registro insertarRegistroEnArchivo(ArrayList<String> entradas, RandomAccessFile raf) throws Exception {
+        MetaData metadata = ioEncabezado.getMetadataActual();
+        ArrayList<Campo> campos = metadata.getCampos();
 
         ArrayList<Object> valores = new ArrayList<>();
         for (int i = 0; i < campos.size(); i++) {
             valores.add(IOEncabezado.serializarCampoDeRegistro(campos.get(i), entradas.get(i)));
         }
 
-        // revisa en los arboles B unicos que no este repetida la llave
-        ArrayList<ArbolB> arboles = md.getIndices();
+        // se revisa en los arboles unicos que no exista la llave
+        ArrayList<ArbolB> arboles = metadata.getIndices();
         for (int i = 0; i < arboles.size(); i++) {
-            ArbolB arb = arboles.get(i);
-            if (arb.isEsUnico()) {
-                int pos = ioEncabezado.obtenerPosicionCampo(arb.getCampo());
-                if (pos >= 0 && valores.get(pos) != null) {
-                    Comparable llave = IOEncabezado.aComparable(valores.get(pos));
-                    if (arb.buscar(llave) != -1L) {
-                        throw new Exception("La llave " + llave + " ya existe en " + arb.getCampo());
+            ArbolB arbol = arboles.get(i);
+            if (arbol.isEsUnico()) {
+                int posicion = ioEncabezado.obtenerPosicionCampo(arbol.getCampo());
+                if (posicion >= 0 && valores.get(posicion) != null) {
+                    Comparable llave = IOEncabezado.aComparable(valores.get(posicion));
+                    if (arbol.buscar(llave) != -1L) {
+                        throw new Exception("La llave " + llave + " ya existe en " + arbol.getCampo());
                     }
                 }
             }
         }
 
-        RandomAccessFile raf = new RandomAccessFile(archivo, "rw");
-        Registro insertado;
-        try {
-            byte[] bytesTexto = serializarDatos(campos, valores);
-            int tamNatural = BYTES_ESTRUCTURA_RESGISTRO + bytesTexto.length;
-            Registro espacio = gestorAvailList.reservarEspacio(raf, md, tamNatural);
-            escribirBloqueActivo(raf, espacio.getOffset(), bytesTexto, espacio.getTamanoBytes());
+        byte[] bytesTexto = serializarDatos(campos, valores);
+        int tamRequerido = BYTES_ESTRUCTURA_RESGISTRO + bytesTexto.length;
+        Registro espacio = gestorAvailList.reservarEspacio(raf, metadata, tamRequerido);
+        escribirBloqueActivo(raf, espacio.getOffset(), bytesTexto, espacio.getTamanoBytes());
 
-            md.setRegistrosActivos(md.getRegistrosActivos() + 1);
-            insertado = new Registro(espacio.getOffset(), espacio.getTamanoBytes(), true, valores);
-        } finally {
-            raf.close();
-        }
+        metadata.setRegistrosActivos(metadata.getRegistrosActivos() + 1);
+        Registro insertado = new Registro(espacio.getOffset(), espacio.getTamanoBytes(), true, valores);
 
-        // metemos la llave y su offset en todos los arboles B del archivo
+        // metemos la llave offset en los arboles
         for (int i = 0; i < arboles.size(); i++) {
-            ArbolB arb = arboles.get(i);
-            int pos = ioEncabezado.obtenerPosicionCampo(arb.getCampo());
-            if (pos >= 0 && valores.get(pos) != null) {
-                arb.insertar(IOEncabezado.aComparable(valores.get(pos)), insertado.getOffset());
+            ArbolB arbol = arboles.get(i);
+            int posicion = ioEncabezado.obtenerPosicionCampo(arbol.getCampo());
+            if (posicion >= 0 && valores.get(posicion) != null) {
+                arbol.insertar(IOEncabezado.aComparable(valores.get(posicion)), insertado.getOffset());
             }
         }
 
@@ -84,31 +85,30 @@ public class IORegistros {
         return insertado;
     }
 
-    // marca el registro como hueco en el avail list y lo saca de los arboles B
     public Registro borrarRegistro(long offset) throws Exception {
-        MetaData md = ioEncabezado.getMetadataActual();
+        MetaData metadata = ioEncabezado.getMetadataActual();
         File archivo = ioEncabezado.getArchivoActual();
 
         RandomAccessFile raf = new RandomAccessFile(archivo, "rw");
         Registro eliminado;
         try {
-            eliminado = leerRegistroEnOffset(raf, offset, md.getCampos());
+            eliminado = leerRegistroEnOffset(raf, offset, metadata.getCampos());
             if (!eliminado.isActivo()) {
                 throw new Exception("Ese registro ya estaba eliminado");
             }
-            gestorAvailList.liberarEspacio(raf, md, offset, eliminado.getTamanoBytes());
-            md.setRegistrosActivos(md.getRegistrosActivos() - 1);
+            gestorAvailList.liberarEspacio(raf, metadata, offset, eliminado.getTamanoBytes());
+            metadata.setRegistrosActivos(metadata.getRegistrosActivos() - 1);
             eliminado.setActivo(false);
         } finally {
             raf.close();
         }
 
-        ArrayList<ArbolB> arboles = md.getIndices();
+        ArrayList<ArbolB> arboles = metadata.getIndices();
         for (int i = 0; i < arboles.size(); i++) {
-            ArbolB arb = arboles.get(i);
-            int pos = ioEncabezado.obtenerPosicionCampo(arb.getCampo());
-            if (pos >= 0 && eliminado.getValores() != null && eliminado.getValores().get(pos) != null) {
-                arb.eliminar(IOEncabezado.aComparable(eliminado.getValores().get(pos)), offset);
+            ArbolB arbol = arboles.get(i);
+            int posicion = ioEncabezado.obtenerPosicionCampo(arbol.getCampo());
+            if (posicion >= 0 && eliminado.getValores() != null && eliminado.getValores().get(posicion) != null) {
+                arbol.eliminar(IOEncabezado.aComparable(eliminado.getValores().get(posicion)), offset);
             }
         }
 
@@ -116,36 +116,36 @@ public class IORegistros {
         return eliminado;
     }
 
-    // modifica un registro en el mismo lugar si cabe o lo mueve a otro espacio si crecio
+    // si cabe se sobreescribe ahi mismo y si no cabe se mueve usando el avail list
     public Registro modificarRegistro(long offsetViejo, ArrayList<String> nuevasEntradas) throws Exception {
-        MetaData md = ioEncabezado.getMetadataActual();
+        MetaData metadata = ioEncabezado.getMetadataActual();
         File archivo = ioEncabezado.getArchivoActual();
-        ArrayList<Campo> campos = md.getCampos();
+        ArrayList<Campo> campos = metadata.getCampos();
 
         ArrayList<Object> valoresNuevos = new ArrayList<>();
         for (int i = 0; i < campos.size(); i++) {
             valoresNuevos.add(IOEncabezado.serializarCampoDeRegistro(campos.get(i), nuevasEntradas.get(i)));
         }
 
-        ArrayList<ArbolB> arboles = md.getIndices();
+        ArrayList<ArbolB> arboles = metadata.getIndices();
         long offsetNuevo;
-        int tamFinal;
+        int tamanoFinal;
 
         RandomAccessFile raf = new RandomAccessFile(archivo, "rw");
         try {
             Registro viejo = leerRegistroEnOffset(raf, offsetViejo, campos);
             ArrayList<Object> valoresViejos = viejo.getValores();
 
-            // si cambio alguna llave unica revisamos que no exista ya en otro registro
+            // si cambio alguna llave unica se revisa que no exista en otro registro
             for (int i = 0; i < arboles.size(); i++) {
-                ArbolB arb = arboles.get(i);
-                if (arb.isEsUnico()) {
-                    int pos = ioEncabezado.obtenerPosicionCampo(arb.getCampo());
-                    if (pos >= 0 && valoresNuevos.get(pos) != null) {
-                        if (!IOEncabezado.sonLlavesIguales(campos.get(pos).getTipoDato(), valoresViejos.get(pos), valoresNuevos.get(pos))) {
-                            long encontrado = arb.buscar(IOEncabezado.aComparable(valoresNuevos.get(pos)));
+                ArbolB arbol = arboles.get(i);
+                if (arbol.isEsUnico()) {
+                    int posicion = ioEncabezado.obtenerPosicionCampo(arbol.getCampo());
+                    if (posicion >= 0 && valoresNuevos.get(posicion) != null) {
+                        if (!IOEncabezado.sonLlavesIguales(campos.get(posicion).getTipoDato(), valoresViejos.get(posicion), valoresNuevos.get(posicion))) {
+                            long encontrado = arbol.buscar(IOEncabezado.aComparable(valoresNuevos.get(posicion)));
                             if (encontrado != -1L && encontrado != offsetViejo) {
-                                throw new Exception("La llave " + valoresNuevos.get(pos) + " ya existe");
+                                throw new Exception("La llave " + valoresNuevos.get(posicion) + " ya existe");
                             }
                         }
                     }
@@ -153,50 +153,49 @@ public class IORegistros {
             }
 
             byte[] bytesNuevos = serializarDatos(campos, valoresNuevos);
-            int tamNatural = BYTES_ESTRUCTURA_RESGISTRO + bytesNuevos.length;
-            int tamRequerido = tamNatural;
-            if (tamRequerido < md.getTamMinimoHueco()) {
-                tamRequerido = md.getTamMinimoHueco();
+            int tamRequerido = BYTES_ESTRUCTURA_RESGISTRO + bytesNuevos.length;
+            if (tamRequerido < metadata.getTamMinimoHueco()) {
+                tamRequerido = metadata.getTamMinimoHueco();
             }
-            int tamViejo = viejo.getTamanoBytes();
+            int tamanoViejo = viejo.getTamanoBytes();
 
-            if (tamRequerido <= tamViejo) { // si cabe en el mismo espacio se queda ahi
+            if (tamRequerido <= tamanoViejo) { // si cabe en el mismo espacio se queda
                 offsetNuevo = offsetViejo;
-                int sobrante = tamViejo - tamRequerido;
-                if (sobrante >= md.getTamMinimoHueco()) { // si sobra bastante dejamos el sobrante como hueco
-                    tamFinal = tamRequerido;
-                    escribirBloqueActivo(raf, offsetNuevo, bytesNuevos, tamFinal);
-                    gestorAvailList.liberarEspacio(raf, md, offsetNuevo + tamFinal, sobrante);
+                int sobrante = tamanoViejo - tamRequerido;
+                if (sobrante >= metadata.getTamMinimoHueco()) { // si sobra bastante se deja como hueco
+                    tamanoFinal = tamRequerido;
+                    escribirBloqueActivo(raf, offsetNuevo, bytesNuevos, tamanoFinal);
+                    gestorAvailList.liberarEspacio(raf, metadata, offsetNuevo + tamanoFinal, sobrante);
                 } else {
-                    tamFinal = tamViejo;
-                    escribirBloqueActivo(raf, offsetNuevo, bytesNuevos, tamFinal);
+                    tamanoFinal = tamanoViejo;
+                    escribirBloqueActivo(raf, offsetNuevo, bytesNuevos, tamanoFinal);
                 }
-            } else { // si crecio y no cabe liberamos el espacio viejo y buscamos otro
-                gestorAvailList.liberarEspacio(raf, md, offsetViejo, tamViejo);
-                Registro nuevoEspacio = gestorAvailList.reservarEspacio(raf, md, tamNatural);
+            } else {
+                gestorAvailList.liberarEspacio(raf, metadata, offsetViejo, tamanoViejo);
+                Registro nuevoEspacio = gestorAvailList.reservarEspacio(raf, metadata, tamRequerido);
                 offsetNuevo = nuevoEspacio.getOffset();
-                tamFinal = nuevoEspacio.getTamanoBytes();
-                escribirBloqueActivo(raf, offsetNuevo, bytesNuevos, tamFinal);
+                tamanoFinal = nuevoEspacio.getTamanoBytes();
+                escribirBloqueActivo(raf, offsetNuevo, bytesNuevos, tamanoFinal);
             }
 
-            // actualizamos los arboles B si cambio la llave o si se movio de posicion
+            // se actualizan las llaves en los arboles si cambiaron de valor o posicion
             for (int i = 0; i < arboles.size(); i++) {
-                ArbolB arb = arboles.get(i);
-                int pos = ioEncabezado.obtenerPosicionCampo(arb.getCampo());
-                if (pos < 0) {
+                ArbolB arbol = arboles.get(i);
+                int posicion = ioEncabezado.obtenerPosicionCampo(arbol.getCampo());
+                if (posicion < 0) {
                     continue;
                 }
-                Object vViejo = valoresViejos.get(pos);
-                Object vNuevo = valoresNuevos.get(pos);
-                if (!IOEncabezado.sonLlavesIguales(campos.get(pos).getTipoDato(), vViejo, vNuevo)) {
-                    if (vViejo != null) {
-                        arb.eliminar(IOEncabezado.aComparable(vViejo), offsetViejo);
+                Object valorViejo = valoresViejos.get(posicion);
+                Object valorNuevo = valoresNuevos.get(posicion);
+                if (!IOEncabezado.sonLlavesIguales(campos.get(posicion).getTipoDato(), valorViejo, valorNuevo)) {
+                    if (valorViejo != null) {
+                        arbol.eliminar(IOEncabezado.aComparable(valorViejo), offsetViejo);
                     }
-                    if (vNuevo != null) {
-                        arb.insertar(IOEncabezado.aComparable(vNuevo), offsetNuevo);
+                    if (valorNuevo != null) {
+                        arbol.insertar(IOEncabezado.aComparable(valorNuevo), offsetNuevo);
                     }
-                } else if (offsetNuevo != offsetViejo && vNuevo != null) {
-                    arb.actualizarOffset(IOEncabezado.aComparable(vNuevo), offsetViejo, offsetNuevo);
+                } else if (offsetNuevo != offsetViejo && valorNuevo != null) {
+                    arbol.actualizarOffset(IOEncabezado.aComparable(valorNuevo), offsetViejo, offsetNuevo);
                 }
             }
         } finally {
@@ -204,79 +203,77 @@ public class IORegistros {
         }
 
         ioEncabezado.setModificado(true);
-        return new Registro(offsetNuevo, tamFinal, true, valoresNuevos);
+        return new Registro(offsetNuevo, tamanoFinal, true, valoresNuevos);
     }
 
-    // copia solo los registros activos a un archivo limpio para quitar todos los huecos
     public String compactarArchivo() throws Exception {
-        MetaData md = ioEncabezado.getMetadataActual();
+        MetaData metadata = ioEncabezado.getMetadataActual();
         File archivoTrabajo = ioEncabezado.getArchivoActual();
-        long tamAntes = archivoTrabajo.length();
-        long huecosAntes = md.getRegistrosEliminados();
+        long tamanoAntes = archivoTrabajo.length();
+        long huecosAntes = metadata.getRegistrosEliminados();
 
-        File aux = new File(archivoTrabajo.getParentFile(), archivoTrabajo.getName() + ".aux");
-        long contActivos = 0;
+        File auxiliar = new File(archivoTrabajo.getParentFile(), archivoTrabajo.getName() + ".aux");
+        long contadorActivos = 0;
 
         RandomAccessFile rafOrigen = new RandomAccessFile(archivoTrabajo, "r");
-        RandomAccessFile rafDest = new RandomAccessFile(aux, "rw");
+        RandomAccessFile rafDestino = new RandomAccessFile(auxiliar, "rw");
         try {
             byte[] encabezado = new byte[IOEncabezado.TAM_ENCABEZADO];
             rafOrigen.seek(0);
             rafOrigen.readFully(encabezado);
-            rafDest.setLength(0);
-            rafDest.write(encabezado);
+            rafDestino.setLength(0);
+            rafDestino.write(encabezado);
 
-            long offLectura = IOEncabezado.TAM_ENCABEZADO;
-            long offEscritura = IOEncabezado.TAM_ENCABEZADO;
+            long offsetLectura = IOEncabezado.TAM_ENCABEZADO;
+            long offsetEscritura = IOEncabezado.TAM_ENCABEZADO;
             long fin = rafOrigen.length();
 
-            while (offLectura < fin) {
-                Registro reg = leerRegistroEnOffset(rafOrigen, offLectura, md.getCampos());
-                if (reg.isActivo() && reg.getValores() != null) {
-                    byte[] bytesTexto = serializarDatos(md.getCampos(), reg.getValores());
-                    int tamLimpio = BYTES_ESTRUCTURA_RESGISTRO + bytesTexto.length;
-                    if (tamLimpio < md.getTamMinimoHueco()) {
-                        tamLimpio = md.getTamMinimoHueco();
+            while (offsetLectura < fin) {
+                Registro registro = leerRegistroEnOffset(rafOrigen, offsetLectura, metadata.getCampos());
+                if (registro.isActivo() && registro.getValores() != null) {
+                    byte[] bytesTexto = serializarDatos(metadata.getCampos(), registro.getValores());
+                    int tamanoLimpio = BYTES_ESTRUCTURA_RESGISTRO + bytesTexto.length;
+                    if (tamanoLimpio < metadata.getTamMinimoHueco()) {
+                        tamanoLimpio = metadata.getTamMinimoHueco();
                     }
-                    escribirBloqueActivo(rafDest, offEscritura, bytesTexto, tamLimpio);
-                    offEscritura += tamLimpio;
-                    contActivos++;
+                    escribirBloqueActivo(rafDestino, offsetEscritura, bytesTexto, tamanoLimpio);
+                    offsetEscritura += tamanoLimpio;
+                    contadorActivos++;
                 }
-                if (reg.getTamanoBytes() <= 0) {
+                if (registro.getTamanoBytes() <= 0) {
                     break;
                 }
-                offLectura += reg.getTamanoBytes();
+                offsetLectura += registro.getTamanoBytes();
             }
         } finally {
             rafOrigen.close();
-            rafDest.close();
+            rafDestino.close();
         }
 
-        IOEncabezado.copiarArchivo(aux, archivoTrabajo);
-        aux.delete();
+        IOEncabezado.copiarArchivo(auxiliar, archivoTrabajo);
+        auxiliar.delete();
 
-        md.setCabeza(-1L);
-        md.setRegistrosEliminados(0L);
-        md.setBytesLibres(0L);
-        md.setRegistrosActivos(contActivos);
+        metadata.setCabeza(-1L);
+        metadata.setRegistrosEliminados(0L);
+        metadata.setBytesLibres(0L);
+        metadata.setRegistrosActivos(contadorActivos);
 
         ioEncabezado.reconstruirTodosLosIndices();
         ioEncabezado.setModificado(true);
 
-        long tamDespues = archivoTrabajo.length();
-        return "Archivo compactado\nTamano antes: " + tamAntes + " bytes\nTamano ahora: " + tamDespues + " bytes\nHuecos quitados: " + huecosAntes;
+        long tamanoDespues = archivoTrabajo.length();
+        return "Archivo compactado\nTamano antes: " + tamanoAntes + " bytes\nTamano ahora: " + tamanoDespues + " bytes\nHuecos quitados: " + huecosAntes;
     }
 
-    // lee solo los registros de la pagina actual usando los offsets ordenados del arbol primario
-    public ArrayList<Registro> leerPaginaActivos(int numPagina, int porPagina) throws Exception {
+    public ArrayList<Registro> leerPaginaActivos(int numeroPagina, int porPagina) throws Exception {
         ArrayList<Registro> pagina = new ArrayList<>();
-        MetaData md = ioEncabezado.getMetadataActual();
+        MetaData metadata = ioEncabezado.getMetadataActual();
         File archivo = ioEncabezado.getArchivoActual();
-        if (md == null || archivo == null || !archivo.exists()) {
+        if (metadata == null || archivo == null || !archivo.exists()) {
             return pagina;
         }
 
-        int saltar = (numPagina - 1) * porPagina;
+        int saltar = (numeroPagina - 1) * porPagina;
         if (saltar < 0) {
             saltar = 0;
         }
@@ -291,9 +288,9 @@ public class IORegistros {
                     limite = ordenados.size();
                 }
                 for (int i = saltar; i < limite; i++) {
-                    Registro r = leerRegistroEnOffset(raf, ordenados.get(i).getOffset(), md.getCampos());
-                    if (r.isActivo()) {
-                        pagina.add(r);
+                    Registro registro = leerRegistroEnOffset(raf, ordenados.get(i).getOffset(), metadata.getCampos());
+                    if (registro.isActivo()) {
+                        pagina.add(registro);
                     }
                 }
             }
@@ -303,13 +300,12 @@ public class IORegistros {
         return pagina;
     }
 
-    // busca un valor exacto usando el arbol B (si tiene) o recorriendo todo el archivo
-    public ArrayList<Registro> buscarExacto(String nombreCampo, String valorTexto, boolean forzarSecuencial) throws Exception {
-        MetaData md = ioEncabezado.getMetadataActual();
-        int posCampo = ioEncabezado.obtenerPosicionCampo(nombreCampo);
-        Campo campo = md.getCampos().get(posCampo);
+    public ArrayList<Registro> buscarExacto(String nombreCampo, String valorTexto) throws Exception {
+        MetaData metadata = ioEncabezado.getMetadataActual();
+        int posicionCampo = ioEncabezado.obtenerPosicionCampo(nombreCampo);
+        Campo campo = metadata.getCampos().get(posicionCampo);
         Object buscado = convertirBusqueda(campo, valorTexto);
-        ArbolB arbol = forzarSecuencial ? null : ioEncabezado.obtenerArbolDeCampo(nombreCampo);
+        ArbolB arbol = ioEncabezado.obtenerArbolDeCampo(nombreCampo);
 
         long inicio = System.nanoTime();
         ArrayList<Registro> encontrados = new ArrayList<>();
@@ -323,90 +319,172 @@ public class IORegistros {
                 ArrayList<Long> offsets = arbol.buscarTodos(IOEncabezado.aComparable(buscado));
                 ultimosNodos = arbol.getNodosVisitados();
                 for (int i = 0; i < offsets.size(); i++) {
-                    Registro r = leerRegistroEnOffset(raf, offsets.get(i), md.getCampos());
+                    Registro registro = leerRegistroEnOffset(raf, offsets.get(i), metadata.getCampos());
                     ultimosLeidos++;
-                    if (r.isActivo()) {
-                        encontrados.add(r);
+                    if (registro.isActivo()) {
+                        encontrados.add(registro);
                     }
                 }
             } else {
                 long offset = IOEncabezado.TAM_ENCABEZADO;
                 long fin = raf.length();
                 while (offset < fin) {
-                    Registro r = leerRegistroEnOffset(raf, offset, md.getCampos());
+                    Registro registro = leerRegistroEnOffset(raf, offset, metadata.getCampos());
                     ultimosLeidos++;
-                    if (r.isActivo() && r.getValores() != null) {
-                        if (IOEncabezado.sonLlavesIguales(campo.getTipoDato(), buscado, r.getValores().get(posCampo))) {
-                            encontrados.add(r);
+                    if (registro.isActivo() && registro.getValores() != null) {
+                        if (IOEncabezado.sonLlavesIguales(campo.getTipoDato(), buscado, registro.getValores().get(posicionCampo))) {
+                            encontrados.add(registro);
                         }
                     }
-                    if (r.getTamanoBytes() <= 0) {
+                    if (registro.getTamanoBytes() <= 0) {
                         break;
                     }
-                    offset += r.getTamanoBytes();
+                    offset += registro.getTamanoBytes();
                 }
             }
         } finally {
             raf.close();
         }
 
-        ultimoTiempo = ((System.nanoTime() - inicio) / 1000) / 1000.0; // pasamos a milisegundos
+        ultimoTiempo = ((System.nanoTime() - inicio) / 1000) / 1000.0; // se pasa a milisegundos
         return encontrados;
     }
 
-    // busca registros dentro de un rango desde - hasta
-    public ArrayList<Registro> buscarPorRango(String nombreCampo, String txtDesde, String txtHasta, boolean forzarSecuencial) throws Exception {
-        MetaData md = ioEncabezado.getMetadataActual();
-        int posCampo = ioEncabezado.obtenerPosicionCampo(nombreCampo);
-        Campo campo = md.getCampos().get(posCampo);
+    public ArrayList<Registro> buscarPorRango(String nombreCampo, String textoDesde, String textoHasta) throws Exception {
+        MetaData metadata = ioEncabezado.getMetadataActual();
+        int posicionCampo = ioEncabezado.obtenerPosicionCampo(nombreCampo);
+        Campo campo = metadata.getCampos().get(posicionCampo);
+        TipoDato tipo = campo.getTipoDato();
 
-        Comparable desde = (txtDesde == null || txtDesde.trim().equals("")) ? null : IOEncabezado.aComparable(convertirBusqueda(campo, txtDesde));
-        Comparable hasta = (txtHasta == null || txtHasta.trim().equals("")) ? null : IOEncabezado.aComparable(convertirBusqueda(campo, txtHasta));
+        if (tipo == TipoDato.BOOLEANO || tipo == TipoDato.FECHA) {
+            throw new Exception("La busqueda por rango solo es para valores numericos");
+        }
 
-        ArbolB arbol = forzarSecuencial ? null : ioEncabezado.obtenerArbolDeCampo(nombreCampo);
+        boolean vacioDesde = (textoDesde == null || textoDesde.trim().equals(""));
+        boolean vacioHasta = (textoHasta == null || textoHasta.trim().equals(""));
+        if (vacioDesde && vacioHasta) {
+            throw new Exception("Escriba un rango numerico para buscar");
+        }
+
+        ArbolB arbol = ioEncabezado.obtenerArbolDeCampo(nombreCampo);
         long inicio = System.nanoTime();
         ArrayList<Registro> encontrados = new ArrayList<>();
         ultimosLeidos = 0;
         ultimosNodos = 0;
         ultimoUsoIndice = (arbol != null);
 
-        RandomAccessFile raf = new RandomAccessFile(ioEncabezado.getArchivoActual(), "r");
-        try {
-            if (arbol != null) {
-                ArrayList<Indice> entradas = arbol.buscarRango(desde, hasta);
-                ultimosNodos = arbol.getNodosVisitados();
-                for (int i = 0; i < entradas.size(); i++) {
-                    Registro r = leerRegistroEnOffset(raf, entradas.get(i).getOffset(), md.getCampos());
-                    ultimosLeidos++;
-                    if (r.isActivo()) {
-                        encontrados.add(r);
-                    }
-                }
-            } else {
-                long offset = IOEncabezado.TAM_ENCABEZADO;
-                long fin = raf.length();
-                while (offset < fin) {
-                    Registro r = leerRegistroEnOffset(raf, offset, md.getCampos());
-                    ultimosLeidos++;
-                    if (r.isActivo() && r.getValores() != null) {
-                        Object val = r.getValores().get(posCampo);
-                        if (val != null) {
-                            Comparable cmp = IOEncabezado.aComparable(val);
-                            boolean okDesde = (desde == null || cmp.compareTo(desde) >= 0);
-                            boolean okHasta = (hasta == null || cmp.compareTo(hasta) <= 0);
-                            if (okDesde && okHasta) {
-                                encontrados.add(r);
-                            }
+        // si el campo es numerico usa el rango directo, y si es texto intenta pasarlo a numeros
+        if (tipo == TipoDato.ENTERO || tipo == TipoDato.DECIMAL) {
+            Comparable desde;
+            Comparable hasta;
+            try {
+                desde = vacioDesde ? null : IOEncabezado.aComparable(convertirBusqueda(campo, textoDesde));
+                hasta = vacioHasta ? null : IOEncabezado.aComparable(convertirBusqueda(campo, textoHasta));
+            } catch (NumberFormatException ex) {
+                throw new Exception("La busqueda por rango solo permite valores numericos");
+            }
+
+            RandomAccessFile raf = new RandomAccessFile(ioEncabezado.getArchivoActual(), "r");
+            try {
+                if (arbol != null) {
+                    ArrayList<Indice> entradas = arbol.buscarRango(desde, hasta);
+                    ultimosNodos = arbol.getNodosVisitados();
+                    for (int i = 0; i < entradas.size(); i++) {
+                        Registro registro = leerRegistroEnOffset(raf, entradas.get(i).getOffset(), metadata.getCampos());
+                        ultimosLeidos++;
+                        if (registro.isActivo()) {
+                            encontrados.add(registro);
                         }
                     }
-                    if (r.getTamanoBytes() <= 0) {
-                        break;
+                } else {
+                    long offset = IOEncabezado.TAM_ENCABEZADO;
+                    long fin = raf.length();
+                    while (offset < fin) {
+                        Registro registro = leerRegistroEnOffset(raf, offset, metadata.getCampos());
+                        ultimosLeidos++;
+                        if (registro.isActivo() && registro.getValores() != null) {
+                            Object valor = registro.getValores().get(posicionCampo);
+                            if (valor != null) {
+                                Comparable comparable = IOEncabezado.aComparable(valor);
+                                boolean cumpleDesde = (desde == null || comparable.compareTo(desde) >= 0);
+                                boolean cumpleHasta = (hasta == null || comparable.compareTo(hasta) <= 0);
+                                if (cumpleDesde && cumpleHasta) {
+                                    encontrados.add(registro);
+                                }
+                            }
+                        }
+                        if (registro.getTamanoBytes() <= 0) {
+                            break;
+                        }
+                        offset += registro.getTamanoBytes();
                     }
-                    offset += r.getTamanoBytes();
                 }
+            } finally {
+                raf.close();
             }
-        } finally {
-            raf.close();
+        } else {
+            Double numeroDesde = null;
+            Double numeroHasta = null;
+            try {
+                if (!vacioDesde) {
+                    numeroDesde = Double.parseDouble(textoDesde.trim());
+                }
+                if (!vacioHasta) {
+                    numeroHasta = Double.parseDouble(textoHasta.trim());
+                }
+            } catch (NumberFormatException ex) {
+                throw new Exception("La busqueda por rango solo permite valores numericos");
+            }
+
+            RandomAccessFile raf = new RandomAccessFile(ioEncabezado.getArchivoActual(), "r");
+            try {
+                if (arbol != null) {
+                    ArrayList<Indice> entradas = arbol.buscarRango(null, null);
+                    ultimosNodos = arbol.getNodosVisitados();
+                    for (int i = 0; i < entradas.size(); i++) {
+                        try {
+                            double numeroValor = Double.parseDouble(entradas.get(i).getLlave().toString().trim());
+                            boolean cumpleDesde = (numeroDesde == null || numeroValor >= numeroDesde);
+                            boolean cumpleHasta = (numeroHasta == null || numeroValor <= numeroHasta);
+                            if (cumpleDesde && cumpleHasta) {
+                                Registro registro = leerRegistroEnOffset(raf, entradas.get(i).getOffset(), metadata.getCampos());
+                                ultimosLeidos++;
+                                if (registro.isActivo()) {
+                                    encontrados.add(registro);
+                                }
+                            }
+                        } catch (NumberFormatException ex) {
+                        }
+                    }
+                } else {
+                    long offset = IOEncabezado.TAM_ENCABEZADO;
+                    long fin = raf.length();
+                    while (offset < fin) {
+                        Registro registro = leerRegistroEnOffset(raf, offset, metadata.getCampos());
+                        ultimosLeidos++;
+                        if (registro.isActivo() && registro.getValores() != null) {
+                            Object valor = registro.getValores().get(posicionCampo);
+                            if (valor != null) {
+                                try {
+                                    double numeroValor = Double.parseDouble(valor.toString().trim());
+                                    boolean cumpleDesde = (numeroDesde == null || numeroValor >= numeroDesde);
+                                    boolean cumpleHasta = (numeroHasta == null || numeroValor <= numeroHasta);
+                                    if (cumpleDesde && cumpleHasta) {
+                                        encontrados.add(registro);
+                                    }
+                                } catch (NumberFormatException ex) {
+                                }
+                            }
+                        }
+                        if (registro.getTamanoBytes() <= 0) {
+                            break;
+                        }
+                        offset += registro.getTamanoBytes();
+                    }
+                }
+            } finally {
+                raf.close();
+            }
         }
 
         ultimoTiempo = ((System.nanoTime() - inicio) / 1000) / 1000.0;
@@ -417,84 +495,80 @@ public class IORegistros {
         if (texto == null || texto.trim().equals("")) {
             throw new Exception("Escriba un valor para buscar");
         }
-        String t = texto.trim();
+        String limpio = texto.trim();
         if (campo.getTipoDato() == TipoDato.ENTERO) {
-            return Integer.parseInt(t);
+            return Integer.parseInt(limpio);
         } else if (campo.getTipoDato() == TipoDato.DECIMAL) {
-            return Double.parseDouble(t);
+            return Double.parseDouble(limpio);
         } else if (campo.getTipoDato() == TipoDato.BOOLEANO) {
-            return Boolean.parseBoolean(t);
+            return Boolean.parseBoolean(limpio);
         }
-        return t;
+        return limpio;
     }
 
-    // une los valores de los campos con | para guardarlos en bytes UTF-8
     public static byte[] serializarDatos(ArrayList<Campo> campos, ArrayList<Object> valores) throws Exception {
-        StringBuilder sb = new StringBuilder();
+        StringBuilder constructor = new StringBuilder();
         for (int i = 0; i < campos.size(); i++) {
             if (i > 0) {
-                sb.append(DELIMITADOR);
+                constructor.append(DELIMITADOR);
             }
             if (valores.get(i) != null) {
-                sb.append(valores.get(i).toString());
+                constructor.append(valores.get(i).toString());
             }
         }
-        return sb.toString().getBytes("UTF-8");
+        return constructor.toString().getBytes("UTF-8");
     }
 
-    // escribe el bloque del registro activo directamente en el RandomAccessFile
-    public static void escribirBloqueActivo(RandomAccessFile raf, long offset, byte[] bytesContenido, int tamFinal) throws Exception {
+    public static void escribirBloqueActivo(RandomAccessFile raf, long offset, byte[] bytesContenido, int tamanoFinal) throws Exception {
         raf.seek(offset);
-        raf.writeInt(tamFinal); // tamano total al inicio
-        raf.writeBoolean(true); // activo = true
-        raf.writeInt(bytesContenido.length); // cuantos bytes mide el texto
+        raf.writeInt(tamanoFinal); // tamano total al inicio
+        raf.writeBoolean(true); // activo
+        raf.writeInt(bytesContenido.length); // largo del texto
         raf.write(bytesContenido); // campos separados por |
-        int relleno = tamFinal - (BYTES_ESTRUCTURA_RESGISTRO + bytesContenido.length);
+        int relleno = tamanoFinal - (BYTES_ESTRUCTURA_RESGISTRO + bytesContenido.length);
         if (relleno > 0) {
-            raf.write(new byte[relleno]); // relleno si el hueco era un poquito mas grande
+            raf.write(new byte[relleno]); // relleno si el hueco era un poco mas grande
         }
-        raf.writeInt(tamFinal); // tamano repetido al final (boundary tag)
+        raf.writeInt(tamanoFinal); // tamano repetido al final para fusion
     }
 
-    // lee un bloque en una posicion del archivo .dat
     public static Registro leerRegistroEnOffset(RandomAccessFile raf, long offset, ArrayList<Campo> campos) throws Exception {
         raf.seek(offset);
-        int tamTotal = raf.readInt();
+        int tamanoTotal = raf.readInt();
         boolean activo = raf.readBoolean();
 
         if (!activo) {
-            return new Registro(offset, tamTotal, false, null); // es un hueco borrado
+            return new Registro(offset, tamanoTotal, false, null); // hueco borrado
         }
 
-        int tamContenido = raf.readInt();
-        byte[] bytes = new byte[tamContenido];
+        int tamanoContenido = raf.readInt();
+        byte[] bytes = new byte[tamanoContenido];
         raf.readFully(bytes);
 
         ArrayList<Object> valores = deserializarCampos(bytes, campos);
-        return new Registro(offset, tamTotal, true, valores);
+        return new Registro(offset, tamanoTotal, true, valores);
     }
 
-    // separa la linea por | y convierte cada parte a su tipo
     public static ArrayList<Object> deserializarCampos(byte[] bytes, ArrayList<Campo> campos) throws Exception {
         String linea = new String(bytes, "UTF-8");
         String[] partes = linea.split("\\|", -1);
 
         ArrayList<Object> valores = new ArrayList<>();
         for (int i = 0; i < campos.size(); i++) {
-            String txt = (i < partes.length) ? partes[i] : "";
-            if (txt.equals("")) {
+            String texto = (i < partes.length) ? partes[i] : "";
+            if (texto.equals("")) {
                 valores.add(null);
                 continue;
             }
             TipoDato tipo = campos.get(i).getTipoDato();
             if (tipo == TipoDato.ENTERO) {
-                valores.add(Integer.parseInt(txt));
+                valores.add(Integer.parseInt(texto));
             } else if (tipo == TipoDato.DECIMAL) {
-                valores.add(Double.parseDouble(txt));
+                valores.add(Double.parseDouble(texto));
             } else if (tipo == TipoDato.BOOLEANO) {
-                valores.add(Boolean.parseBoolean(txt));
+                valores.add(Boolean.parseBoolean(texto));
             } else {
-                valores.add(txt);
+                valores.add(texto);
             }
         }
         return valores;
@@ -503,59 +577,54 @@ public class IORegistros {
     public AvailList getGestorAvailList() {
         return gestorAvailList;
     }
-    
-    public static ArrayList<long[]> cruzarArchivos(int posCampo1, ArbolB indice2, IOEncabezado enc1, IOEncabezado enc2, boolean sinCoincidencia) throws Exception{
+
+    public static ArrayList<long[]> cruzarArchivos(int posCampo1, ArbolB indice2, IOEncabezado enc1, IOEncabezado enc2, boolean sinCoincidencia) throws Exception {
         ArrayList<long[]> pares = new ArrayList<>();
         MetaData md1 = enc1.getMetadataActual();
         MetaData md2 = enc2.getMetadataActual();
-            
+
         long leidos = 0;
         long nodosVisitados = 0;
-        
+
         RandomAccessFile raf1 = new RandomAccessFile(enc1.getArchivoActual(), "r");
         RandomAccessFile raf2 = new RandomAccessFile(enc2.getArchivoActual(), "r");
-        
-        try{
+
+        try {
             long off1 = IOEncabezado.TAM_ENCABEZADO;
             long fin1 = raf1.length();
-            //Recorre los valores de el campo de 
-            while (off1<fin1) {
+            while (off1 < fin1) {
                 Registro r1 = leerRegistroEnOffset(raf1, off1, md1.getCampos());
                 leidos++;
                 if (r1.isActivo() && r1.getValores() != null) {
                     Object valor = r1.getValores().get(posCampo1);
                     ArrayList<Long> matches = new ArrayList<>();
 
-                    //El valor podria ser null, para buscar el valor en las llaves de el campo del segundo archivo revisa que no lo sea
                     if (valor != null) {
-                        Comparable k = IOEncabezado.aComparable(valor);
-                        matches = indice2.buscarTodos(k);
+                        Comparable llave = IOEncabezado.aComparable(valor);
+                        matches = indice2.buscarTodos(llave);
                         nodosVisitados += indice2.getNodosVisitados();
                     }
-                    
+
                     if (!matches.isEmpty()) {
-                        
                         for (int i = 0; i < matches.size(); i++) {
                             Registro r2 = leerRegistroEnOffset(raf2, matches.get(i), md2.getCampos());
                             leidos++;
                             if (r2.isActivo()) {
-                                pares.add(new long[]{off1,matches.get(i)});
+                                pares.add(new long[]{off1, matches.get(i)});
                             }
                         }
-                    }
-                    else if(sinCoincidencia){
-                        pares.add(new long[]{off1,-1L});
+                    } else if (sinCoincidencia) {
+                        pares.add(new long[]{off1, -1L});
                     }
                 }
                 off1 += r1.getTamanoBytes();
             }
-        }
-        finally{
+        } finally {
             raf1.close();
             raf2.close();
         }
-        
-        System.out.println("Registros leidos: "+ leidos + "\nNodos Visitados" + nodosVisitados);
+
+        System.out.println("Registros leidos: " + leidos + "\nNodos Visitados" + nodosVisitados);
         return pares;
     }
 }

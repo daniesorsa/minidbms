@@ -8,178 +8,181 @@ import java.io.RandomAccessFile;
 
 public class AvailList {
 
-    // lee los datos de un hueco guardado en el archivo .dat
-    public Registro leerHueco(RandomAccessFile raf, long offset) throws Exception {
-        raf.seek(offset);
-        int tamano = raf.readInt();
-        boolean activo = raf.readBoolean();
-        long anterior = raf.readLong();
-        long siguiente = raf.readLong();
+    public Registro leerHueco(RandomAccessFile archivo, long offset) throws Exception {
+        archivo.seek(offset);
+        int tamano = archivo.readInt();
+        boolean activo = archivo.readBoolean();
+        long anterior = archivo.readLong();
+        long siguiente = archivo.readLong();
         return new Registro(offset, tamano, activo, anterior, siguiente);
     }
 
-    // escribe el hueco en disco con sus punteros y su tamano al inicio y al final
-    public void escribirHueco(RandomAccessFile raf, Registro hueco) throws Exception {
+    // guarda el tamano al inicio y al final del bloque para poder unir huecos vecinos
+    public void escribirHueco(RandomAccessFile archivo, Registro hueco) throws Exception {
         int tamano = hueco.getTamanoBytes();
-        raf.seek(hueco.getOffset());
-        raf.writeInt(tamano);
-        raf.writeBoolean(false); // false porque esta borrado
-        raf.writeLong(hueco.getOffsetAnterior());
-        raf.writeLong(hueco.getOffsetSiguiente());
+        archivo.seek(hueco.getOffset());
+        archivo.writeInt(tamano);
+        archivo.writeBoolean(false); // false porque esta borrado
+        archivo.writeLong(hueco.getOffsetAnterior());
+        archivo.writeLong(hueco.getOffsetSiguiente());
         int relleno = tamano - Registro.TAM_MINIMO_HUECO;
         if (relleno > 0) {
-            raf.write(new byte[relleno]); // llenamos el espacio del medio con ceros
+            archivo.write(new byte[relleno]); // relleno con ceros donde iban los valores
         }
-        raf.seek(hueco.getOffset() + tamano - 4);
-        raf.writeInt(tamano); // guardamos el tamano tambien al final del bloque
+        archivo.seek(hueco.getOffset() + tamano - 4);
+        archivo.writeInt(tamano);
     }
 
-    // recorre la lista de huecos segun la politica elegida (first, best o worst fit)
-    public Registro buscarHueco(RandomAccessFile raf, long cabeza, PoliticaDeReutilizacion politica, int tamNecesario) throws Exception {
+    public Registro buscarHueco(RandomAccessFile archivo, long cabeza, PoliticaDeReutilizacion politica, int tamRequerido) throws Exception {
         if (cabeza < IOEncabezado.TAM_ENCABEZADO) {
-            return null; // no hay huecos disponibles
+            return null;
         }
-        long posActual = cabeza;
+        long posicionActual = cabeza;
         Registro elegido = null;
 
-        while (posActual != -1L) {
-            Registro actual = leerHueco(raf, posActual);
-            if (actual.getTamanoBytes() >= tamNecesario) {
-                if (politica == PoliticaDeReutilizacion.FIRST_FIT) {
-                    return actual; // devuelve el primero donde quepa
-                } else if (politica == PoliticaDeReutilizacion.BEST_FIT) {
+        if (politica == PoliticaDeReutilizacion.FIRST_FIT) {
+            while (posicionActual != -1L) {
+                Registro actual = leerHueco(archivo, posicionActual);
+                if (actual.getTamanoBytes() >= tamRequerido) {
+                    return actual; // primero donde quepa
+                }
+                posicionActual = actual.getOffsetSiguiente();
+            }
+        } else if (politica == PoliticaDeReutilizacion.BEST_FIT) {
+            while (posicionActual != -1L) {
+                Registro actual = leerHueco(archivo, posicionActual);
+                if (actual.getTamanoBytes() >= tamRequerido) {
                     if (elegido == null || actual.getTamanoBytes() < elegido.getTamanoBytes()) {
-                        elegido = actual; // busca el hueco donde sobre menos espacio
-                    }
-                } else if (politica == PoliticaDeReutilizacion.WORST_FIT) {
-                    if (elegido == null || actual.getTamanoBytes() > elegido.getTamanoBytes()) {
-                        elegido = actual; // busca el hueco mas grande
+                        elegido = actual; // menor tamano posible
                     }
                 }
+                posicionActual = actual.getOffsetSiguiente();
             }
-            posActual = actual.getOffsetSiguiente();
+        } else if (politica == PoliticaDeReutilizacion.WORST_FIT) {
+            while (posicionActual != -1L) {
+                Registro actual = leerHueco(archivo, posicionActual);
+                if (actual.getTamanoBytes() >= tamRequerido) {
+                    if (elegido == null || actual.getTamanoBytes() > elegido.getTamanoBytes()) {
+                        elegido = actual; // hueco mas grande
+                    }
+                }
+                posicionActual = actual.getOffsetSiguiente();
+            }
         }
         return elegido;
     }
 
-    // busca un hueco para meter un registro nuevo o lo manda al final del archivo
-    public Registro reservarEspacio(RandomAccessFile raf, MetaData md, int tamNatural) throws Exception {
-        int tamUsar = tamNatural;
-        if (tamUsar < md.getTamMinimoHueco()) {
-            tamUsar = md.getTamMinimoHueco(); // nunca menos de 32 bytes para que luego quepa un hueco
+    public Registro reservarEspacio(RandomAccessFile archivo, MetaData metadata, int tamRequerido) throws Exception {
+        if (tamRequerido < metadata.getTamMinimoHueco()) {
+            tamRequerido = metadata.getTamMinimoHueco(); // minimo de 32 bytes para poder partir huecos
         }
-        Registro elegido = buscarHueco(raf, md.getCabeza(), md.getEstrategia(), tamUsar);
+        Registro elegido = buscarHueco(archivo, metadata.getCabeza(), metadata.getEstrategia(), tamRequerido);
 
         if (elegido == null) {
-            long finalArchivo = raf.length();
-            return new Registro(finalArchivo, tamUsar, true, -1L, -1L); // se escribe al final
+            long finalArchivo = archivo.length();
+            return new Registro(finalArchivo, tamRequerido, true, -1L, -1L); // si no hay hueco se escribe al final
         }
 
-        int sobrante = elegido.getTamanoBytes() - tamUsar;
-        if (sobrante >= md.getTamMinimoHueco()) { // si lo que sobra alcanza para otro hueco lo partimos
-            long posSobrante = elegido.getOffset() + tamUsar;
-            Registro huecoSobrante = new Registro(posSobrante, sobrante, false, elegido.getOffsetAnterior(), elegido.getOffsetSiguiente());
-            escribirHueco(raf, huecoSobrante);
+        int sobrante = elegido.getTamanoBytes() - tamRequerido;
+        if (sobrante >= metadata.getTamMinimoHueco()) { // si sobra suficiente espacio se parte el hueco
+            long posicionSobrante = elegido.getOffset() + tamRequerido;
+            Registro huecoSobrante = new Registro(posicionSobrante, sobrante, false, elegido.getOffsetAnterior(), elegido.getOffsetSiguiente());
+            escribirHueco(archivo, huecoSobrante);
 
             if (elegido.getOffsetAnterior() == -1L) {
-                md.setCabeza(huecoSobrante.getOffset());
+                metadata.setCabeza(huecoSobrante.getOffset());
             } else {
-                Registro ant = leerHueco(raf, elegido.getOffsetAnterior());
-                ant.setOffsetSiguiente(huecoSobrante.getOffset());
-                escribirHueco(raf, ant);
+                Registro anterior = leerHueco(archivo, elegido.getOffsetAnterior());
+                anterior.setOffsetSiguiente(huecoSobrante.getOffset());
+                escribirHueco(archivo, anterior);
             }
             if (elegido.getOffsetSiguiente() != -1L) {
-                Registro sig = leerHueco(raf, elegido.getOffsetSiguiente());
-                sig.setOffsetAnterior(huecoSobrante.getOffset());
-                escribirHueco(raf, sig);
+                Registro siguiente = leerHueco(archivo, elegido.getOffsetSiguiente());
+                siguiente.setOffsetAnterior(huecoSobrante.getOffset());
+                escribirHueco(archivo, siguiente);
             }
 
-            md.setBytesLibres(md.getBytesLibres() - tamUsar);
-            return new Registro(elegido.getOffset(), tamUsar, true, -1L, -1L);
+            metadata.setBytesLibres(metadata.getBytesLibres() - tamRequerido);
+            return new Registro(elegido.getOffset(), tamRequerido, true, -1L, -1L);
         } else {
-            // si sobra muy poquito usamos todo el hueco completo
-            md.setCabeza(desenlazarHueco(raf, md.getCabeza(), elegido));
-            md.setBytesLibres(md.getBytesLibres() - elegido.getTamanoBytes());
-            md.setRegistrosEliminados(md.getRegistrosEliminados() - 1);
+            metadata.setCabeza(desenlazarHueco(archivo, metadata.getCabeza(), elegido));
+            metadata.setBytesLibres(metadata.getBytesLibres() - elegido.getTamanoBytes());
+            metadata.setRegistrosEliminados(metadata.getRegistrosEliminados() - 1);
             return new Registro(elegido.getOffset(), elegido.getTamanoBytes(), true, -1L, -1L);
         }
     }
 
-    // marca un bloque como borrado y lo une si tiene huecos pegados a los lados
-    public void liberarEspacio(RandomAccessFile raf, MetaData md, long offset, int tamano) throws Exception {
-        long posFinal = offset;
-        int tamFinal = tamano;
+    // convierte el bloque borrado en hueco y lo une si tiene huecos pegados a los lados
+    public void liberarEspacio(RandomAccessFile archivo, MetaData metadata, long offset, int tamano) throws Exception {
+        long posicionFinal = offset;
+        int tamanoFinal = tamano;
 
-        // revisa si el bloque de la izquierda tambien es un hueco leyendo sus ultimos 4 bytes
-        if (posFinal > IOEncabezado.TAM_ENCABEZADO) {
-            raf.seek(posFinal - 4);
-            int tamIzq = raf.readInt();
-            long posIzq = posFinal - tamIzq;
-            if (tamIzq >= Registro.TAM_MINIMO_HUECO && posIzq >= IOEncabezado.TAM_ENCABEZADO) {
-                raf.seek(posIzq + 4);
-                boolean activoIzq = raf.readBoolean();
-                if (!activoIzq) { // si esta borrado los unimos
-                    Registro vecinoIzq = leerHueco(raf, posIzq);
-                    md.setCabeza(desenlazarHueco(raf, md.getCabeza(), vecinoIzq));
-                    md.setRegistrosEliminados(md.getRegistrosEliminados() - 1);
-                    md.setBytesLibres(md.getBytesLibres() - vecinoIzq.getTamanoBytes());
-                    posFinal = posIzq;
-                    tamFinal += vecinoIzq.getTamanoBytes();
+        if (posicionFinal > IOEncabezado.TAM_ENCABEZADO) {
+            archivo.seek(posicionFinal - 4);
+            int tamanoIzquierdo = archivo.readInt();
+            long posicionIzquierda = posicionFinal - tamanoIzquierdo;
+            if (tamanoIzquierdo >= Registro.TAM_MINIMO_HUECO && posicionIzquierda >= IOEncabezado.TAM_ENCABEZADO) {
+                archivo.seek(posicionIzquierda + 4);
+                boolean activoIzquierdo = archivo.readBoolean();
+                if (!activoIzquierdo) { // si el vecino izquierdo esta borrado se unen
+                    Registro vecinoIzquierdo = leerHueco(archivo, posicionIzquierda);
+                    metadata.setCabeza(desenlazarHueco(archivo, metadata.getCabeza(), vecinoIzquierdo));
+                    metadata.setRegistrosEliminados(metadata.getRegistrosEliminados() - 1);
+                    metadata.setBytesLibres(metadata.getBytesLibres() - vecinoIzquierdo.getTamanoBytes());
+                    posicionFinal = posicionIzquierda;
+                    tamanoFinal += vecinoIzquierdo.getTamanoBytes();
                 }
             }
         }
 
-        // revisa si el bloque de la derecha tambien es un hueco
-        long posDer = posFinal + tamFinal;
-        if (posDer + Registro.TAM_MINIMO_HUECO <= raf.length()) {
-            raf.seek(posDer);
-            int tamDer = raf.readInt();
-            boolean activoDer = raf.readBoolean();
-            if (!activoDer && tamDer >= Registro.TAM_MINIMO_HUECO) {
-                Registro vecinoDer = leerHueco(raf, posDer);
-                md.setCabeza(desenlazarHueco(raf, md.getCabeza(), vecinoDer));
-                md.setRegistrosEliminados(md.getRegistrosEliminados() - 1);
-                md.setBytesLibres(md.getBytesLibres() - vecinoDer.getTamanoBytes());
-                tamFinal += vecinoDer.getTamanoBytes();
+        long posicionDerecha = posicionFinal + tamanoFinal;
+        if (posicionDerecha + Registro.TAM_MINIMO_HUECO <= archivo.length()) {
+            archivo.seek(posicionDerecha);
+            int tamanoDerecho = archivo.readInt();
+            boolean activoDerecho = archivo.readBoolean();
+            if (!activoDerecho && tamanoDerecho >= Registro.TAM_MINIMO_HUECO) {
+                Registro vecinoDerecho = leerHueco(archivo, posicionDerecha);
+                metadata.setCabeza(desenlazarHueco(archivo, metadata.getCabeza(), vecinoDerecho));
+                metadata.setRegistrosEliminados(metadata.getRegistrosEliminados() - 1);
+                metadata.setBytesLibres(metadata.getBytesLibres() - vecinoDerecho.getTamanoBytes());
+                tamanoFinal += vecinoDerecho.getTamanoBytes();
             }
         }
 
-        // mete el hueco resultante al inicio de la lista
-        Registro nuevo = new Registro(posFinal, tamFinal, false, -1L, -1L);
-        md.setCabeza(insertarHuecoAlInicio(raf, md.getCabeza(), nuevo));
-        md.setRegistrosEliminados(md.getRegistrosEliminados() + 1);
-        md.setBytesLibres(md.getBytesLibres() + tamFinal);
+        Registro nuevo = new Registro(posicionFinal, tamanoFinal, false, -1L, -1L);
+        metadata.setCabeza(insertarHuecoAlInicio(archivo, metadata.getCabeza(), nuevo));
+        metadata.setRegistrosEliminados(metadata.getRegistrosEliminados() + 1);
+        metadata.setBytesLibres(metadata.getBytesLibres() + tamanoFinal);
     }
 
-    public long insertarHuecoAlInicio(RandomAccessFile raf, long cabezaActual, Registro nuevo) throws Exception {
+    public long insertarHuecoAlInicio(RandomAccessFile archivo, long cabezaActual, Registro nuevo) throws Exception {
         nuevo.setActivo(false);
         nuevo.setOffsetAnterior(-1L);
         nuevo.setOffsetSiguiente(cabezaActual);
-        escribirHueco(raf, nuevo);
+        escribirHueco(archivo, nuevo);
 
         if (cabezaActual >= IOEncabezado.TAM_ENCABEZADO) {
-            Registro viejaCabeza = leerHueco(raf, cabezaActual);
+            Registro viejaCabeza = leerHueco(archivo, cabezaActual);
             viejaCabeza.setOffsetAnterior(nuevo.getOffset());
-            escribirHueco(raf, viejaCabeza);
+            escribirHueco(archivo, viejaCabeza);
         }
         return nuevo.getOffset();
     }
 
-    // saca un hueco de la lista doblemente enlazada cambiando los punteros de sus vecinos
-    public long desenlazarHueco(RandomAccessFile raf, long cabezaActual, Registro hueco) throws Exception {
+    public long desenlazarHueco(RandomAccessFile archivo, long cabezaActual, Registro hueco) throws Exception {
         long nuevaCabeza = cabezaActual;
-        if (hueco.getOffsetAnterior() == -1L) {
-            nuevaCabeza = hueco.getOffsetSiguiente(); // era el primero de la lista
+        if (hueco.getOffsetAnterior() == -1L) { // era el primero de la lista
+            nuevaCabeza = hueco.getOffsetSiguiente();
         } else {
-            Registro ant = leerHueco(raf, hueco.getOffsetAnterior());
-            ant.setOffsetSiguiente(hueco.getOffsetSiguiente());
-            escribirHueco(raf, ant);
+            Registro anterior = leerHueco(archivo, hueco.getOffsetAnterior());
+            anterior.setOffsetSiguiente(hueco.getOffsetSiguiente());
+            escribirHueco(archivo, anterior);
         }
 
         if (hueco.getOffsetSiguiente() != -1L) {
-            Registro sig = leerHueco(raf, hueco.getOffsetSiguiente());
-            sig.setOffsetAnterior(hueco.getOffsetAnterior());
-            escribirHueco(raf, sig);
+            Registro siguiente = leerHueco(archivo, hueco.getOffsetSiguiente());
+            siguiente.setOffsetAnterior(hueco.getOffsetAnterior());
+            escribirHueco(archivo, siguiente);
         }
         return nuevaCabeza;
     }

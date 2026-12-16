@@ -17,29 +17,28 @@ public class IOEncabezado {
 
     public static final int NUMERO = 1;
     public static final int VERSION = 2;
-    public static final int TAM_ENCABEZADO = 102400; // primeros 102400 bytes reservados para metadata
+    public static final int TAM_ENCABEZADO = 102400; // bytes fijos reservados al inicio para metadata
     public static final int MAGICO_IDX = 0x49445832; // identificador del archivo .idx
 
-    private MetaData md;
+    private MetaData metadata;
     private File archivoOriginal;
     private File archivoActual; // archivo _temp.dat donde se trabaja antes de guardar
     private boolean modificado;
 
     public IOEncabezado() {
-        this.md = null;
+        this.metadata = null;
         this.archivoOriginal = null;
         this.archivoActual = null;
         this.modificado = false;
     }
 
-    // copia los bytes de un archivo a otro
     public static void copiarArchivo(File origen, File destino) throws Exception {
         FileInputStream entrada = new FileInputStream(origen);
         FileOutputStream salida = new FileOutputStream(destino);
         byte[] buffer = new byte[8192];
-        int cant;
-        while ((cant = entrada.read(buffer)) != -1) {
-            salida.write(buffer, 0, cant);
+        int cantidad;
+        while ((cantidad = entrada.read(buffer)) != -1) {
+            salida.write(buffer, 0, cantidad);
         }
         entrada.close();
         salida.close();
@@ -55,13 +54,13 @@ public class IOEncabezado {
         return valor.toString();
     }
 
-    // convierte el texto escrito por el usuario al tipo de dato del campo
+    // convierte el texto ingresado al tipo de dato del campo
     public static Object serializarCampoDeRegistro(Campo campo, String textoCrudo) throws Exception {
         if (textoCrudo == null || textoCrudo.trim().equals("")) {
             if (campo.getEsLlave()) {
                 throw new Exception("La llave primaria no puede ir vacia");
             } else if (campo.getValorPred() != null && !campo.getValorPred().trim().equals("")) {
-                textoCrudo = campo.getValorPred(); // usa el predeterminado si tiene
+                textoCrudo = campo.getValorPred(); // se usa el valor predeterminado
             } else if (campo.isObligatorio()) {
                 throw new Exception("El campo " + campo.getNombre() + " es obligatorio");
             } else {
@@ -79,7 +78,6 @@ public class IOEncabezado {
             case BOOLEANO:
                 return Boolean.parseBoolean(salida);
             case FECHA:
-                // validacion sencilla de fecha AAAA-MM-DD
                 if (salida.length() != 10 || salida.charAt(4) != '-' || salida.charAt(7) != '-') {
                     throw new Exception("Fecha invalida en " + campo.getNombre() + " (use AAAA-MM-DD)");
                 }
@@ -91,9 +89,9 @@ public class IOEncabezado {
                 return textoCrudo;
             case ENUM:
                 for (int i = 0; i < campo.getValoresEnum().size(); i++) {
-                    String op = campo.getValoresEnum().get(i);
-                    if (op.equalsIgnoreCase(salida)) {
-                        return op;
+                    String opcion = campo.getValoresEnum().get(i);
+                    if (opcion.equalsIgnoreCase(salida)) {
+                        return opcion;
                     }
                 }
                 throw new Exception("Valor no valido para el ENUM " + campo.getNombre());
@@ -102,17 +100,17 @@ public class IOEncabezado {
         }
     }
 
-    public static boolean sonLlavesIguales(TipoDato tipo, Object a, Object b) {
-        if (a == null || b == null) {
-            return a == b;
+    public static boolean sonLlavesIguales(TipoDato tipo, Object primero, Object segundo) {
+        if (primero == null || segundo == null) {
+            return primero == segundo;
         }
-        if (tipo == TipoDato.DECIMAL && a instanceof Number && b instanceof Number) {
-            return ((Number) a).doubleValue() == ((Number) b).doubleValue();
+        if (tipo == TipoDato.DECIMAL && primero instanceof Number && segundo instanceof Number) {
+            return ((Number) primero).doubleValue() == ((Number) segundo).doubleValue();
         }
-        if (tipo == TipoDato.ENTERO && a instanceof Number && b instanceof Number) {
-            return ((Number) a).intValue() == ((Number) b).intValue();
+        if (tipo == TipoDato.ENTERO && primero instanceof Number && segundo instanceof Number) {
+            return ((Number) primero).intValue() == ((Number) segundo).intValue();
         }
-        return a.toString().equals(b.toString());
+        return primero.toString().equals(segundo.toString());
     }
 
     private File crearRutaTemporal(File original) {
@@ -122,14 +120,13 @@ public class IOEncabezado {
         } else {
             nombre = nombre + "_temp.dat";
         }
-        File temp = new File(original.getParentFile(), nombre);
-        temp.deleteOnExit(); // se borra solo al cerrar el programa
-        return temp;
+        File temporal = new File(original.getParentFile(), nombre);
+        temporal.deleteOnExit(); // se borra al salir del programa
+        return temporal;
     }
 
-    // crea un archivo .dat nuevo con su encabezado vacio
     public void crearArchivo(File archivo, String nombreTabla, PoliticaDeReutilizacion politica) throws Exception {
-        this.md = new MetaData(nombreTabla, politica);
+        this.metadata = new MetaData(nombreTabla, politica);
         this.archivoOriginal = archivo;
         this.archivoActual = crearRutaTemporal(archivo);
         RandomAccessFile raf = new RandomAccessFile(this.archivoActual, "rw");
@@ -138,181 +135,176 @@ public class IOEncabezado {
         guardarArchivo();
     }
 
-    // abre un archivo .dat, lee su metadata y carga sus arboles B
     public void abrirArchivo(File archivo) throws Exception {
         if (!archivo.exists() || archivo.length() < TAM_ENCABEZADO) {
             throw new Exception("Archivo no existe o esta incompleto");
         }
-        DataInputStream dis = new DataInputStream(new FileInputStream(archivo));
+        DataInputStream entrada = new DataInputStream(new FileInputStream(archivo));
         try {
-            int num = dis.readInt();
-            int ver = dis.readInt();
-            int tamEnc = dis.readInt();
+            int numero = entrada.readInt();
+            int version = entrada.readInt();
+            int tamanoEncabezado = entrada.readInt();
 
-            if (num != NUMERO || ver != VERSION || tamEnc != TAM_ENCABEZADO) {
+            if (numero != NUMERO || version != VERSION || tamanoEncabezado != TAM_ENCABEZADO) {
                 throw new Exception("Formato de archivo no compatible");
             }
 
-            String nombreTabla = dis.readUTF();
-            boolean llaveEst = dis.readBoolean();
-            long cabeza = dis.readLong();
-            PoliticaDeReutilizacion politica = PoliticaDeReutilizacion.values()[dis.readInt()];
-            int tamMinHueco = dis.readInt();
-            long regActivos = dis.readLong();
-            long regEliminados = dis.readLong();
-            long bytesLibres = dis.readLong();
+            String nombreTabla = entrada.readUTF();
+            boolean llaveEstablecida = entrada.readBoolean();
+            long cabeza = entrada.readLong();
+            PoliticaDeReutilizacion politica = PoliticaDeReutilizacion.values()[entrada.readInt()];
+            int tamanoMinimoHueco = entrada.readInt();
+            long registrosActivos = entrada.readLong();
+            long registrosEliminados = entrada.readLong();
+            long bytesLibres = entrada.readLong();
 
-            MetaData nuevaMd = new MetaData(nombreTabla, politica);
-            nuevaMd.setLlaveEstablecida(llaveEst);
-            nuevaMd.setCabeza(cabeza);
-            nuevaMd.setTamMinimoHueco(tamMinHueco);
-            nuevaMd.setRegistrosActivos(regActivos);
-            nuevaMd.setRegistrosEliminados(regEliminados);
-            nuevaMd.setBytesLibres(bytesLibres);
+            MetaData nuevaMetadata = new MetaData(nombreTabla, politica);
+            nuevaMetadata.setLlaveEstablecida(llaveEstablecida);
+            nuevaMetadata.setCabeza(cabeza);
+            nuevaMetadata.setTamMinimoHueco(tamanoMinimoHueco);
+            nuevaMetadata.setRegistrosActivos(registrosActivos);
+            nuevaMetadata.setRegistrosEliminados(registrosEliminados);
+            nuevaMetadata.setBytesLibres(bytesLibres);
 
-            // leemos todos los campos guardados
-            int cantCampos = dis.readInt();
-            for (int i = 0; i < cantCampos; i++) {
-                String nomCampo = dis.readUTF();
-                TipoDato tipo = TipoDato.values()[dis.readInt()];
-                int longMax = dis.readInt();
-                boolean oblig = dis.readBoolean();
-                String valPred = dis.readUTF();
-                boolean esLlave = dis.readBoolean();
-                ArrayList<String> enums = new ArrayList<>();
+            int cantidadCampos = entrada.readInt();
+            for (int i = 0; i < cantidadCampos; i++) {
+                String nombreCampo = entrada.readUTF();
+                TipoDato tipo = TipoDato.values()[entrada.readInt()];
+                int longitudMaxima = entrada.readInt();
+                boolean obligatorio = entrada.readBoolean();
+                String valorPredeterminado = entrada.readUTF();
+                boolean esLlave = entrada.readBoolean();
+                ArrayList<String> opcionesEnum = new ArrayList<>();
                 if (tipo == TipoDato.ENUM) {
-                    int cantVal = dis.readInt();
-                    for (int j = 0; j < cantVal; j++) {
-                        enums.add(dis.readUTF());
+                    int cantidadValores = entrada.readInt();
+                    for (int j = 0; j < cantidadValores; j++) {
+                        opcionesEnum.add(entrada.readUTF());
                     }
                 }
-                nuevaMd.getCampos().add(new Campo(nomCampo, tipo, longMax, oblig, valPred, esLlave, enums));
+                nuevaMetadata.getCampos().add(new Campo(nombreCampo, tipo, longitudMaxima, obligatorio, valorPredeterminado, esLlave, opcionesEnum));
             }
 
-            // leemos la info de los indices definidos
-            int cantIndices = dis.readInt();
-            for (int i = 0; i < cantIndices; i++) {
-                String campoIdx = dis.readUTF();
-                int orden = dis.readInt();
-                boolean unico = dis.readBoolean();
-                String archIdx = dis.readUTF();
-                nuevaMd.getIndices().add(new ArbolB(campoIdx, orden, unico, archIdx));
+            int cantidadIndices = entrada.readInt();
+            for (int i = 0; i < cantidadIndices; i++) {
+                String campoIndice = entrada.readUTF();
+                int orden = entrada.readInt();
+                boolean unico = entrada.readBoolean();
+                String archivoIndice = entrada.readUTF();
+                nuevaMetadata.getIndices().add(new ArbolB(campoIndice, orden, unico, archivoIndice));
             }
 
-            if (nuevaMd.isLlaveEstablecida() && !nuevaMd.getCampos().isEmpty() && nuevaMd.getIndices().isEmpty()) {
-                String nomPk = nuevaMd.getCampos().get(0).getNombre();
-                nuevaMd.getIndices().add(new ArbolB(nomPk, 6, true, nuevaMd.getArchivo() + "_" + nomPk + ".idx"));
+            if (nuevaMetadata.isLlaveEstablecida() && !nuevaMetadata.getCampos().isEmpty() && nuevaMetadata.getIndices().isEmpty()) {
+                String nombrePrimaria = nuevaMetadata.getCampos().get(0).getNombre();
+                nuevaMetadata.getIndices().add(new ArbolB(nombrePrimaria, 6, true, nuevaMetadata.getArchivo() + "_" + nombrePrimaria + ".idx"));
             }
 
-            // saltamos la parte de llaves foraneas del encabezado
-            int cantForaneas = dis.readInt();
-            for (int i = 0; i < cantForaneas; i++) {
-                dis.readUTF();
-                dis.readUTF();
-                dis.readUTF();
+            // se salta la seccion de llaves foraneas del encabezado
+            int cantidadForaneas = entrada.readInt();
+            for (int i = 0; i < cantidadForaneas; i++) {
+                entrada.readUTF();
+                entrada.readUTF();
+                entrada.readUTF();
             }
 
-            this.md = nuevaMd;
+            this.metadata = nuevaMetadata;
             this.archivoOriginal = archivo;
             this.archivoActual = crearRutaTemporal(archivo);
             copiarArchivo(this.archivoOriginal, this.archivoActual);
 
-            // cargamos cada arbol desde su archivo .idx o lo armamos si no existe el .idx
-            for (int i = 0; i < md.getIndices().size(); i++) {
-                ArbolB arb = md.getIndices().get(i);
-                int pos = obtenerPosicionCampo(arb.getCampo());
-                if (pos >= 0) {
-                    TipoDato tipo = md.getCampos().get(pos).getTipoDato();
-                    File archIdx = resolverArchivoIndice(arb);
+            // se carga cada arbol desde su .idx o se reconstruye si no existe
+            for (int i = 0; i < metadata.getIndices().size(); i++) {
+                ArbolB arbol = metadata.getIndices().get(i);
+                int posicion = obtenerPosicionCampo(arbol.getCampo());
+                if (posicion >= 0) {
+                    TipoDato tipo = metadata.getCampos().get(posicion).getTipoDato();
+                    File archivoIndice = resolverArchivoIndice(arbol);
                     boolean cargado = false;
-                    if (archIdx.exists()) {
+                    if (archivoIndice.exists()) {
                         try {
-                            cargarIndiceDesdeDisco(archIdx, arb, tipo);
+                            cargarIndiceDesdeDisco(archivoIndice, arbol, tipo);
                             cargado = true;
                         } catch (Exception ex) {
                             cargado = false;
                         }
                     }
                     if (!cargado) {
-                        reconstruirArbolDesdeDatos(arb);
-                        guardarIndiceEnDisco(archIdx, arb, tipo);
+                        reconstruirArbolDesdeDatos(arbol);
+                        guardarIndiceEnDisco(archivoIndice, arbol, tipo);
                     }
                 }
             }
             this.modificado = false;
         } finally {
-            dis.close();
+            entrada.close();
         }
     }
 
-    // escribe el encabezado en el archivo temporal, lo pasa al original y guarda los .idx
     public void guardarArchivo() throws Exception {
-        if (this.archivoActual == null || this.archivoOriginal == null || this.md == null) {
+        if (this.archivoActual == null || this.archivoOriginal == null || this.metadata == null) {
             throw new Exception("No hay archivo abierto");
         }
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-        DataOutputStream dos = new DataOutputStream(buffer);
+        DataOutputStream salida = new DataOutputStream(buffer);
 
-        dos.writeInt(NUMERO);
-        dos.writeInt(VERSION);
-        dos.writeInt(TAM_ENCABEZADO);
+        salida.writeInt(NUMERO);
+        salida.writeInt(VERSION);
+        salida.writeInt(TAM_ENCABEZADO);
 
-        dos.writeUTF(md.getArchivo());
-        dos.writeBoolean(md.isLlaveEstablecida());
-        dos.writeLong(md.getCabeza());
-        dos.writeInt(md.getEstrategia().ordinal());
-        dos.writeInt(md.getTamMinimoHueco());
-        dos.writeLong(md.getRegistrosActivos());
-        dos.writeLong(md.getRegistrosEliminados());
-        dos.writeLong(md.getBytesLibres());
+        salida.writeUTF(metadata.getArchivo());
+        salida.writeBoolean(metadata.isLlaveEstablecida());
+        salida.writeLong(metadata.getCabeza());
+        salida.writeInt(metadata.getEstrategia().ordinal());
+        salida.writeInt(metadata.getTamMinimoHueco());
+        salida.writeLong(metadata.getRegistrosActivos());
+        salida.writeLong(metadata.getRegistrosEliminados());
+        salida.writeLong(metadata.getBytesLibres());
 
-        dos.writeInt(md.getCampos().size());
-        for (int i = 0; i < md.getCampos().size(); i++) {
-            Campo c = md.getCampos().get(i);
-            dos.writeUTF(c.getNombre());
-            dos.writeInt(c.getTipoDato().ordinal());
-            dos.writeInt(c.getLongitudMax());
-            dos.writeBoolean(c.isObligatorio());
-            dos.writeUTF(c.getValorPred() != null ? c.getValorPred() : "");
-            dos.writeBoolean(c.getEsLlave());
-            if (c.getTipoDato() == TipoDato.ENUM) {
-                dos.writeInt(c.getValoresEnum().size());
-                for (int j = 0; j < c.getValoresEnum().size(); j++) {
-                    dos.writeUTF(c.getValoresEnum().get(j));
+        salida.writeInt(metadata.getCampos().size());
+        for (int i = 0; i < metadata.getCampos().size(); i++) {
+            Campo campo = metadata.getCampos().get(i);
+            salida.writeUTF(campo.getNombre());
+            salida.writeInt(campo.getTipoDato().ordinal());
+            salida.writeInt(campo.getLongitudMax());
+            salida.writeBoolean(campo.isObligatorio());
+            salida.writeUTF(campo.getValorPred() != null ? campo.getValorPred() : "");
+            salida.writeBoolean(campo.getEsLlave());
+            if (campo.getTipoDato() == TipoDato.ENUM) {
+                salida.writeInt(campo.getValoresEnum().size());
+                for (int j = 0; j < campo.getValoresEnum().size(); j++) {
+                    salida.writeUTF(campo.getValoresEnum().get(j));
                 }
             }
         }
 
-        dos.writeInt(md.getIndices().size());
-        for (int i = 0; i < md.getIndices().size(); i++) {
-            ArbolB arb = md.getIndices().get(i);
-            dos.writeUTF(arb.getCampo());
-            dos.writeInt(arb.getGrado());
-            dos.writeBoolean(arb.isEsUnico());
-            dos.writeUTF(arb.getArchivoDeIndice());
+        salida.writeInt(metadata.getIndices().size());
+        for (int i = 0; i < metadata.getIndices().size(); i++) {
+            ArbolB arbol = metadata.getIndices().get(i);
+            salida.writeUTF(arbol.getCampo());
+            salida.writeInt(arbol.getGrado());
+            salida.writeBoolean(arbol.isEsUnico());
+            salida.writeUTF(arbol.getArchivoDeIndice());
         }
 
-        dos.writeInt(0); // 0 llaves foraneas
-        dos.flush();
+        salida.writeInt(0); // 0 llaves foraneas
+        salida.flush();
 
-        byte[] bytesMd = buffer.toByteArray();
+        byte[] bytesMetadata = buffer.toByteArray();
         byte[] bloqueFijo = new byte[TAM_ENCABEZADO];
-        System.arraycopy(bytesMd, 0, bloqueFijo, 0, bytesMd.length);
+        System.arraycopy(bytesMetadata, 0, bloqueFijo, 0, bytesMetadata.length);
 
         RandomAccessFile raf = new RandomAccessFile(this.archivoActual, "rw");
         raf.seek(0);
-        raf.write(bloqueFijo); // sobreescribe solo los primeros 102400 bytes sin tocar los registros
+        raf.write(bloqueFijo); // sobreescribe solo el encabezado en _temp.dat
         raf.close();
 
         copiarArchivo(this.archivoActual, this.archivoOriginal);
 
-        // guardamos cada arbol B en su archivo .idx
-        for (int i = 0; i < md.getIndices().size(); i++) {
-            ArbolB arb = md.getIndices().get(i);
-            int pos = obtenerPosicionCampo(arb.getCampo());
-            if (pos >= 0) {
-                TipoDato tipo = md.getCampos().get(pos).getTipoDato();
-                guardarIndiceEnDisco(resolverArchivoIndice(arb), arb, tipo);
+        for (int i = 0; i < metadata.getIndices().size(); i++) {
+            ArbolB arbol = metadata.getIndices().get(i);
+            int posicion = obtenerPosicionCampo(arbol.getCampo());
+            if (posicion >= 0) {
+                TipoDato tipo = metadata.getCampos().get(posicion).getTipoDato();
+                guardarIndiceEnDisco(resolverArchivoIndice(arbol), arbol, tipo);
             }
         }
         this.modificado = false;
@@ -325,100 +317,97 @@ public class IOEncabezado {
         return new File(arbol.getArchivoDeIndice());
     }
 
-    // guarda el arbol B en binario dentro de su archivo .idx
-    public void guardarIndiceEnDisco(File archivoIdx, ArbolB arbol, TipoDato tipoCampo) throws Exception {
-        DataOutputStream dos = new DataOutputStream(new FileOutputStream(archivoIdx));
-        dos.writeInt(MAGICO_IDX);
-        dos.writeInt(arbol.getGrado());
-        dos.writeBoolean(arbol.isEsUnico());
-        dos.writeInt(tipoCampo.ordinal());
-        dos.writeInt(arbol.getCantidadEntradas());
-        escribirNodoRecursivo(dos, arbol.getRaiz(), tipoCampo); // guarda los nodos en preorden
-        dos.flush();
-        dos.close();
+    public void guardarIndiceEnDisco(File archivoIndice, ArbolB arbol, TipoDato tipoCampo) throws Exception {
+        DataOutputStream salida = new DataOutputStream(new FileOutputStream(archivoIndice));
+        salida.writeInt(MAGICO_IDX);
+        salida.writeInt(arbol.getGrado());
+        salida.writeBoolean(arbol.isEsUnico());
+        salida.writeInt(tipoCampo.ordinal());
+        salida.writeInt(arbol.getCantidadEntradas());
+        escribirNodoRecursivo(salida, arbol.getRaiz(), tipoCampo); // nodos en preorden
+        salida.flush();
+        salida.close();
     }
 
-    private void escribirNodoRecursivo(DataOutputStream dos, NodoB nodo, TipoDato tipo) throws Exception {
-        dos.writeBoolean(nodo.isEsHoja());
-        int cant = nodo.getCantidadLlaves();
-        dos.writeInt(cant);
+    private void escribirNodoRecursivo(DataOutputStream salida, NodoB nodo, TipoDato tipo) throws Exception {
+        salida.writeBoolean(nodo.isEsHoja());
+        int cantidad = nodo.getCantidadLlaves();
+        salida.writeInt(cantidad);
 
-        for (int i = 0; i < cant; i++) {
+        for (int i = 0; i < cantidad; i++) {
             Object llave = nodo.getLlaves()[i].getLlave();
             if (tipo == TipoDato.ENTERO) {
-                dos.writeInt(((Number) llave).intValue());
+                salida.writeInt(((Number) llave).intValue());
             } else if (tipo == TipoDato.DECIMAL) {
-                dos.writeDouble(((Number) llave).doubleValue());
+                salida.writeDouble(((Number) llave).doubleValue());
             } else if (tipo == TipoDato.BOOLEANO) {
-                dos.writeBoolean((Boolean) llave);
+                salida.writeBoolean((Boolean) llave);
             } else {
-                dos.writeUTF(llave.toString());
+                salida.writeUTF(llave.toString());
             }
-            dos.writeLong(nodo.getLlaves()[i].getOffset());
+            salida.writeLong(nodo.getLlaves()[i].getOffset());
         }
 
         if (!nodo.isEsHoja()) {
-            for (int h = 0; h <= cant; h++) {
-                escribirNodoRecursivo(dos, nodo.getHijos()[h], tipo);
+            for (int h = 0; h <= cantidad; h++) {
+                escribirNodoRecursivo(salida, nodo.getHijos()[h], tipo);
             }
         }
     }
 
-    // lee un archivo .idx y arma los nodos del arbol B en memoria
-    public void cargarIndiceDesdeDisco(File archivoIdx, ArbolB destino, TipoDato tipoEsperado) throws Exception {
-        DataInputStream dis = new DataInputStream(new FileInputStream(archivoIdx));
+    public void cargarIndiceDesdeDisco(File archivoIndice, ArbolB destino, TipoDato tipoEsperado) throws Exception {
+        DataInputStream entrada = new DataInputStream(new FileInputStream(archivoIndice));
         try {
-            int magico = dis.readInt();
-            int orden = dis.readInt();
-            boolean unico = dis.readBoolean();
-            TipoDato tipoGuardado = TipoDato.values()[dis.readInt()];
-            int total = dis.readInt();
+            int magico = entrada.readInt();
+            int orden = entrada.readInt();
+            boolean unico = entrada.readBoolean();
+            TipoDato tipoGuardado = TipoDato.values()[entrada.readInt()];
+            int total = entrada.readInt();
 
             if (magico != MAGICO_IDX || tipoGuardado != tipoEsperado || orden != destino.getGrado()) {
                 throw new Exception("Indice desactualizado");
             }
             destino.setEsUnico(unico);
-            destino.setRaiz(leerNodoRecursivo(dis, orden, unico, tipoGuardado));
+            destino.setRaiz(leerNodoRecursivo(entrada, orden, unico, tipoGuardado));
             destino.setCantidadEntradas(total);
         } finally {
-            dis.close();
+            entrada.close();
         }
     }
 
-    private NodoB leerNodoRecursivo(DataInputStream dis, int orden, boolean unico, TipoDato tipo) throws Exception {
-        boolean esHoja = dis.readBoolean();
-        int cant = dis.readInt();
+    private NodoB leerNodoRecursivo(DataInputStream entrada, int orden, boolean unico, TipoDato tipo) throws Exception {
+        boolean esHoja = entrada.readBoolean();
+        int cantidad = entrada.readInt();
         NodoB nodo = new NodoB(orden, esHoja);
-        nodo.setCantidadLlaves(cant);
+        nodo.setCantidadLlaves(cantidad);
 
-        for (int i = 0; i < cant; i++) {
+        for (int i = 0; i < cantidad; i++) {
             Comparable llave;
             if (tipo == TipoDato.ENTERO) {
-                llave = dis.readInt();
+                llave = entrada.readInt();
             } else if (tipo == TipoDato.DECIMAL) {
-                llave = dis.readDouble();
+                llave = entrada.readDouble();
             } else if (tipo == TipoDato.BOOLEANO) {
-                llave = dis.readBoolean();
+                llave = entrada.readBoolean();
             } else {
-                llave = dis.readUTF();
+                llave = entrada.readUTF();
             }
-            long offset = dis.readLong();
+            long offset = entrada.readLong();
             nodo.getLlaves()[i] = new Indice(llave, offset, unico);
         }
 
         if (!esHoja) {
-            for (int h = 0; h <= cant; h++) {
-                nodo.setUnHijo(h, leerNodoRecursivo(dis, orden, unico, tipo));
+            for (int h = 0; h <= cantidad; h++) {
+                nodo.setUnHijo(h, leerNodoRecursivo(entrada, orden, unico, tipo));
             }
         }
         return nodo;
     }
 
-    // recorre el archivo .dat leyendo registro por registro para volver a llenar un arbol B
     public void reconstruirArbolDesdeDatos(ArbolB arbol) throws Exception {
         arbol.limpiar();
-        int posCampo = obtenerPosicionCampo(arbol.getCampo());
-        if (posCampo < 0 || archivoActual == null || !archivoActual.exists() || archivoActual.length() <= TAM_ENCABEZADO) {
+        int posicionCampo = obtenerPosicionCampo(arbol.getCampo());
+        if (posicionCampo < 0 || archivoActual == null || !archivoActual.exists() || archivoActual.length() <= TAM_ENCABEZADO) {
             return;
         }
         RandomAccessFile raf = new RandomAccessFile(archivoActual, "r");
@@ -426,37 +415,37 @@ public class IOEncabezado {
         long fin = raf.length();
 
         while (offset < fin) {
-            Registro reg = IORegistros.leerRegistroEnOffset(raf, offset, md.getCampos());
-            if (reg.isActivo() && reg.getValores() != null && posCampo < reg.getValores().size()) {
-                Object val = reg.getValores().get(posCampo);
-                if (val != null) {
-                    arbol.insertar(aComparable(val), offset);
+            Registro registro = IORegistros.leerRegistroEnOffset(raf, offset, metadata.getCampos());
+            if (registro.isActivo() && registro.getValores() != null && posicionCampo < registro.getValores().size()) {
+                Object valor = registro.getValores().get(posicionCampo);
+                if (valor != null) {
+                    arbol.insertar(aComparable(valor), offset);
                 }
             }
-            if (reg.getTamanoBytes() <= 0) {
+            if (registro.getTamanoBytes() <= 0) {
                 break;
             }
-            offset += reg.getTamanoBytes();
+            offset += registro.getTamanoBytes();
         }
         raf.close();
     }
 
     public void reconstruirTodosLosIndices() throws Exception {
-        if (md == null) {
+        if (metadata == null) {
             return;
         }
-        for (int i = 0; i < md.getIndices().size(); i++) {
-            reconstruirArbolDesdeDatos(md.getIndices().get(i));
+        for (int i = 0; i < metadata.getIndices().size(); i++) {
+            reconstruirArbolDesdeDatos(metadata.getIndices().get(i));
         }
         this.modificado = true;
     }
 
     public int obtenerPosicionCampo(String nombreCampo) {
-        if (md == null || nombreCampo == null) {
+        if (metadata == null || nombreCampo == null) {
             return -1;
         }
-        for (int i = 0; i < md.getCampos().size(); i++) {
-            if (md.getCampos().get(i).getNombre().equalsIgnoreCase(nombreCampo)) {
+        for (int i = 0; i < metadata.getCampos().size(); i++) {
+            if (metadata.getCampos().get(i).getNombre().equalsIgnoreCase(nombreCampo)) {
                 return i;
             }
         }
@@ -464,25 +453,24 @@ public class IOEncabezado {
     }
 
     public ArbolB obtenerArbolDeCampo(String nombreCampo) {
-        if (md == null || nombreCampo == null) {
+        if (metadata == null || nombreCampo == null) {
             return null;
         }
-        for (int i = 0; i < md.getIndices().size(); i++) {
-            if (md.getIndices().get(i).getCampo().equalsIgnoreCase(nombreCampo)) {
-                return md.getIndices().get(i);
+        for (int i = 0; i < metadata.getIndices().size(); i++) {
+            if (metadata.getIndices().get(i).getCampo().equalsIgnoreCase(nombreCampo)) {
+                return metadata.getIndices().get(i);
             }
         }
         return null;
     }
 
     public ArbolB obtenerArbolPrimario() {
-        if (md == null || !md.isLlaveEstablecida() || md.getCampos().isEmpty()) {
+        if (metadata == null || !metadata.isLlaveEstablecida() || metadata.getCampos().isEmpty()) {
             return null;
         }
-        return obtenerArbolDeCampo(md.getCampos().get(0).getNombre());
+        return obtenerArbolDeCampo(metadata.getCampos().get(0).getNombre());
     }
 
-    // crea un arbol B nuevo para un campo secundario y lo llena con los registros actuales
     public void crearIndiceSecundario(String nombreCampo, int orden, boolean unico) throws Exception {
         if (orden < 3) {
             throw new Exception("El orden minimo es 3");
@@ -490,50 +478,50 @@ public class IOEncabezado {
         if (obtenerArbolDeCampo(nombreCampo) != null) {
             throw new Exception("Ese campo ya tiene indice");
         }
-        int pos = obtenerPosicionCampo(nombreCampo);
-        if (pos < 0) {
+        int posicion = obtenerPosicionCampo(nombreCampo);
+        if (posicion < 0) {
             throw new Exception("No existe el campo");
         }
-        Campo c = md.getCampos().get(pos);
-        ArbolB nuevo = new ArbolB(c.getNombre(), orden, unico, md.getArchivo() + "_" + c.getNombre() + ".idx");
+        Campo campo = metadata.getCampos().get(posicion);
+        ArbolB nuevo = new ArbolB(campo.getNombre(), orden, unico, metadata.getArchivo() + "_" + campo.getNombre() + ".idx");
         reconstruirArbolDesdeDatos(nuevo);
-        md.getIndices().add(nuevo);
+        metadata.getIndices().add(nuevo);
         this.modificado = true;
     }
 
     public void cerrarArchivo() throws Exception {
-        if (md == null) {
+        if (metadata == null) {
             return;
         }
         if (this.modificado) {
             guardarArchivo();
         }
         if (this.archivoActual != null && this.archivoActual.exists()) {
-            this.archivoActual.delete(); // borramos el archivo _temp.dat
+            this.archivoActual.delete(); // se borra el archivo _temp.dat
         }
-        this.md = null;
+        this.metadata = null;
         this.archivoOriginal = null;
         this.archivoActual = null;
         this.modificado = false;
     }
 
     public void crearCampo(String nombre, TipoDato tipo, int longitudMax, boolean obligatorio, String valorPred, boolean esLlave, ArrayList<String> valoresEnum) throws Exception {
-        if (md.getRegistrosActivos() > 0) {
+        if (metadata.getRegistrosActivos() > 0) {
             throw new Exception("No se pueden cambiar campos si ya hay registros");
         }
-        md.agregarCampo(nombre, tipo, longitudMax, obligatorio, valorPred, esLlave, valoresEnum);
+        metadata.agregarCampo(nombre, tipo, longitudMax, obligatorio, valorPred, esLlave, valoresEnum);
         this.modificado = true;
     }
 
     public void modificarCampo(String nombreAntiguo, String nuevoNombre, TipoDato nuevoTipo, int nuevaLongitud, ArrayList<String> valoresEnum) throws Exception {
-        if (md.getRegistrosActivos() > 0) {
+        if (metadata.getRegistrosActivos() > 0) {
             throw new Exception("No se pueden cambiar campos si ya hay registros");
         }
         if (nuevoNombre == null || nuevoNombre.trim().equals("")) {
             throw new Exception("El nombre no puede estar vacio");
         }
-        int pos = obtenerPosicionCampo(nombreAntiguo);
-        if (pos < 0) {
+        int posicion = obtenerPosicionCampo(nombreAntiguo);
+        if (posicion < 0) {
             throw new Exception("No se encontro el campo");
         }
         if (nuevoTipo == TipoDato.TEXTO && nuevaLongitud < 1) {
@@ -543,15 +531,15 @@ public class IOEncabezado {
             throw new Exception("Ingrese opciones para el ENUM");
         }
 
-        Campo actual = md.getCampos().get(pos);
+        Campo actual = metadata.getCampos().get(posicion);
         if (!nombreAntiguo.equalsIgnoreCase(nuevoNombre.trim())) {
             if (obtenerPosicionCampo(nuevoNombre.trim()) != -1) {
                 throw new Exception("Ya existe un campo con ese nombre");
             }
-            ArbolB arb = obtenerArbolDeCampo(nombreAntiguo);
-            if (arb != null) {
-                arb.setCampo(nuevoNombre.trim());
-                arb.setArchivoDeIndice(md.getArchivo() + "_" + nuevoNombre.trim() + ".idx");
+            ArbolB arbol = obtenerArbolDeCampo(nombreAntiguo);
+            if (arbol != null) {
+                arbol.setCampo(nuevoNombre.trim());
+                arbol.setArchivoDeIndice(metadata.getArchivo() + "_" + nuevoNombre.trim() + ".idx");
             }
             actual.setNombre(nuevoNombre.trim());
         }
@@ -564,32 +552,32 @@ public class IOEncabezado {
     }
 
     public void borrarCampo(String nombreCampo) throws Exception {
-        if (md.getRegistrosActivos() > 0) {
+        if (metadata.getRegistrosActivos() > 0) {
             throw new Exception("No se pueden cambiar campos si ya hay registros");
         }
-        int pos = obtenerPosicionCampo(nombreCampo);
-        if (pos < 0) {
+        int posicion = obtenerPosicionCampo(nombreCampo);
+        if (posicion < 0) {
             throw new Exception("No existe el campo");
         }
-        md.borrarCampo(pos);
-        for (int i = md.getIndices().size() - 1; i >= 0; i--) {
-            if (md.getIndices().get(i).getCampo().equalsIgnoreCase(nombreCampo)) {
-                File fIdx = resolverArchivoIndice(md.getIndices().get(i));
-                if (fIdx.exists()) {
-                    fIdx.delete();
+        metadata.borrarCampo(posicion);
+        for (int i = metadata.getIndices().size() - 1; i >= 0; i--) {
+            if (metadata.getIndices().get(i).getCampo().equalsIgnoreCase(nombreCampo)) {
+                File archivoIndice = resolverArchivoIndice(metadata.getIndices().get(i));
+                if (archivoIndice.exists()) {
+                    archivoIndice.delete();
                 }
-                md.getIndices().remove(i);
+                metadata.getIndices().remove(i);
             }
         }
         this.modificado = true;
     }
 
     public ArrayList<Campo> listarCampos() {
-        return md.getCampos();
+        return metadata.getCampos();
     }
 
     public MetaData getMetadataActual() {
-        return md;
+        return metadata;
     }
 
     public File getArchivoActual() {

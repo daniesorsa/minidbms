@@ -90,7 +90,7 @@
                           </Group>
                           <Component id="btn_Crear" alignment="0" min="-2" pref="145" max="-2" attributes="0"/>
                       </Group>
-                      <EmptySpace pref="150" max="32767" attributes="0"/>
+                      <EmptySpace pref="30" max="32767" attributes="0"/>
                   </Group>
               </Group>
             </DimensionLayout>
@@ -242,7 +242,7 @@
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Century Gothic" size="12" style="1"/>
                 </Property>
-                <Property name="text" type="java.lang.String" value="Opciones ENUM:"/>
+                <Property name="text" type="java.lang.String" value="Opciones ENUM (separado por coma):"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JTextField" name="txt_valoresEnumCrear">

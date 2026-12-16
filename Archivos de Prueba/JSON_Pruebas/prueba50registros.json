@@ -1,0 +1,456 @@
+{
+  "llavePrimaria": "PasajeroID",
+  "llavesForaneas": [],
+  "registros": [
+    {
+      "PasajeroID": 1,
+      "NombreCompleto": "Mateo Sorto Sanchez",
+      "Documento": "HN-0000001",
+      "Nacionalidad": "Estadounidense",
+      "FechaNacimiento": "1990-09-25",
+      "Correo": "mateo.sorto1@aerolinea.hn",
+      "ViajeroFrecuente": true
+    },
+    {
+      "PasajeroID": 2,
+      "NombreCompleto": "Natalia Nunez Nunez",
+      "Documento": "HN-0000002",
+      "Nacionalidad": "Salvadorena",
+      "FechaNacimiento": "2003-11-11",
+      "Correo": "natalia.nunez2@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 3,
+      "NombreCompleto": "Luis Lopez Zelaya",
+      "Documento": "HN-0000003",
+      "Nacionalidad": "Estadounidense",
+      "FechaNacimiento": "1965-02-04",
+      "Correo": "luis.lopez3@aerolinea.hn",
+      "ViajeroFrecuente": true
+    },
+    {
+      "PasajeroID": 4,
+      "NombreCompleto": "Lucia Perez Garcia",
+      "Documento": "HN-0000004",
+      "Nacionalidad": "Hondurena",
+      "FechaNacimiento": "1951-01-27",
+      "Correo": "lucia.perez4@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 5,
+      "NombreCompleto": "Gabriela Uceda Garcia",
+      "Documento": "HN-0000005",
+      "Nacionalidad": "Mexicana",
+      "FechaNacimiento": "1976-04-24",
+      "Correo": "gabriela.uceda5@aerolinea.hn",
+      "ViajeroFrecuente": true
+    },
+    {
+      "PasajeroID": 6,
+      "NombreCompleto": "Fernando Baide Baide",
+      "Documento": "HN-0000006",
+      "Nacionalidad": "Guatemalteca",
+      "FechaNacimiento": "1983-05-24",
+      "Correo": "fernando.baide6@aerolinea.hn",
+      "ViajeroFrecuente": true
+    },
+    {
+      "PasajeroID": 7,
+      "NombreCompleto": "Ricardo Rodriguez Rodriguez",
+      "Documento": "HN-0000007",
+      "Nacionalidad": "Mexicana",
+      "FechaNacimiento": "2004-04-19",
+      "Correo": "ricardo.rodriguez7@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 8,
+      "NombreCompleto": "Luis Rodriguez Castillo",
+      "Documento": "HN-0000008",
+      "Nacionalidad": "Panamena",
+      "FechaNacimiento": "1952-04-05",
+      "Correo": "luis.rodriguez8@aerolinea.hn",
+      "ViajeroFrecuente": true
+    },
+    {
+      "PasajeroID": 9,
+      "NombreCompleto": "Valeria Lopez Hernandez",
+      "Documento": "HN-0000009",
+      "Nacionalidad": "Guatemalteca",
+      "FechaNacimiento": "1958-07-21",
+      "Correo": "valeria.lopez9@aerolinea.hn",
+      "ViajeroFrecuente": true
+    },
+    {
+      "PasajeroID": 10,
+      "NombreCompleto": "Maria Hernandez Sanchez",
+      "Documento": "HN-0000010",
+      "Nacionalidad": "Costarricense",
+      "FechaNacimiento": "1987-02-07",
+      "Correo": "maria.hernandez10@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 11,
+      "NombreCompleto": "Elena Garcia Valladares",
+      "Documento": "HN-0000011",
+      "Nacionalidad": "Estadounidense",
+      "FechaNacimiento": "2005-05-29",
+      "Correo": "elena.garcia11@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 12,
+      "NombreCompleto": "Jorge Lopez Castillo",
+      "Documento": "HN-0000012",
+      "Nacionalidad": "Mexicana",
+      "FechaNacimiento": "1978-06-01",
+      "Correo": "jorge.lopez12@aerolinea.hn",
+      "ViajeroFrecuente": true
+    },
+    {
+      "PasajeroID": 13,
+      "NombreCompleto": "Ricardo Mendoza Flores",
+      "Documento": "HN-0000013",
+      "Nacionalidad": "Mexicana",
+      "FechaNacimiento": "2000-07-27",
+      "Correo": "ricardo.mendoza13@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 14,
+      "NombreCompleto": "Jorge Ramirez Baide",
+      "Documento": "HN-0000014",
+      "Nacionalidad": "Hondurena",
+      "FechaNacimiento": "1956-11-02",
+      "Correo": "jorge.ramirez14@aerolinea.hn",
+      "ViajeroFrecuente": true
+    },
+    {
+      "PasajeroID": 15,
+      "NombreCompleto": "Ricardo Rodriguez Rodriguez",
+      "Documento": "HN-0000015",
+      "Nacionalidad": "Colombiana",
+      "FechaNacimiento": "1950-04-22",
+      "Correo": "ricardo.rodriguez15@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 16,
+      "NombreCompleto": "Fernando Flores Baide",
+      "Documento": "HN-0000016",
+      "Nacionalidad": "Costarricense",
+      "FechaNacimiento": "1959-05-22",
+      "Correo": "fernando.flores16@aerolinea.hn",
+      "ViajeroFrecuente": true
+    },
+    {
+      "PasajeroID": 17,
+      "NombreCompleto": "Isabella Baide Mejia",
+      "Documento": "HN-0000017",
+      "Nacionalidad": "Costarricense",
+      "FechaNacimiento": "1967-05-13",
+      "Correo": "isabella.baide17@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 18,
+      "NombreCompleto": "Ana Lopez Uceda",
+      "Documento": "HN-0000018",
+      "Nacionalidad": "Guatemalteca",
+      "FechaNacimiento": "1965-06-10",
+      "Correo": "ana.lopez18@aerolinea.hn",
+      "ViajeroFrecuente": true
+    },
+    {
+      "PasajeroID": 19,
+      "NombreCompleto": "Miguel Lopez Hernandez",
+      "Documento": "HN-0000019",
+      "Nacionalidad": "Panamena",
+      "FechaNacimiento": "1955-07-17",
+      "Correo": "miguel.lopez19@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 20,
+      "NombreCompleto": "Isabella Ramirez Zelaya",
+      "Documento": "HN-0000020",
+      "Nacionalidad": "Salvadorena",
+      "FechaNacimiento": "1976-03-09",
+      "Correo": "isabella.ramirez20@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 21,
+      "NombreCompleto": "Fernando Zelaya Reyes",
+      "Documento": "HN-0000021",
+      "Nacionalidad": "Espanola",
+      "FechaNacimiento": "1972-01-01",
+      "Correo": "fernando.zelaya21@aerolinea.hn",
+      "ViajeroFrecuente": true
+    },
+    {
+      "PasajeroID": 22,
+      "NombreCompleto": "Ana Mendoza Mejia",
+      "Documento": "HN-0000022",
+      "Nacionalidad": "Espanola",
+      "FechaNacimiento": "1971-06-25",
+      "Correo": "ana.mendoza22@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 23,
+      "NombreCompleto": "Fernando Mendoza Ramirez",
+      "Documento": "HN-0000023",
+      "Nacionalidad": "Guatemalteca",
+      "FechaNacimiento": "1980-10-28",
+      "Correo": "fernando.mendoza23@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 24,
+      "NombreCompleto": "Sebastian Ramirez Rodriguez",
+      "Documento": "HN-0000024",
+      "Nacionalidad": "Guatemalteca",
+      "FechaNacimiento": "1980-12-20",
+      "Correo": "sebastian.ramirez24@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 25,
+      "NombreCompleto": "Sofia Zelaya Reyes",
+      "Documento": "HN-0000025",
+      "Nacionalidad": "Salvadorena",
+      "FechaNacimiento": "1951-08-27",
+      "Correo": "sofia.zelaya25@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 26,
+      "NombreCompleto": "Sofia Garcia Castillo",
+      "Documento": "HN-0000026",
+      "Nacionalidad": "Colombiana",
+      "FechaNacimiento": "1996-02-20",
+      "Correo": "sofia.garcia26@aerolinea.hn",
+      "ViajeroFrecuente": true
+    },
+    {
+      "PasajeroID": 27,
+      "NombreCompleto": "Diego Reyes Hernandez",
+      "Documento": "HN-0000027",
+      "Nacionalidad": "Estadounidense",
+      "FechaNacimiento": "1966-05-25",
+      "Correo": "diego.reyes27@aerolinea.hn",
+      "ViajeroFrecuente": true
+    },
+    {
+      "PasajeroID": 28,
+      "NombreCompleto": "Natalia Nunez Nunez",
+      "Documento": "HN-0000028",
+      "Nacionalidad": "Hondurena",
+      "FechaNacimiento": "2005-02-15",
+      "Correo": "natalia.nunez28@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 29,
+      "NombreCompleto": "Isabella Hernandez Martinez",
+      "Documento": "HN-0000029",
+      "Nacionalidad": "Estadounidense",
+      "FechaNacimiento": "1951-07-12",
+      "Correo": "isabella.hernandez29@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 30,
+      "NombreCompleto": "Miguel Perez Sorto",
+      "Documento": "HN-0000030",
+      "Nacionalidad": "Costarricense",
+      "FechaNacimiento": "1957-09-18",
+      "Correo": "miguel.perez30@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 31,
+      "NombreCompleto": "Ricardo Flores Uceda",
+      "Documento": "HN-0000031",
+      "Nacionalidad": "Espanola",
+      "FechaNacimiento": "1976-02-09",
+      "Correo": "ricardo.flores31@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 32,
+      "NombreCompleto": "Luis Hernandez Reyes",
+      "Documento": "HN-0000032",
+      "Nacionalidad": "Nicaraguense",
+      "FechaNacimiento": "1953-07-15",
+      "Correo": "luis.hernandez32@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 33,
+      "NombreCompleto": "Isabella Ramirez Hernandez",
+      "Documento": "HN-0000033",
+      "Nacionalidad": "Hondurena",
+      "FechaNacimiento": "1968-03-08",
+      "Correo": "isabella.ramirez33@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 34,
+      "NombreCompleto": "Jorge Mendoza Aguilar",
+      "Documento": "HN-0000034",
+      "Nacionalidad": "Nicaraguense",
+      "FechaNacimiento": "2006-02-15",
+      "Correo": "jorge.mendoza34@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 35,
+      "NombreCompleto": "Sofia Mejia Reyes",
+      "Documento": "HN-0000035",
+      "Nacionalidad": "Nicaraguense",
+      "FechaNacimiento": "1980-05-22",
+      "Correo": "sofia.mejia35@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 36,
+      "NombreCompleto": "Luis Mendoza Baide",
+      "Documento": "HN-0000036",
+      "Nacionalidad": "Salvadorena",
+      "FechaNacimiento": "1956-04-25",
+      "Correo": "luis.mendoza36@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 37,
+      "NombreCompleto": "Sofia Hernandez Hernandez",
+      "Documento": "HN-0000037",
+      "Nacionalidad": "Colombiana",
+      "FechaNacimiento": "1982-12-14",
+      "Correo": "sofia.hernandez37@aerolinea.hn",
+      "ViajeroFrecuente": true
+    },
+    {
+      "PasajeroID": 38,
+      "NombreCompleto": "Mateo Garcia Aguilar",
+      "Documento": "HN-0000038",
+      "Nacionalidad": "Estadounidense",
+      "FechaNacimiento": "1987-10-19",
+      "Correo": "mateo.garcia38@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 39,
+      "NombreCompleto": "Maria Aguilar Perez",
+      "Documento": "HN-0000039",
+      "Nacionalidad": "Mexicana",
+      "FechaNacimiento": "1993-06-19",
+      "Correo": "maria.aguilar39@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 40,
+      "NombreCompleto": "Alejandro Aguilar Rodriguez",
+      "Documento": "HN-0000040",
+      "Nacionalidad": "Estadounidense",
+      "FechaNacimiento": "1989-04-19",
+      "Correo": "alejandro.aguilar40@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 41,
+      "NombreCompleto": "Diego Sanchez Rodriguez",
+      "Documento": "HN-0000041",
+      "Nacionalidad": "Espanola",
+      "FechaNacimiento": "1994-05-08",
+      "Correo": "diego.sanchez41@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 42,
+      "NombreCompleto": "Miguel Castillo Valladares",
+      "Documento": "HN-0000042",
+      "Nacionalidad": "Nicaraguense",
+      "FechaNacimiento": "1982-07-04",
+      "Correo": "miguel.castillo42@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 43,
+      "NombreCompleto": "Luis Garcia Uceda",
+      "Documento": "HN-0000043",
+      "Nacionalidad": "Guatemalteca",
+      "FechaNacimiento": "1999-05-15",
+      "Correo": "luis.garcia43@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 44,
+      "NombreCompleto": "Camila Zelaya Lopez",
+      "Documento": "HN-0000044",
+      "Nacionalidad": "Guatemalteca",
+      "FechaNacimiento": "1981-04-29",
+      "Correo": "camila.zelaya44@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 45,
+      "NombreCompleto": "Daniela Flores Mendoza",
+      "Documento": "HN-0000045",
+      "Nacionalidad": "Panamena",
+      "FechaNacimiento": "1965-02-04",
+      "Correo": "daniela.flores45@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 46,
+      "NombreCompleto": "Natalia Sanchez Martinez",
+      "Documento": "HN-0000046",
+      "Nacionalidad": "Espanola",
+      "FechaNacimiento": "1968-10-06",
+      "Correo": "natalia.sanchez46@aerolinea.hn",
+      "ViajeroFrecuente": true
+    },
+    {
+      "PasajeroID": 47,
+      "NombreCompleto": "Daniela Zelaya Ramirez",
+      "Documento": "HN-0000047",
+      "Nacionalidad": "Costarricense",
+      "FechaNacimiento": "1969-12-12",
+      "Correo": "daniela.zelaya47@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 48,
+      "NombreCompleto": "Ana Mendoza Mejia",
+      "Documento": "HN-0000048",
+      "Nacionalidad": "Nicaraguense",
+      "FechaNacimiento": "2007-03-07",
+      "Correo": "ana.mendoza48@aerolinea.hn",
+      "ViajeroFrecuente": false
+    },
+    {
+      "PasajeroID": 49,
+      "NombreCompleto": "Sofia Lopez Nunez",
+      "Documento": "HN-0000049",
+      "Nacionalidad": "Salvadorena",
+      "FechaNacimiento": "1962-05-23",
+      "Correo": "sofia.lopez49@aerolinea.hn",
+      "ViajeroFrecuente": true
+    },
+    {
+      "PasajeroID": 50,
+      "NombreCompleto": "Jorge Perez Castillo",
+      "Documento": "HN-0000050",
+      "Nacionalidad": "Panamena",
+      "FechaNacimiento": "1973-03-03",
+      "Correo": "jorge.perez50@aerolinea.hn",
+      "ViajeroFrecuente": false
+    }
+  ]
+}

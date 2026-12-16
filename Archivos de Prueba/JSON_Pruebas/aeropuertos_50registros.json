@@ -1,0 +1,356 @@
+{
+  "llavePrimaria": "AeropuertoID",
+  "llavesForaneas": [],
+  "registros": [
+    {
+      "AeropuertoID": "TGU",
+      "Nombre": "Aeropuerto Internacional Toncontin",
+      "Ciudad": "Tegucigalpa",
+      "Pais": "Honduras",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "XPL",
+      "Nombre": "Aeropuerto Internacional Palmerola",
+      "Ciudad": "Comayagua",
+      "Pais": "Honduras",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "SAP",
+      "Nombre": "Aeropuerto Ramon Villeda Morales",
+      "Ciudad": "San Pedro Sula",
+      "Pais": "Honduras",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "RTB",
+      "Nombre": "Aeropuerto Juan Manuel Galvez",
+      "Ciudad": "Roatan",
+      "Pais": "Honduras",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "LCE",
+      "Nombre": "Aeropuerto Internacional Goloson",
+      "Ciudad": "La Ceiba",
+      "Pais": "Honduras",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "SAL",
+      "Nombre": "Aeropuerto Internacional de El Salvador",
+      "Ciudad": "San Salvador",
+      "Pais": "El Salvador",
+      "ZonaHoraria": "America/El_Salvador"
+    },
+    {
+      "AeropuertoID": "GUA",
+      "Nombre": "Aeropuerto Internacional La Aurora",
+      "Ciudad": "Ciudad de Guatemala",
+      "Pais": "Guatemala",
+      "ZonaHoraria": "America/Guatemala"
+    },
+    {
+      "AeropuertoID": "MGA",
+      "Nombre": "Aeropuerto Augusto C. Sandino",
+      "Ciudad": "Managua",
+      "Pais": "Nicaragua",
+      "ZonaHoraria": "America/Managua"
+    },
+    {
+      "AeropuertoID": "SJO",
+      "Nombre": "Aeropuerto Juan Santamaria",
+      "Ciudad": "San Jose",
+      "Pais": "Costa Rica",
+      "ZonaHoraria": "America/Costa_Rica"
+    },
+    {
+      "AeropuertoID": "PTY",
+      "Nombre": "Aeropuerto Internacional de Tocumen",
+      "Ciudad": "Ciudad de Panama",
+      "Pais": "Panama",
+      "ZonaHoraria": "America/Panama"
+    },
+    {
+      "AeropuertoID": "MIA",
+      "Nombre": "Miami International Airport",
+      "Ciudad": "Miami",
+      "Pais": "Estados Unidos",
+      "ZonaHoraria": "America/New_York"
+    },
+    {
+      "AeropuertoID": "IAH",
+      "Nombre": "George Bush Intercontinental",
+      "Ciudad": "Houston",
+      "Pais": "Estados Unidos",
+      "ZonaHoraria": "America/Chicago"
+    },
+    {
+      "AeropuertoID": "MEX",
+      "Nombre": "Aeropuerto Benito Juarez",
+      "Ciudad": "Ciudad de Mexico",
+      "Pais": "Mexico",
+      "ZonaHoraria": "America/Mexico_City"
+    },
+    {
+      "AeropuertoID": "BOG",
+      "Nombre": "Aeropuerto Internacional El Dorado",
+      "Ciudad": "Bogota",
+      "Pais": "Colombia",
+      "ZonaHoraria": "America/Bogota"
+    },
+    {
+      "AeropuertoID": "MAD",
+      "Nombre": "Aeropuerto Adolfo Suarez Barajas",
+      "Ciudad": "Madrid",
+      "Pais": "Espana",
+      "ZonaHoraria": "Europe/Madrid"
+    },
+    {
+      "AeropuertoID": "ZAP",
+      "Nombre": "Aeropuerto Regional 16",
+      "Ciudad": "Tegucigalpa",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZAQ",
+      "Nombre": "Aeropuerto Regional 17",
+      "Ciudad": "San Pedro Sula",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZAR",
+      "Nombre": "Aeropuerto Regional 18",
+      "Ciudad": "Roatan",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZAS",
+      "Nombre": "Aeropuerto Regional 19",
+      "Ciudad": "La Ceiba",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZAT",
+      "Nombre": "Aeropuerto Regional 20",
+      "Ciudad": "Comayagua",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZAU",
+      "Nombre": "Aeropuerto Regional 21",
+      "Ciudad": "San Salvador",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZAV",
+      "Nombre": "Aeropuerto Regional 22",
+      "Ciudad": "Ciudad de Guatemala",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZAW",
+      "Nombre": "Aeropuerto Regional 23",
+      "Ciudad": "Managua",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZAX",
+      "Nombre": "Aeropuerto Regional 24",
+      "Ciudad": "San Jose",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZAY",
+      "Nombre": "Aeropuerto Regional 25",
+      "Ciudad": "Ciudad de Panama",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZAZ",
+      "Nombre": "Aeropuerto Regional 26",
+      "Ciudad": "Miami",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBA",
+      "Nombre": "Aeropuerto Regional 27",
+      "Ciudad": "Houston",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBB",
+      "Nombre": "Aeropuerto Regional 28",
+      "Ciudad": "Madrid",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBC",
+      "Nombre": "Aeropuerto Regional 29",
+      "Ciudad": "Bogota",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBD",
+      "Nombre": "Aeropuerto Regional 30",
+      "Ciudad": "Ciudad de Mexico",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBE",
+      "Nombre": "Aeropuerto Regional 31",
+      "Ciudad": "Tegucigalpa",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBF",
+      "Nombre": "Aeropuerto Regional 32",
+      "Ciudad": "San Pedro Sula",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBG",
+      "Nombre": "Aeropuerto Regional 33",
+      "Ciudad": "Roatan",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBH",
+      "Nombre": "Aeropuerto Regional 34",
+      "Ciudad": "La Ceiba",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBI",
+      "Nombre": "Aeropuerto Regional 35",
+      "Ciudad": "Comayagua",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBJ",
+      "Nombre": "Aeropuerto Regional 36",
+      "Ciudad": "San Salvador",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBK",
+      "Nombre": "Aeropuerto Regional 37",
+      "Ciudad": "Ciudad de Guatemala",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBL",
+      "Nombre": "Aeropuerto Regional 38",
+      "Ciudad": "Managua",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBM",
+      "Nombre": "Aeropuerto Regional 39",
+      "Ciudad": "San Jose",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBN",
+      "Nombre": "Aeropuerto Regional 40",
+      "Ciudad": "Ciudad de Panama",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBO",
+      "Nombre": "Aeropuerto Regional 41",
+      "Ciudad": "Miami",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBP",
+      "Nombre": "Aeropuerto Regional 42",
+      "Ciudad": "Houston",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBQ",
+      "Nombre": "Aeropuerto Regional 43",
+      "Ciudad": "Madrid",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBR",
+      "Nombre": "Aeropuerto Regional 44",
+      "Ciudad": "Bogota",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBS",
+      "Nombre": "Aeropuerto Regional 45",
+      "Ciudad": "Ciudad de Mexico",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBT",
+      "Nombre": "Aeropuerto Regional 46",
+      "Ciudad": "Tegucigalpa",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBU",
+      "Nombre": "Aeropuerto Regional 47",
+      "Ciudad": "San Pedro Sula",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBV",
+      "Nombre": "Aeropuerto Regional 48",
+      "Ciudad": "Roatan",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBW",
+      "Nombre": "Aeropuerto Regional 49",
+      "Ciudad": "La Ceiba",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    },
+    {
+      "AeropuertoID": "ZBX",
+      "Nombre": "Aeropuerto Regional 50",
+      "Ciudad": "Comayagua",
+      "Pais": "Regional",
+      "ZonaHoraria": "America/Tegucigalpa"
+    }
+  ]
+}

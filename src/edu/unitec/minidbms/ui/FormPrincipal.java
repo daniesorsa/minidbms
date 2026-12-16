@@ -37,7 +37,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         this.archivoDatos = new IORegistros(this.gestor);
         this.exportador = new ArchivoImportarExportar(this.gestor, this.archivoDatos);
         tbl_camposAbiertos.setModel(modeloCampos);
-        tbl_registros.setAutoResizeMode(JTable.AUTO_RESIZE_OFF); // para que salga scroll horizontal si hay muchos campos
+        tbl_registros.setAutoResizeMode(JTable.AUTO_RESIZE_OFF); // scroll horizontal cuando hay muchos campos
         tbl_registros.setModel(modeloTabla);
         habilitarPestanas(false); // al inicio solo esta activa la pestana Archivo
     }
@@ -79,7 +79,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_paginaAtras = new javax.swing.JButton();
         btn_ModificarRegistro = new javax.swing.JButton();
         txt_numPag = new javax.swing.JTextField();
-        btn_CargarRegistroPrueba = new javax.swing.JButton();
+        btn_ImportarJSON = new javax.swing.JButton();
         btn_paginaDelante = new javax.swing.JButton();
         lbl_totalPag = new javax.swing.JLabel();
         pnl_Visualizar = new javax.swing.JPanel();
@@ -91,7 +91,6 @@ public class FormPrincipal extends javax.swing.JFrame {
         btn_JSON = new javax.swing.JButton();
         btn_XML = new javax.swing.JButton();
         jLabel7 = new javax.swing.JLabel();
-        btn_ImportarJSON = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Mini DBMS");
@@ -145,7 +144,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                 .addGap(14, 14, 14)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lbl_ArchivoActual, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 265, Short.MAX_VALUE)
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 285, Short.MAX_VALUE)
                     .addComponent(btn_salir, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -402,12 +401,12 @@ public class FormPrincipal extends javax.swing.JFrame {
             }
         });
 
-        btn_CargarRegistroPrueba.setBackground(new java.awt.Color(252, 205, 222));
-        btn_CargarRegistroPrueba.setFont(new java.awt.Font("Century Gothic", 1, 12)); // NOI18N
-        btn_CargarRegistroPrueba.setText("Cargar CSV");
-        btn_CargarRegistroPrueba.addActionListener(new java.awt.event.ActionListener() {
+        btn_ImportarJSON.setBackground(new java.awt.Color(252, 205, 222));
+        btn_ImportarJSON.setFont(new java.awt.Font("Century Gothic", 1, 12)); // NOI18N
+        btn_ImportarJSON.setText("Importar JSON");
+        btn_ImportarJSON.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btn_CargarRegistroPruebaActionPerformed(evt);
+                btn_ImportarJSONActionPerformed(evt);
             }
         });
 
@@ -436,7 +435,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                             .addComponent(btn_BuscarRegistro, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(btn_ModificarRegistro, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(btn_BorrarRegistro, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(btn_CargarRegistroPrueba, javax.swing.GroupLayout.DEFAULT_SIZE, 125, Short.MAX_VALUE))
+                            .addComponent(btn_ImportarJSON, javax.swing.GroupLayout.DEFAULT_SIZE, 125, Short.MAX_VALUE))
                         .addGap(14, 14, 14)
                         .addGroup(pnl_RegistrosLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 435, Short.MAX_VALUE)
@@ -472,7 +471,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                         .addGap(8, 8, 8)
                         .addComponent(btn_BorrarRegistro, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(8, 8, 8)
-                        .addComponent(btn_CargarRegistroPrueba, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btn_ImportarJSON, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 130, Short.MAX_VALUE))
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
                 .addGap(14, 14, 14))
@@ -564,16 +563,7 @@ public class FormPrincipal extends javax.swing.JFrame {
         });
 
         jLabel7.setFont(new java.awt.Font("Century Gothic", 1, 16)); // NOI18N
-        jLabel7.setText("Exportar e Importar");
-
-        btn_ImportarJSON.setBackground(new java.awt.Color(252, 205, 222));
-        btn_ImportarJSON.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
-        btn_ImportarJSON.setText("Importar JSON");
-        btn_ImportarJSON.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btn_ImportarJSONActionPerformed(evt);
-            }
-        });
+        jLabel7.setText("Exportar");
 
         javax.swing.GroupLayout pnl_ExportarLayout = new javax.swing.GroupLayout(pnl_Exportar);
         pnl_Exportar.setLayout(pnl_ExportarLayout);
@@ -586,8 +576,7 @@ public class FormPrincipal extends javax.swing.JFrame {
                     .addGroup(pnl_ExportarLayout.createSequentialGroup()
                         .addComponent(btn_JSON, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
-                        .addComponent(btn_ImportarJSON, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(btn_XML, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(btn_XML, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(270, Short.MAX_VALUE))
         );
         pnl_ExportarLayout.setVerticalGroup(
@@ -598,10 +587,8 @@ public class FormPrincipal extends javax.swing.JFrame {
                 .addGap(22, 22, 22)
                 .addGroup(pnl_ExportarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btn_JSON, javax.swing.GroupLayout.PREFERRED_SIZE, 85, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btn_ImportarJSON, javax.swing.GroupLayout.PREFERRED_SIZE, 85, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addComponent(btn_XML, javax.swing.GroupLayout.PREFERRED_SIZE, 85, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(150, Short.MAX_VALUE))
+                    .addComponent(btn_XML, javax.swing.GroupLayout.PREFERRED_SIZE, 85, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(253, Short.MAX_VALUE))
         );
 
         tab_PanelDeArchivos.addTab("Exportar", pnl_Exportar);
@@ -647,15 +634,14 @@ public class FormPrincipal extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btn_AbrirArchivoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_AbrirArchivoActionPerformed
-        // TODO add your handling code here:
         try {
             revisarGuardadoPrevio();
-            JFileChooser fc = new JFileChooser("./");
-            fc.setFileFilter(new FileNameExtensionFilter("Archivos .dat", "dat"));
-            if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-                File f = fc.getSelectedFile();
-                gestor.abrirArchivo(f);
-                lbl_ArchivoActual.setText(f.getName());
+            JFileChooser selector = new JFileChooser("./");
+            selector.setFileFilter(new FileNameExtensionFilter("Archivos .dat", "dat"));
+            if (selector.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+                File archivo = selector.getSelectedFile();
+                gestor.abrirArchivo(archivo);
+                lbl_ArchivoActual.setText(archivo.getName());
                 habilitarPestanas(true);
                 paginaRegistros = 1;
                 actualizarVistaCampos();
@@ -669,7 +655,6 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_AbrirArchivoActionPerformed
 
     private void btn_salirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_salirActionPerformed
-        // TODO add your handling code here:
         try {
             revisarGuardadoPrevio();
         } catch (Exception ex) {
@@ -678,7 +663,6 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_salirActionPerformed
 
     private void btn_CrearCampoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_CrearCampoActionPerformed
-        // TODO add your handling code here:
         if (!verificarAbierto()) {
             return;
         }
@@ -686,25 +670,24 @@ public class FormPrincipal extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "No se pueden cambiar campos si ya hay registros");
             return;
         }
-        Dlg_Campos dlg = new Dlg_Campos(this, true, 0);
-        dlg.setVisible(true);
+        Dlg_Campos dialogo = new Dlg_Campos(this, true, 0);
+        dialogo.setVisible(true);
         refrescarColumnas();
         refrescarRegistros();
     }//GEN-LAST:event_btn_CrearCampoActionPerformed
 
     private void btn_IntroducirRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_IntroducirRegistroActionPerformed
-        // TODO add your handling code here:
         if (!verificarAbierto()) {
             return;
         }
-        MetaData md = gestor.getMetadataActual();
-        if (md.getCampos().isEmpty() || !md.isLlaveEstablecida()) {
+        MetaData metadata = gestor.getMetadataActual();
+        if (metadata.getCampos().isEmpty() || !metadata.isLlaveEstablecida()) {
             JOptionPane.showMessageDialog(this, "Primero cree los campos y una llave primaria");
             return;
         }
-        Dlg_Registros dlg = new Dlg_Registros(this, true, 0);
-        dlg.setVisible(true);
-        if (dlg.getRegistroGuardado() != null) {
+        Dlg_Registros dialogo = new Dlg_Registros(this, true, 0);
+        dialogo.setVisible(true);
+        if (dialogo.getRegistroGuardado() != null) {
             actualizarVistaCampos();
             refrescarRegistros();
             JOptionPane.showMessageDialog(this, "Registro guardado");
@@ -712,24 +695,23 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_IntroducirRegistroActionPerformed
 
     private void btn_CrearArchivoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_CrearArchivoActionPerformed
-        // TODO add your handling code here:
         try {
             revisarGuardadoPrevio();
-            JFileChooser fc = new JFileChooser("./");
-            fc.setDialogTitle("Crear nuevo archivo .dat");
-            if (fc.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
-                File f = fc.getSelectedFile();
-                String nombre = f.getName();
+            JFileChooser selector = new JFileChooser("./");
+            selector.setDialogTitle("Crear nuevo archivo .dat");
+            if (selector.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+                File archivo = selector.getSelectedFile();
+                String nombre = archivo.getName();
                 if (nombre.toLowerCase().endsWith(".dat")) {
                     nombre = nombre.substring(0, nombre.length() - 4);
                 } else {
-                    f = new File(f.getAbsolutePath() + ".dat");
+                    archivo = new File(archivo.getAbsolutePath() + ".dat");
                 }
                 if (nombre.contains("|") || nombre.trim().equals("")) {
                     JOptionPane.showMessageDialog(this, "Nombre de archivo invalido");
                     return;
                 }
-                PoliticaDeReutilizacion pol = (PoliticaDeReutilizacion) JOptionPane.showInputDialog(
+                PoliticaDeReutilizacion politica = (PoliticaDeReutilizacion) JOptionPane.showInputDialog(
                         this,
                         "Elija la politica del Avail List:",
                         "Politica",
@@ -738,11 +720,11 @@ public class FormPrincipal extends javax.swing.JFrame {
                         PoliticaDeReutilizacion.values(),
                         PoliticaDeReutilizacion.FIRST_FIT
                 );
-                if (pol == null) {
+                if (politica == null) {
                     return;
                 }
-                gestor.crearArchivo(f, nombre, pol);
-                lbl_ArchivoActual.setText(f.getName());
+                gestor.crearArchivo(archivo, nombre, politica);
+                lbl_ArchivoActual.setText(archivo.getName());
                 habilitarPestanas(true);
                 paginaRegistros = 1;
                 actualizarVistaCampos();
@@ -756,30 +738,29 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_CrearArchivoActionPerformed
 
     private void btn_AvailListActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_AvailListActionPerformed
-        // TODO add your handling code here:
         if (!verificarAbierto()) {
             return;
         }
-        MetaData md = gestor.getMetadataActual();
+        MetaData metadata = gestor.getMetadataActual();
         String texto = "Avail List\n";
-        texto += "Politica: " + md.getEstrategia() + "\n";
-        texto += "Cabeza: " + md.getCabeza() + "\n";
-        texto += "Activos: " + md.getRegistrosActivos() + " | Huecos: " + md.getRegistrosEliminados() + "\n";
-        texto += "Bytes libres: " + md.getBytesLibres() + "\n\n";
+        texto += "Politica: " + metadata.getEstrategia() + "\n";
+        texto += "Cabeza: " + metadata.getCabeza() + "\n";
+        texto += "Activos: " + metadata.getRegistrosActivos() + " | Huecos: " + metadata.getRegistrosEliminados() + "\n";
+        texto += "Bytes libres: " + metadata.getBytesLibres() + "\n\n";
 
         try {
             RandomAccessFile raf = new RandomAccessFile(gestor.getArchivoActual(), "r");
-            long pos = md.getCabeza();
-            if (pos < IOEncabezado.TAM_ENCABEZADO) {
+            long posicion = metadata.getCabeza();
+            if (posicion < IOEncabezado.TAM_ENCABEZADO) {
                 texto += "No hay huecos en el avail list.\n";
             } else {
-                int cont = 1;
-                while (pos != -1L) {
-                    Registro h = archivoDatos.getGestorAvailList().leerHueco(raf, pos);
-                    texto += cont + ") Pos: " + h.getOffset() + " - Tam: " + h.getTamanoBytes()
-                            + " - Ant: " + h.getOffsetAnterior() + " - Sig: " + h.getOffsetSiguiente() + "\n";
-                    pos = h.getOffsetSiguiente();
-                    cont++;
+                int contador = 1;
+                while (posicion != -1L) {
+                    Registro hueco = archivoDatos.getGestorAvailList().leerHueco(raf, posicion);
+                    texto += contador + ") Pos: " + hueco.getOffset() + " - Tam: " + hueco.getTamanoBytes()
+                            + " - Ant: " + hueco.getOffsetAnterior() + " - Sig: " + hueco.getOffsetSiguiente() + "\n";
+                    posicion = hueco.getOffsetSiguiente();
+                    contador++;
                 }
             }
             raf.close();
@@ -788,34 +769,33 @@ public class FormPrincipal extends javax.swing.JFrame {
             return;
         }
 
-        Object[] ops = {"Cerrar", "Compactar", "Cambiar Politica"};
+        Object[] opciones = {"Compactar", "Cambiar Politica"};
         JTextArea area = new JTextArea(texto, 16, 55);
         area.setEditable(false);
-        int op = JOptionPane.showOptionDialog(this, new JScrollPane(area), "Avail List",
-                JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, ops, ops[0]);
+        int opcion = JOptionPane.showOptionDialog(this, new JScrollPane(area), "Avail List",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opciones, null);
 
-        if (op == 1) {
+        if (opcion == 0) {
             try {
-                String res = archivoDatos.compactarArchivo();
+                String resultado = archivoDatos.compactarArchivo();
                 actualizarVistaCampos();
                 refrescarRegistros();
-                JOptionPane.showMessageDialog(this, res);
+                JOptionPane.showMessageDialog(this, resultado);
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage());
             }
-        } else if (op == 2) {
+        } else if (opcion == 1) {
             PoliticaDeReutilizacion nueva = (PoliticaDeReutilizacion) JOptionPane.showInputDialog(
                     this, "Politica:", "Cambiar", JOptionPane.QUESTION_MESSAGE,
-                    null, PoliticaDeReutilizacion.values(), md.getEstrategia());
-            if (nueva != null && nueva != md.getEstrategia()) {
-                md.setEstrategia(nueva);
+                    null, PoliticaDeReutilizacion.values(), metadata.getEstrategia());
+            if (nueva != null && nueva != metadata.getEstrategia()) {
+                metadata.setEstrategia(nueva);
                 gestor.setModificado(true);
             }
         }
     }//GEN-LAST:event_btn_AvailListActionPerformed
 
     private void btn_BorrarCampoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_BorrarCampoActionPerformed
-        // TODO add your handling code here:
         if (!verificarAbierto()) {
             return;
         }
@@ -827,14 +807,13 @@ public class FormPrincipal extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "No se pueden cambiar campos si ya hay registros");
             return;
         }
-        Dlg_Campos dlg = new Dlg_Campos(this, true, 2);
-        dlg.setVisible(true);
+        Dlg_Campos dialogo = new Dlg_Campos(this, true, 2);
+        dialogo.setVisible(true);
         refrescarColumnas();
         refrescarRegistros();
     }//GEN-LAST:event_btn_BorrarCampoActionPerformed
 
     private void btn_GuardarArchivoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_GuardarArchivoActionPerformed
-        // TODO add your handling code here:
         if (!verificarAbierto()) {
             return;
         }
@@ -847,7 +826,6 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_GuardarArchivoActionPerformed
 
     private void btn_paginaDelanteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_paginaDelanteActionPerformed
-        // TODO add your handling code here:
         if (paginaRegistros < calcularPaginas()) {
             paginaRegistros++;
             refrescarRegistros();
@@ -855,19 +833,18 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_paginaDelanteActionPerformed
 
     private void btn_JSONActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_JSONActionPerformed
-        // TODO add your handling code here:
         if (!verificarAbierto()) {
             return;
         }
         try {
-            JFileChooser fc = new JFileChooser("./");
-            fc.setSelectedFile(new File(gestor.getMetadataActual().getArchivo() + ".json"));
-            if (fc.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
-                File dest = fc.getSelectedFile();
-                if (!dest.getName().toLowerCase().endsWith(".json")) {
-                    dest = new File(dest.getAbsolutePath() + ".json");
+            JFileChooser selector = new JFileChooser("./");
+            selector.setSelectedFile(new File(gestor.getMetadataActual().getArchivo() + ".json"));
+            if (selector.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+                File destino = selector.getSelectedFile();
+                if (!destino.getName().toLowerCase().endsWith(".json")) {
+                    destino = new File(destino.getAbsolutePath() + ".json");
                 }
-                exportador.exportarJson(dest);
+                exportador.exportarJson(destino);
                 JOptionPane.showMessageDialog(this, "JSON exportado");
             }
         } catch (Exception ex) {
@@ -876,7 +853,6 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_JSONActionPerformed
 
     private void btn_BorrarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_BorrarRegistroActionPerformed
-        // TODO add your handling code here:
         if (!verificarAbierto()) {
             return;
         }
@@ -885,9 +861,9 @@ public class FormPrincipal extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Seleccione un registro de la tabla");
             return;
         }
-        long off = offsetsPagina.get(fila);
+        long offset = offsetsPagina.get(fila);
         try {
-            archivoDatos.borrarRegistro(off);
+            archivoDatos.borrarRegistro(offset);
             actualizarVistaCampos();
             refrescarRegistros();
             JOptionPane.showMessageDialog(this, "Registro eliminado");
@@ -897,71 +873,70 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_BorrarRegistroActionPerformed
 
     private void btn_ArbolBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ArbolBActionPerformed
-        // TODO add your handling code here:
         if (!verificarAbierto()) {
             return;
         }
-        MetaData md = gestor.getMetadataActual();
-        ArrayList<ArbolB> arboles = md.getIndices();
+        MetaData metadata = gestor.getMetadataActual();
+        ArrayList<ArbolB> arboles = metadata.getIndices();
         String texto = "";
         if (arboles.isEmpty()) {
             texto = "No hay indices creados todavia.\n";
         } else {
             for (int i = 0; i < arboles.size(); i++) {
-                ArbolB a = arboles.get(i);
-                texto += "--- Indice: " + a.getCampo() + " (" + a.getArchivoDeIndice() + ") ---\n";
-                texto += a.generarTextoPorNiveles() + "\n";
+                ArbolB arbol = arboles.get(i);
+                texto += "--- Indice: " + arbol.getCampo() + " (" + arbol.getArchivoDeIndice() + ") ---\n";
+                texto += arbol.generarTextoPorNiveles() + "\n";
             }
         }
 
-        Object[] ops = {"Cerrar", "Crear Indice Secundario", "Cambiar Orden / Reconstruir"};
+        Object[] opciones = {"Crear Indice Secundario", "Cambiar Orden / Reconstruir"};
         JTextArea area = new JTextArea(texto, 20, 65);
         area.setEditable(false);
         area.setFont(new Font("Monospaced", Font.PLAIN, 12));
-        int op = JOptionPane.showOptionDialog(this, new JScrollPane(area), "Arboles B",
-                JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, ops, ops[0]);
+        int opcion = JOptionPane.showOptionDialog(this, new JScrollPane(area), "Arboles B",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE, null, opciones, null);
 
         try {
-            if (op == 1) {
+            if (opcion == 0) {
                 ArrayList<String> libres = new ArrayList<>();
-                for (int i = 0; i < md.getCampos().size(); i++) {
-                    String nom = md.getCampos().get(i).getNombre();
-                    if (gestor.obtenerArbolDeCampo(nom) == null) {
-                        libres.add(nom);
+                for (int i = 0; i < metadata.getCampos().size(); i++) {
+                    String nombre = metadata.getCampos().get(i).getNombre();
+                    if (gestor.obtenerArbolDeCampo(nombre) == null) {
+                        libres.add(nombre);
                     }
                 }
                 if (libres.isEmpty()) {
                     JOptionPane.showMessageDialog(this, "Todos los campos ya tienen indice");
                     return;
                 }
-                String campoSel = (String) JOptionPane.showInputDialog(this, "Campo:", "Indice Secundario",
+                String campoSeleccionado = (String) JOptionPane.showInputDialog(this, "Campo:", "Indice Secundario",
                         JOptionPane.QUESTION_MESSAGE, null, libres.toArray(), libres.get(0));
-                if (campoSel == null) {
+                if (campoSeleccionado == null) {
                     return;
                 }
-                String txtOrd = JOptionPane.showInputDialog(this, "Orden del arbol (minimo 3):", "6");
-                if (txtOrd == null) {
+                String textoOrden = JOptionPane.showInputDialog(this, "Orden del arbol (minimo 3):", "6");
+                if (textoOrden == null) {
                     return;
                 }
-                int orden = Integer.parseInt(txtOrd.trim());
-                int rUnico = JOptionPane.showConfirmDialog(this, "Es indice unico?", "Unico", JOptionPane.YES_NO_OPTION);
-                gestor.crearIndiceSecundario(campoSel, orden, rUnico == JOptionPane.YES_OPTION);
+                int orden = Integer.parseInt(textoOrden.trim());
+                int respuestaUnico = JOptionPane.showConfirmDialog(this, "Es indice unico?", "Unico", JOptionPane.YES_NO_OPTION);
+                gestor.crearIndiceSecundario(campoSeleccionado, orden, respuestaUnico == JOptionPane.YES_OPTION);
                 actualizarVistaCampos();
                 JOptionPane.showMessageDialog(this, "Indice secundario creado");
-            } else if (op == 2 && !arboles.isEmpty()) {
+            } else if (opcion == 1 && !arboles.isEmpty()) {
                 String[] nombres = new String[arboles.size()];
                 for (int i = 0; i < arboles.size(); i++) {
                     nombres[i] = arboles.get(i).getCampo();
                 }
-                String sel = (String) JOptionPane.showInputDialog(this, "Indice:", "Cambiar orden",
+                String seleccionado = (String) JOptionPane.showInputDialog(this, "Indice:", "Cambiar orden",
                         JOptionPane.QUESTION_MESSAGE, null, nombres, nombres[0]);
-                if (sel != null) {
-                    ArbolB arb = gestor.obtenerArbolDeCampo(sel);
-                    String nuevoTxt = JOptionPane.showInputDialog(this, "Nuevo orden:", "" + arb.getGrado());
-                    if (nuevoTxt != null) {
-                        int nuevoOrd = Integer.parseInt(nuevoTxt.trim());
-                        if (nuevoOrd >= 3) {
-                            arb.setGrado(nuevoOrd);
+                if (seleccionado != null) {
+                    ArbolB arbol = gestor.obtenerArbolDeCampo(seleccionado);
+                    String nuevoTexto = JOptionPane.showInputDialog(this, "Nuevo orden:", "" + arbol.getGrado());
+                    if (nuevoTexto != null) {
+                        int nuevoOrden = Integer.parseInt(nuevoTexto.trim());
+                        if (nuevoOrden >= 3) {
+                            arbol.setGrado(nuevoOrden);
                         }
                     }
                 }
@@ -975,16 +950,14 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_ArbolBActionPerformed
 
     private void btn_ListarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ListarActionPerformed
-        // TODO add your handling code here:
         if (!verificarAbierto()) {
             return;
         }
-        Dlg_Campos dlg = new Dlg_Campos(this, true, 3);
-        dlg.setVisible(true);
+        Dlg_Campos dialogo = new Dlg_Campos(this, true, 3);
+        dialogo.setVisible(true);
     }//GEN-LAST:event_btn_ListarActionPerformed
 
     private void btn_ModificarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ModificarRegistroActionPerformed
-        // TODO add your handling code here:
         if (!verificarAbierto()) {
             return;
         }
@@ -993,15 +966,15 @@ public class FormPrincipal extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Seleccione un registro de la tabla");
             return;
         }
-        long off = offsetsPagina.get(fila);
+        long offset = offsetsPagina.get(fila);
         try {
             RandomAccessFile raf = new RandomAccessFile(gestor.getArchivoActual(), "r");
-            Registro viejo = IORegistros.leerRegistroEnOffset(raf, off, gestor.getMetadataActual().getCampos());
-            raf.close(); // cerramos antes de abrir la ventana para no bloquear el archivo
+            Registro viejo = IORegistros.leerRegistroEnOffset(raf, offset, gestor.getMetadataActual().getCampos());
+            raf.close(); // se cierra antes de abrir el dialogo para no bloquear el archivo
 
-            Dlg_Registros dlg = new Dlg_Registros(this, true, 1, viejo);
-            dlg.setVisible(true);
-            if (dlg.isModificado()) {
+            Dlg_Registros dialogo = new Dlg_Registros(this, true, 1, viejo);
+            dialogo.setVisible(true);
+            if (dialogo.isModificado()) {
                 actualizarVistaCampos();
                 refrescarRegistros();
                 JOptionPane.showMessageDialog(this, "Registro modificado");
@@ -1012,7 +985,6 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_ModificarRegistroActionPerformed
 
     private void btn_CerrarArchivoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_CerrarArchivoActionPerformed
-        // TODO add your handling code here:
         if (!verificarAbierto()) {
             return;
         }
@@ -1025,34 +997,33 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_CerrarArchivoActionPerformed
 
     private void btn_MapaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_MapaActionPerformed
-        // TODO add your handling code here:
         if (!verificarAbierto()) {
             return;
         }
-        MetaData md = gestor.getMetadataActual();
-        File arch = gestor.getArchivoActual();
-        String texto = "Mapa del archivo (" + arch.length() + " bytes)\n";
+        MetaData metadata = gestor.getMetadataActual();
+        File archivo = gestor.getArchivoActual();
+        String texto = "Mapa del archivo (" + archivo.length() + " bytes)\n";
         texto += "0 - " + (IOEncabezado.TAM_ENCABEZADO - 1) + ": Encabezado (" + IOEncabezado.TAM_ENCABEZADO + " bytes)\n\n";
 
         try {
-            RandomAccessFile raf = new RandomAccessFile(arch, "r");
-            long off = IOEncabezado.TAM_ENCABEZADO;
+            RandomAccessFile raf = new RandomAccessFile(archivo, "r");
+            long offset = IOEncabezado.TAM_ENCABEZADO;
             long fin = raf.length();
-            int n = 1;
-            while (off < fin) {
-                Registro r = IORegistros.leerRegistroEnOffset(raf, off, md.getCampos());
-                long hasta = off + r.getTamanoBytes() - 1;
-                if (r.isActivo()) {
-                    Object llave = (r.getValores() != null && !r.getValores().isEmpty()) ? r.getValores().get(0) : "";
-                    texto += "Bloque " + n + " (" + off + " - " + hasta + ", " + r.getTamanoBytes() + " bytes): Activo - Llave: " + llave + "\n";
+            int numeroBloque = 1;
+            while (offset < fin) {
+                Registro registro = IORegistros.leerRegistroEnOffset(raf, offset, metadata.getCampos());
+                long hasta = offset + registro.getTamanoBytes() - 1;
+                if (registro.isActivo()) {
+                    Object llave = (registro.getValores() != null && !registro.getValores().isEmpty()) ? registro.getValores().get(0) : "";
+                    texto += "Bloque " + numeroBloque + " (" + offset + " - " + hasta + ", " + registro.getTamanoBytes() + " bytes): Activo - Llave: " + llave + "\n";
                 } else {
-                    texto += "Bloque " + n + " (" + off + " - " + hasta + ", " + r.getTamanoBytes() + " bytes): Hueco borrado\n";
+                    texto += "Bloque " + numeroBloque + " (" + offset + " - " + hasta + ", " + registro.getTamanoBytes() + " bytes): Hueco borrado\n";
                 }
-                if (r.getTamanoBytes() <= 0) {
+                if (registro.getTamanoBytes() <= 0) {
                     break;
                 }
-                off += r.getTamanoBytes();
-                n++;
+                offset += registro.getTamanoBytes();
+                numeroBloque++;
             }
             raf.close();
         } catch (Exception ex) {
@@ -1066,22 +1037,19 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_MapaActionPerformed
 
     private void btn_ImportarJSONActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ImportarJSONActionPerformed
-        // TODO add your handling code here:
         if (!verificarAbierto()) {
             return;
         }
-        if (!gestor.getMetadataActual().isLlaveEstablecida()) {
-            JOptionPane.showMessageDialog(this, "El archivo necesita llave primaria");
-            return;
-        }
-        JFileChooser fc = new JFileChooser("./");
-        fc.setFileFilter(new FileNameExtensionFilter("Archivos JSON", "json"));
-        if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+        JFileChooser selector = new JFileChooser("./");
+        selector.setFileFilter(new FileNameExtensionFilter("Archivos JSON", "json"));
+        if (selector.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             try {
-                String res = exportador.importarJson(fc.getSelectedFile());
+                String resultado = exportador.importarJson(selector.getSelectedFile());
+                paginaRegistros = 1;
                 actualizarVistaCampos();
+                refrescarColumnas();
                 refrescarRegistros();
-                JOptionPane.showMessageDialog(this, res);
+                JOptionPane.showMessageDialog(this, resultado);
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage());
             }
@@ -1089,7 +1057,6 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_ImportarJSONActionPerformed
 
     private void btn_ModificarCampoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_ModificarCampoActionPerformed
-        // TODO add your handling code here:
         if (!verificarAbierto()) {
             return;
         }
@@ -1101,45 +1068,20 @@ public class FormPrincipal extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "No se pueden cambiar campos si ya hay registros");
             return;
         }
-        Dlg_Campos dlg = new Dlg_Campos(this, true, 1);
-        dlg.setVisible(true);
+        Dlg_Campos dialogo = new Dlg_Campos(this, true, 1);
+        dialogo.setVisible(true);
         refrescarColumnas();
         refrescarRegistros();
     }//GEN-LAST:event_btn_ModificarCampoActionPerformed
 
     private void btn_paginaAtrasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_paginaAtrasActionPerformed
-        // TODO add your handling code here:
         if (paginaRegistros > 1) {
             paginaRegistros--;
             refrescarRegistros();
         }
     }//GEN-LAST:event_btn_paginaAtrasActionPerformed
 
-    private void btn_CargarRegistroPruebaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_CargarRegistroPruebaActionPerformed
-        // TODO add your handling code here:
-        if (!verificarAbierto()) {
-            return;
-        }
-        if (!gestor.getMetadataActual().isLlaveEstablecida()) {
-            JOptionPane.showMessageDialog(this, "El archivo necesita llave primaria");
-            return;
-        }
-        JFileChooser fc = new JFileChooser("./");
-        fc.setFileFilter(new FileNameExtensionFilter("Archivos CSV", "csv"));
-        if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-            try {
-                String res = exportador.importarCsv(fc.getSelectedFile());
-                actualizarVistaCampos();
-                refrescarRegistros();
-                JOptionPane.showMessageDialog(this, res);
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, ex.getMessage());
-            }
-        }
-    }//GEN-LAST:event_btn_CargarRegistroPruebaActionPerformed
-
     private void btn_BuscarRegistroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_BuscarRegistroActionPerformed
-        // TODO add your handling code here:
         if (!verificarAbierto()) {
             return;
         }
@@ -1147,11 +1089,10 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_BuscarRegistroActionPerformed
 
     private void txt_numPagActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txt_numPagActionPerformed
-        // TODO add your handling code here:
         try {
-            int n = Integer.parseInt(txt_numPag.getText().trim());
-            if (n >= 1 && n <= calcularPaginas()) {
-                paginaRegistros = n;
+            int numero = Integer.parseInt(txt_numPag.getText().trim());
+            if (numero >= 1 && numero <= calcularPaginas()) {
+                paginaRegistros = numero;
                 refrescarRegistros();
             }
         } catch (Exception ex) {
@@ -1160,19 +1101,18 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_txt_numPagActionPerformed
 
     private void btn_XMLActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_XMLActionPerformed
-        // TODO add your handling code here:
         if (!verificarAbierto()) {
             return;
         }
         try {
-            JFileChooser fc = new JFileChooser("./");
-            fc.setSelectedFile(new File(gestor.getMetadataActual().getArchivo() + ".xml"));
-            if (fc.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
-                File dest = fc.getSelectedFile();
-                if (!dest.getName().toLowerCase().endsWith(".xml")) {
-                    dest = new File(dest.getAbsolutePath() + ".xml");
+            JFileChooser selector = new JFileChooser("./");
+            selector.setSelectedFile(new File(gestor.getMetadataActual().getArchivo() + ".xml"));
+            if (selector.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+                File destino = selector.getSelectedFile();
+                if (!destino.getName().toLowerCase().endsWith(".xml")) {
+                    destino = new File(destino.getAbsolutePath() + ".xml");
                 }
-                exportador.exportarXML(dest);
+                exportador.exportarXML(destino);
                 JOptionPane.showMessageDialog(this, "XML y XSD exportados");
             }
         } catch (Exception ex) {
@@ -1188,12 +1128,12 @@ public class FormPrincipal extends javax.swing.JFrame {
         return true;
     }
 
-    // pregunta si quiere guardar cuando cambia o cierra el archivo
+    // pregunta si se desean guardar los cambios antes de cerrar o cambiar archivo
     private void revisarGuardadoPrevio() throws Exception {
         if (gestor.getMetadataActual() != null) {
             if (gestor.getModificado()) {
-                int op = JOptionPane.showConfirmDialog(this, "Desea guardar los cambios?", "Guardar", JOptionPane.YES_NO_OPTION);
-                if (op == JOptionPane.YES_OPTION) {
+                int opcion = JOptionPane.showConfirmDialog(this, "Desea guardar los cambios?", "Guardar", JOptionPane.YES_NO_OPTION);
+                if (opcion == JOptionPane.YES_OPTION) {
                     gestor.guardarArchivo();
                 } else {
                     gestor.setModificado(false);
@@ -1210,70 +1150,69 @@ public class FormPrincipal extends javax.swing.JFrame {
         }
     }
 
-    // habilita o deshabilita las pestanas aunque sigan visibles
     private void habilitarPestanas(boolean activo) {
         for (int i = 1; i < tab_PanelDeArchivos.getTabCount(); i++) {
             tab_PanelDeArchivos.setEnabledAt(i, activo);
         }
     }
 
-    // actualiza la tabla de campos del panel derecho
     public void actualizarVistaCampos() {
-        MetaData md = gestor.getMetadataActual();
-        if (md == null) {
+        MetaData metadata = gestor.getMetadataActual();
+        if (metadata == null) {
             return;
         }
-        lbl_ResumenArchivo.setText("Activos: " + md.getRegistrosActivos() + " | Huecos: " + md.getRegistrosEliminados());
+        lbl_ResumenArchivo.setText("Activos: " + metadata.getRegistrosActivos() + " | Huecos: " + metadata.getRegistrosEliminados());
         modeloCampos.setRowCount(0);
-        for (int i = 0; i < md.getCampos().size(); i++) {
-            Campo c = md.getCampos().get(i);
+        for (int i = 0; i < metadata.getCampos().size(); i++) {
+            Campo campo = metadata.getCampos().get(i);
             String llave = "No";
-            if (c.getEsLlave()) {
+            if (campo.getEsLlave()) {
                 llave = "Primaria";
-            } else if (gestor.obtenerArbolDeCampo(c.getNombre()) != null) {
+            } else if (gestor.obtenerArbolDeCampo(campo.getNombre()) != null) {
                 llave = "Indexado";
             }
-            modeloCampos.addRow(new Object[]{c.getNombre(), c.getTipoDato(), llave});
+            String obligatorio = campo.isObligatorio() ? "Si" : "No";
+            modeloCampos.addRow(new Object[]{campo.getNombre(), campo.getTipoDato(), llave, obligatorio});
         }
     }
 
     private void refrescarColumnas() {
         modeloTabla.setColumnCount(0);
-        MetaData md = gestor.getMetadataActual();
-        if (md == null) {
+        MetaData metadata = gestor.getMetadataActual();
+        if (metadata == null) {
             return;
         }
-        for (int i = 0; i < md.getCampos().size(); i++) {
-            modeloTabla.addColumn(md.getCampos().get(i).getNombre());
+        for (int i = 0; i < metadata.getCampos().size(); i++) {
+            modeloTabla.addColumn(metadata.getCampos().get(i).getNombre());
         }
         for (int i = 0; i < tbl_registros.getColumnCount(); i++) {
             tbl_registros.getColumnModel().getColumn(i).setPreferredWidth(130);
         }
     }
 
-    // carga en la tabla solo los 50 registros de la pagina actual
+    // carga en la tabla los 50 registros de la pagina actual
     private void refrescarRegistros() {
         modeloTabla.setRowCount(0);
         offsetsPagina.clear();
         if (gestor.getMetadataActual() == null) {
             return;
         }
-        int totalP = calcularPaginas();
-        if (paginaRegistros > totalP) {
-            paginaRegistros = totalP;
+        int totalPaginas = calcularPaginas();
+        if (paginaRegistros > totalPaginas) {
+            paginaRegistros = totalPaginas;
         }
         if (paginaRegistros < 1) {
             paginaRegistros = 1;
         }
         txt_numPag.setText("" + paginaRegistros);
-        lbl_totalPag.setText("/ " + totalP);
+        lbl_totalPag.setText("/ " + totalPaginas);
 
         try {
-            ArrayList<Registro> lista = archivoDatos.leerPaginaActivos(paginaRegistros, registrosXPagina);
+            ArrayList<Registro> lista = archivoDatos.leerPaginaActivos(paginaRegistros, registrosPorPagina);
             for (int i = 0; i < lista.size(); i++) {
-                Registro r = lista.get(i);
-                offsetsPagina.add(r.getOffset());
-                modeloTabla.addRow(r.getValores().toArray());
+                Registro registro = lista.get(i);
+                offsetsPagina.add(registro.getOffset());
+                modeloTabla.addRow(registro.getValores().toArray());
             }
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
@@ -1284,113 +1223,96 @@ public class FormPrincipal extends javax.swing.JFrame {
         if (gestor.getMetadataActual() == null) {
             return 1;
         }
-        long act = gestor.getMetadataActual().getRegistrosActivos();
-        int p = (int) Math.ceil((double) act / registrosXPagina);
-        return (p < 1) ? 1 : p;
+        long activos = gestor.getMetadataActual().getRegistrosActivos();
+        int paginas = (int) Math.ceil((double) activos / registrosPorPagina);
+        return (paginas < 1) ? 1 : paginas;
     }
 
-    // ventana sencilla para buscar exacto, por rango o comparar con y sin arbol B
     private void abrirVentanaBuscar() {
-        final MetaData md = gestor.getMetadataActual();
-        if (md.getCampos().isEmpty()) {
+        final MetaData metadata = gestor.getMetadataActual();
+        if (metadata.getCampos().isEmpty()) {
             JOptionPane.showMessageDialog(this, "No hay campos");
             return;
         }
 
-        final JDialog dlg = new JDialog(this, "Buscar Registro", true);
-        dlg.setLayout(new BorderLayout(8, 8));
+        final JDialog dialogo = new JDialog(this, "Buscar Registro", true);
+        dialogo.setLayout(new BorderLayout(8, 8));
 
-        JPanel arriba = new JPanel(new GridLayout(4, 2, 5, 5));
-        final JComboBox<Campo> cbCampo = new JComboBox<>(md.getCampos().toArray(new Campo[0]));
-        final JComboBox<String> cbTipo = new JComboBox<>(new String[]{
-            "Exacta", "Por Rango", "Comparar Arbol B vs Secuencial"
+        JPanel panelCampos = new JPanel(new GridLayout(4, 2, 5, 5));
+        final JComboBox<Campo> comboCampo = new JComboBox<>(metadata.getCampos().toArray(new Campo[0]));
+        final JComboBox<String> comboModo = new JComboBox<>(new String[]{
+            "Exacta", "Por Rango"
         });
-        final JTextField tfValor = new JTextField();
-        final JTextField tfHasta = new JTextField();
+        final JTextField textoValor = new JTextField();
+        final JTextField textoHasta = new JTextField();
 
-        arriba.add(new JLabel(" Campo:"));
-        arriba.add(cbCampo);
-        arriba.add(new JLabel(" Modo:"));
-        arriba.add(cbTipo);
-        arriba.add(new JLabel(" Valor / Desde:"));
-        arriba.add(tfValor);
-        arriba.add(new JLabel(" Hasta (si es rango):"));
-        arriba.add(tfHasta);
+        panelCampos.add(new JLabel(" Campo:"));
+        panelCampos.add(comboCampo);
+        panelCampos.add(new JLabel(" Modo:"));
+        panelCampos.add(comboModo);
+        panelCampos.add(new JLabel(" Valor / Desde:"));
+        panelCampos.add(textoValor);
+        panelCampos.add(new JLabel(" Hasta (si es rango):"));
+        panelCampos.add(textoHasta);
 
-        final DefaultTableModel modRes = new DefaultTableModel();
-        modRes.addColumn("Offset");
-        for (int i = 0; i < md.getCampos().size(); i++) {
-            modRes.addColumn(md.getCampos().get(i).getNombre());
+        final DefaultTableModel modeloResultados = new DefaultTableModel();
+        modeloResultados.addColumn("Offset");
+        for (int i = 0; i < metadata.getCampos().size(); i++) {
+            modeloResultados.addColumn(metadata.getCampos().get(i).getNombre());
         }
-        JTable tablaRes = new JTable(modRes);
-        final JTextArea areaDatos = new JTextArea("Escriba que desea buscar.", 4, 50);
+        JTable tablaResultados = new JTable(modeloResultados);
+        final JTextArea areaDatos = new JTextArea("Escriba que desea buscar.", 3, 50);
         areaDatos.setEditable(false);
 
-        JButton btnEjecutar = new JButton("Buscar");
-        btnEjecutar.addActionListener(new ActionListener() {
+        JButton botonEjecutar = new JButton("Buscar");
+        botonEjecutar.addActionListener(new ActionListener() {
             @Override
-            public void actionPerformed(ActionEvent e) {
+            public void actionPerformed(ActionEvent evento) {
                 try {
-                    Campo c = (Campo) cbCampo.getSelectedItem();
-                    int modo = cbTipo.getSelectedIndex();
-                    modRes.setRowCount(0);
+                    Campo campo = (Campo) comboCampo.getSelectedItem();
+                    int modo = comboModo.getSelectedIndex();
+                    modeloResultados.setRowCount(0);
                     ArrayList<Registro> encontrados;
 
                     if (modo == 0) {
-                        encontrados = archivoDatos.buscarExacto(c.getNombre(), tfValor.getText(), false);
-                        areaDatos.setText("Encontrados: " + encontrados.size()
-                                + " | Leidos disco: " + archivoDatos.ultimosLeidos
-                                + " | Nodos visitados: " + archivoDatos.ultimosNodos
-                                + " | Tiempo: " + archivoDatos.ultimoTiempo + " ms");
-                    } else if (modo == 1) {
-                        encontrados = archivoDatos.buscarPorRango(c.getNombre(), tfValor.getText(), tfHasta.getText(), false);
-                        areaDatos.setText("Encontrados: " + encontrados.size()
-                                + " | Leidos disco: " + archivoDatos.ultimosLeidos
-                                + " | Nodos visitados: " + archivoDatos.ultimosNodos
-                                + " | Tiempo: " + archivoDatos.ultimoTiempo + " ms");
+                        encontrados = archivoDatos.buscarExacto(campo.getNombre(), textoValor.getText());
                     } else {
-                        if (gestor.obtenerArbolDeCampo(c.getNombre()) == null) {
-                            JOptionPane.showMessageDialog(dlg, "Ese campo no tiene Arbol B creado");
-                            return;
-                        }
-                        encontrados = archivoDatos.buscarExacto(c.getNombre(), tfValor.getText(), false);
-                        String linea1 = "Con Arbol B -> Leidos: " + archivoDatos.ultimosLeidos
-                                + " | Nodos: " + archivoDatos.ultimosNodos
-                                + " | Tiempo: " + archivoDatos.ultimoTiempo + " ms";
-                        archivoDatos.buscarExacto(c.getNombre(), tfValor.getText(), true);
-                        String linea2 = "Secuencial -> Leidos: " + archivoDatos.ultimosLeidos
-                                + " | Tiempo: " + archivoDatos.ultimoTiempo + " ms";
-                        areaDatos.setText(linea1 + "\n" + linea2);
+                        encontrados = archivoDatos.buscarPorRango(campo.getNombre(), textoValor.getText(), textoHasta.getText());
                     }
 
+                    areaDatos.setText("Encontrados: " + encontrados.size()
+                            + " | Leidos disco: " + archivoDatos.ultimosLeidos
+                            + " | Nodos visitados: " + archivoDatos.ultimosNodos
+                            + " | Tiempo: " + archivoDatos.ultimoTiempo + " ms");
+
                     for (int i = 0; i < encontrados.size(); i++) {
-                        Registro r = encontrados.get(i);
-                        Object[] fila = new Object[md.getCampos().size() + 1];
-                        fila[0] = r.getOffset();
-                        for (int j = 0; j < md.getCampos().size(); j++) {
-                            fila[j + 1] = r.getValores().get(j);
+                        Registro registro = encontrados.get(i);
+                        Object[] fila = new Object[metadata.getCampos().size() + 1];
+                        fila[0] = registro.getOffset();
+                        for (int j = 0; j < metadata.getCampos().size(); j++) {
+                            fila[j + 1] = registro.getValores().get(j);
                         }
-                        modRes.addRow(fila);
+                        modeloResultados.addRow(fila);
                     }
                 } catch (Exception ex) {
-                    JOptionPane.showMessageDialog(dlg, ex.getMessage());
+                    JOptionPane.showMessageDialog(dialogo, ex.getMessage());
                 }
             }
         });
 
-        JPanel pnlNorte = new JPanel(new BorderLayout(5, 5));
-        pnlNorte.add(arriba, BorderLayout.CENTER);
-        pnlNorte.add(btnEjecutar, BorderLayout.SOUTH);
+        JPanel panelNorte = new JPanel(new BorderLayout(5, 5));
+        panelNorte.add(panelCampos, BorderLayout.CENTER);
+        panelNorte.add(botonEjecutar, BorderLayout.SOUTH);
 
-        JScrollPane scroll = new JScrollPane(tablaRes);
+        JScrollPane scroll = new JScrollPane(tablaResultados);
         scroll.setPreferredSize(new Dimension(600, 220));
 
-        dlg.add(pnlNorte, BorderLayout.NORTH);
-        dlg.add(scroll, BorderLayout.CENTER);
-        dlg.add(new JScrollPane(areaDatos), BorderLayout.SOUTH);
-        dlg.pack();
-        dlg.setLocationRelativeTo(this);
-        dlg.setVisible(true);
+        dialogo.add(panelNorte, BorderLayout.NORTH);
+        dialogo.add(scroll, BorderLayout.CENTER);
+        dialogo.add(new JScrollPane(areaDatos), BorderLayout.SOUTH);
+        dialogo.pack();
+        dialogo.setLocationRelativeTo(this);
+        dialogo.setVisible(true);
     }
 
     public IOEncabezado getArchivo() {
@@ -1426,7 +1348,6 @@ public class FormPrincipal extends javax.swing.JFrame {
     private javax.swing.JButton btn_BorrarCampo;
     private javax.swing.JButton btn_BorrarRegistro;
     private javax.swing.JButton btn_BuscarRegistro;
-    private javax.swing.JButton btn_CargarRegistroPrueba;
     private javax.swing.JButton btn_CerrarArchivo;
     private javax.swing.JButton btn_CrearArchivo;
     private javax.swing.JButton btn_CrearCampo;
@@ -1472,9 +1393,9 @@ public class FormPrincipal extends javax.swing.JFrame {
     IORegistros archivoDatos;
     ArchivoImportarExportar exportador;
     int paginaRegistros = 1;
-    int registrosXPagina = 50;
-    ArrayList<Long> offsetsPagina = new ArrayList<>(); // guarda los offsets de las filas mostradas
-    DefaultTableModel modeloCampos = new DefaultTableModel(new Object[]{"Nombre", "Tipo", "Llave"}, 0) {
+    int registrosPorPagina = 50;
+    ArrayList<Long> offsetsPagina = new ArrayList<>(); // offsets de las filas mostradas en la pagina
+    DefaultTableModel modeloCampos = new DefaultTableModel(new Object[]{"Nombre", "Tipo", "Llave", "Obligatorio"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;

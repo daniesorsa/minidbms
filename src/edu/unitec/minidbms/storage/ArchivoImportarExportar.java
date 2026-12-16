@@ -29,52 +29,50 @@ public class ArchivoImportarExportar {
         this.ioRegistros = ioRegistros;
     }
 
-    // exporta los registros activos a un archivo .xml y crea tambien su .xsd
     public void exportarXML(File archivoXML) throws Exception {
         File archivoDatos = ioEncabezado.getArchivoActual();
-        MetaData md = ioEncabezado.getMetadataActual();
-        ArrayList<Campo> campos = md.getCampos();
+        MetaData metadata = ioEncabezado.getMetadataActual();
+        ArrayList<Campo> campos = metadata.getCampos();
 
         File xml = archivoXML.getAbsoluteFile();
-        // cambiamos .xml por .xsd para el esquema
         String nombreXSD = xml.getName().substring(0, xml.getName().lastIndexOf('.')) + ".xsd";
         File xsd = new File(xml.getParentFile(), nombreXSD);
         generarXSD(xsd, campos);
 
-        String raiz = limpiarNombreXml(md.getArchivo());
-        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(xml), "UTF-8"));
+        String raiz = limpiarNombreXml(metadata.getArchivo());
+        BufferedWriter escritor = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(xml), "UTF-8"));
         RandomAccessFile raf = new RandomAccessFile(archivoDatos, "r");
         try {
-            bw.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
-            bw.write("<" + raiz + " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"" + xsd.getName() + "\">\n");
+            escritor.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+            escritor.write("<" + raiz + " xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:noNamespaceSchemaLocation=\"" + xsd.getName() + "\">\n");
 
             long offset = IOEncabezado.TAM_ENCABEZADO;
             long fin = raf.length();
 
             while (offset < fin) {
-                Registro reg = IORegistros.leerRegistroEnOffset(raf, offset, campos);
-                if (reg.isActivo() && reg.getValores() != null) {
-                    bw.write("  <Registro>\n");
+                Registro registro = IORegistros.leerRegistroEnOffset(raf, offset, campos);
+                if (registro.isActivo() && registro.getValores() != null) {
+                    escritor.write("  <Registro>\n");
                     for (int i = 0; i < campos.size(); i++) {
-                        Object val = reg.getValores().get(i);
-                        if (val != null) {
-                            String tag = limpiarNombreXml(campos.get(i).getNombre());
-                            bw.write("    <" + tag + ">" + val + "</" + tag + ">\n");
+                        Object valor = registro.getValores().get(i);
+                        if (valor != null) {
+                            String etiqueta = limpiarNombreXml(campos.get(i).getNombre());
+                            escritor.write("    <" + etiqueta + ">" + valor + "</" + etiqueta + ">\n");
                         }
                     }
-                    bw.write("  </Registro>\n");
+                    escritor.write("  </Registro>\n");
                 }
-                if (reg.getTamanoBytes() <= 0) {
+                if (registro.getTamanoBytes() <= 0) {
                     break;
                 }
-                offset += reg.getTamanoBytes();
+                offset += registro.getTamanoBytes();
             }
-            bw.write("</" + raiz + ">\n");
+            escritor.write("</" + raiz + ">\n");
         } finally {
-            bw.close();
+            escritor.close();
             raf.close();
         }
-        validarXml(xml, xsd); // revisamos que el xml cumpla el xsd
+        validarXml(xml, xsd); // se valida que el xml cumpla el xsd
     }
 
     public void validarXml(File archivoXml, File archivoXsd) throws Exception {
@@ -83,50 +81,49 @@ public class ArchivoImportarExportar {
         validador.validate(new StreamSource(archivoXml));
     }
 
-    // escribe el archivo .xsd segun los campos de la metadata
     public void generarXSD(File archivoXSD, ArrayList<Campo> campos) throws Exception {
-        MetaData md = ioEncabezado.getMetadataActual();
-        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(archivoXSD), "UTF-8"));
+        MetaData metadata = ioEncabezado.getMetadataActual();
+        BufferedWriter escritor = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(archivoXSD), "UTF-8"));
         try {
-            bw.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
-            bw.write("<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\">\n");
-            bw.write("  <xs:element name=\"" + limpiarNombreXml(md.getArchivo()) + "\">\n");
-            bw.write("    <xs:complexType>\n");
-            bw.write("      <xs:sequence>\n");
-            bw.write("        <xs:element name=\"Registro\" minOccurs=\"0\" maxOccurs=\"unbounded\">\n");
-            bw.write("          <xs:complexType>\n");
-            bw.write("            <xs:sequence>\n");
+            escritor.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+            escritor.write("<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\">\n");
+            escritor.write("  <xs:element name=\"" + limpiarNombreXml(metadata.getArchivo()) + "\">\n");
+            escritor.write("    <xs:complexType>\n");
+            escritor.write("      <xs:sequence>\n");
+            escritor.write("        <xs:element name=\"Registro\" minOccurs=\"0\" maxOccurs=\"unbounded\">\n");
+            escritor.write("          <xs:complexType>\n");
+            escritor.write("            <xs:sequence>\n");
 
             for (int i = 0; i < campos.size(); i++) {
-                Campo c = campos.get(i);
-                String nom = limpiarNombreXml(c.getNombre());
-                String min = (c.isObligatorio() || c.getEsLlave()) ? "1" : "0";
-                String tipo = obtenerTipoXsd(c.getTipoDato());
+                Campo campo = campos.get(i);
+                String nombre = limpiarNombreXml(campo.getNombre());
+                String minimo = (campo.isObligatorio() || campo.getEsLlave()) ? "1" : "0";
+                String tipo = obtenerTipoXsd(campo.getTipoDato());
                 if (tipo != null) {
-                    bw.write("              <xs:element name=\"" + nom + "\" type=\"" + tipo + "\" minOccurs=\"" + min + "\"/>\n");
+                    escritor.write("              <xs:element name=\"" + nombre + "\" type=\"" + tipo + "\" minOccurs=\"" + minimo + "\"/>\n");
                 } else {
-                    bw.write("              <xs:element name=\"" + nom + "\" type=\"xs:string\" minOccurs=\"" + min + "\"/>\n");
+                    escritor.write("              <xs:element name=\"" + nombre + "\" type=\"xs:string\" minOccurs=\"" + minimo + "\"/>\n");
                 }
             }
 
-            bw.write("            </xs:sequence>\n");
-            bw.write("          </xs:complexType>\n");
-            bw.write("        </xs:element>\n");
-            bw.write("      </xs:sequence>\n");
-            bw.write("    </xs:complexType>\n");
+            escritor.write("            </xs:sequence>\n");
+            escritor.write("          </xs:complexType>\n");
+            escritor.write("        </xs:element>\n");
+            escritor.write("      </xs:sequence>\n");
+            escritor.write("    </xs:complexType>\n");
 
-            if (md.isLlaveEstablecida()) {
-                String pk = limpiarNombreXml(campos.get(0).getNombre());
-                bw.write("    <xs:key name=\"pk_" + pk + "\">\n");
-                bw.write("      <xs:selector xpath=\"Registro\"/>\n");
-                bw.write("      <xs:field xpath=\"" + pk + "\"/>\n");
-                bw.write("    </xs:key>\n");
+            if (metadata.isLlaveEstablecida()) {
+                String llavePrimaria = limpiarNombreXml(campos.get(0).getNombre());
+                escritor.write("    <xs:key name=\"pk_" + llavePrimaria + "\">\n");
+                escritor.write("      <xs:selector xpath=\"Registro\"/>\n");
+                escritor.write("      <xs:field xpath=\"" + llavePrimaria + "\"/>\n");
+                escritor.write("    </xs:key>\n");
             }
 
-            bw.write("  </xs:element>\n");
-            bw.write("</xs:schema>\n");
+            escritor.write("  </xs:element>\n");
+            escritor.write("</xs:schema>\n");
         } finally {
-            bw.close();
+            escritor.close();
         }
     }
 
@@ -154,52 +151,51 @@ public class ArchivoImportarExportar {
         return limpio;
     }
 
-    // exporta los registros activos leyendo uno por uno del archivo .dat hacia el .json
     public void exportarJson(File archivoDestino) throws Exception {
         File archivoDatos = ioEncabezado.getArchivoActual();
-        MetaData md = ioEncabezado.getMetadataActual();
-        ArrayList<Campo> campos = md.getCampos();
+        MetaData metadata = ioEncabezado.getMetadataActual();
+        ArrayList<Campo> campos = metadata.getCampos();
 
-        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(archivoDestino), "UTF-8"));
+        BufferedWriter escritor = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(archivoDestino), "UTF-8"));
         RandomAccessFile raf = new RandomAccessFile(archivoDatos, "r");
         try {
-            bw.write("{\n");
-            String pk = md.isLlaveEstablecida() ? campos.get(0).getNombre() : "";
-            bw.write("  \"llavePrimaria\": \"" + pk + "\",\n");
-            bw.write("  \"llavesForaneas\": [],\n");
-            bw.write("  \"registros\": [");
+            escritor.write("{\n");
+            String llavePrimaria = metadata.isLlaveEstablecida() ? campos.get(0).getNombre() : "";
+            escritor.write("  \"llavePrimaria\": \"" + llavePrimaria + "\",\n");
+            escritor.write("  \"llavesForaneas\": [],\n");
+            escritor.write("  \"registros\": [");
 
             long offset = IOEncabezado.TAM_ENCABEZADO;
             long fin = raf.length();
             boolean primero = true;
 
             while (offset < fin) {
-                Registro reg = IORegistros.leerRegistroEnOffset(raf, offset, campos);
-                if (reg.isActivo() && reg.getValores() != null) {
+                Registro registro = IORegistros.leerRegistroEnOffset(raf, offset, campos);
+                if (registro.isActivo() && registro.getValores() != null) {
                     if (!primero) {
-                        bw.write(",");
+                        escritor.write(",");
                     }
-                    bw.write("\n    {\n");
+                    escritor.write("\n    {\n");
                     for (int i = 0; i < campos.size(); i++) {
-                        Campo c = campos.get(i);
-                        Object v = reg.getValores().get(i);
-                        bw.write("      \"" + c.getNombre() + "\": " + valorAJson(c.getTipoDato(), v));
+                        Campo campo = campos.get(i);
+                        Object valor = registro.getValores().get(i);
+                        escritor.write("      \"" + campo.getNombre() + "\": " + valorAJson(campo.getTipoDato(), valor));
                         if (i < campos.size() - 1) {
-                            bw.write(",");
+                            escritor.write(",");
                         }
-                        bw.write("\n");
+                        escritor.write("\n");
                     }
-                    bw.write("    }");
+                    escritor.write("    }");
                     primero = false;
                 }
-                if (reg.getTamanoBytes() <= 0) {
+                if (registro.getTamanoBytes() <= 0) {
                     break;
                 }
-                offset += reg.getTamanoBytes();
+                offset += registro.getTamanoBytes();
             }
-            bw.write(primero ? "]\n}\n" : "\n  ]\n}\n");
+            escritor.write(primero ? "]\n}\n" : "\n  ]\n}\n");
         } finally {
-            bw.close();
+            escritor.close();
             raf.close();
         }
     }
@@ -211,124 +207,93 @@ public class ArchivoImportarExportar {
         if (tipo == TipoDato.ENTERO || tipo == TipoDato.DECIMAL || tipo == TipoDato.BOOLEANO) {
             return valor.toString();
         }
-        String txt = valor.toString().replace("\\", "\\\\").replace("\"", "\\\"");
-        return "\"" + txt + "\"";
+        String texto = valor.toString().replace("\\", "\\\\").replace("\"", "\\\"");
+        return "\"" + texto + "\"";
     }
 
-    // carga registros leyendo linea por linea un archivo .csv
-    public String importarCsv(File archivoCsv) throws Exception {
-        MetaData md = ioEncabezado.getMetadataActual();
-        ArrayList<Campo> campos = md.getCampos();
-        int insertados = 0;
-        int errores = 0;
-
-        BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(archivoCsv), "UTF-8"));
-        try {
-            String encabezado = br.readLine();
-            if (encabezado == null) {
-                throw new Exception("El CSV esta vacio");
-            }
-            String[] cols = encabezado.replace("\uFEFF", "").split(",", -1);
-            if (cols.length != campos.size()) {
-                throw new Exception("La cantidad de columnas del CSV no coincide con el archivo");
-            }
-            for (int i = 0; i < campos.size(); i++) {
-                if (!cols[i].replace("\"", "").trim().equalsIgnoreCase(campos.get(i).getNombre())) {
-                    throw new Exception("Los nombres de columnas del CSV no coinciden");
-                }
-            }
-
-            String linea;
-            while ((linea = br.readLine()) != null) {
-                if (linea.trim().equals("")) {
-                    continue;
-                }
-                String[] partes = linea.split(",", -1);
-                if (partes.length != campos.size() || linea.contains("|")) {
-                    errores++;
-                    continue;
-                }
-                ArrayList<String> fila = new ArrayList<>();
-                for (int i = 0; i < partes.length; i++) {
-                    fila.add(partes[i].replace("\"", "").trim());
-                }
-                try {
-                    ioRegistros.insertarRegistro(fila);
-                    insertados++;
-                } catch (Exception ex) {
-                    errores++;
-                }
-            }
-        } finally {
-            br.close();
-        }
-        return "Registros cargados: " + insertados + "\nCon error o repetidos: " + errores;
-    }
-
-    // lee un archivo .json linea por linea y mete cada objeto como registro
     public String importarJson(File archivoJson) throws Exception {
-        MetaData md = ioEncabezado.getMetadataActual();
-        ArrayList<Campo> campos = md.getCampos();
+        MetaData metadata = ioEncabezado.getMetadataActual();
         int insertados = 0;
         int errores = 0;
+        String llavePrimariaJson = "";
 
-        BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(archivoJson), "UTF-8"));
+        BufferedReader lector = new BufferedReader(new InputStreamReader(new FileInputStream(archivoJson), "UTF-8"));
+        RandomAccessFile raf = null;
         try {
             boolean enRegistros = false;
             boolean enObjeto = false;
-            boolean revisado = false;
-            ArrayList<String> nombresObj = new ArrayList<>();
-            ArrayList<String> valoresObj = new ArrayList<>();
+            boolean esquemaListo = false;
+            ArrayList<String> nombresObjeto = new ArrayList<>();
+            ArrayList<String> valoresObjeto = new ArrayList<>();
+            ArrayList<Boolean> comillasObjeto = new ArrayList<>();
 
             String linea;
-            while ((linea = br.readLine()) != null) {
-                String lin = linea.trim();
+            while ((linea = lector.readLine()) != null) {
+                String lineaLimpia = linea.trim();
                 if (!enRegistros) {
-                    if (lin.contains("\"registros\"") || lin.equals("[")) {
-                        enRegistros = true; // empezamos a leer el arreglo de registros
+                    if (lineaLimpia.contains("\"llavePrimaria\"") && lineaLimpia.contains(":")) {
+                        int posicionDosPuntos = lineaLimpia.indexOf(":");
+                        String textoLlave = lineaLimpia.substring(posicionDosPuntos + 1).trim();
+                        if (textoLlave.endsWith(",")) {
+                            textoLlave = textoLlave.substring(0, textoLlave.length() - 1).trim();
+                        }
+                        llavePrimariaJson = textoLlave.replace("\"", "").trim();
+                    }
+                    if (lineaLimpia.contains("\"registros\"") || lineaLimpia.equals("[")) {
+                        enRegistros = true;
                     }
                     continue;
                 }
-                if (lin.startsWith("]")) {
+                if (lineaLimpia.startsWith("]")) {
                     break;
                 }
-                if (lin.equals("{")) {
-                    nombresObj.clear();
-                    valoresObj.clear();
+                if (lineaLimpia.equals("{")) {
+                    nombresObjeto.clear();
+                    valoresObjeto.clear();
+                    comillasObjeto.clear();
                     enObjeto = true;
                     continue;
                 }
-                if (lin.startsWith("}") && enObjeto) {
+                if (lineaLimpia.startsWith("}") && enObjeto) {
                     enObjeto = false;
-                    // verificamos que el json tenga los mismos campos de nuestra tabla
-                    if (!revisado) {
-                        if (nombresObj.size() != campos.size()) {
-                            throw new Exception("La cantidad de campos del JSON no coincide");
-                        }
-                        for (int i = 0; i < campos.size(); i++) {
-                            if (buscarPosNombre(nombresObj, campos.get(i).getNombre()) == -1) {
-                                throw new Exception("Falta el campo " + campos.get(i).getNombre() + " en el JSON");
+                    // si esta vacio crea los campos, y si ya tiene campos revisa que coincidan
+                    if (!esquemaListo) {
+                        if (metadata.getCampos().isEmpty()) {
+                            int posicionPrimaria = buscarPosicionNombre(nombresObjeto, llavePrimariaJson);
+                            if (posicionPrimaria == -1 && !nombresObjeto.isEmpty()) {
+                                posicionPrimaria = 0;
                             }
+                            for (int i = 0; i < nombresObjeto.size(); i++) {
+                                String nombreCampo = nombresObjeto.get(i);
+                                TipoDato tipo = deducirTipoJson(valoresObjeto.get(i), comillasObjeto.get(i));
+                                int longitudTexto = (tipo == TipoDato.TEXTO) ? 250 : 0;
+                                boolean esLlave = (i == posicionPrimaria);
+                                ioEncabezado.crearCampo(nombreCampo, tipo, longitudTexto, esLlave, "", esLlave, null);
+                            }
+                        } else if (!coincidenCampos(metadata, nombresObjeto, llavePrimariaJson)) {
+                            throw new Exception("El archivo ya tiene campos, importe JSON a un archivo vacio");
                         }
-                        revisado = true;
+                        raf = new RandomAccessFile(ioEncabezado.getArchivoActual(), "rw");
+                        esquemaListo = true;
                     }
 
+                    ArrayList<Campo> campos = metadata.getCampos();
                     ArrayList<String> fila = new ArrayList<>();
                     boolean tieneBarra = false;
                     for (int i = 0; i < campos.size(); i++) {
-                        int p = buscarPosNombre(nombresObj, campos.get(i).getNombre());
-                        String v = (p >= 0) ? valoresObj.get(p) : "";
-                        if (v.contains("|")) {
+                        int posicion = buscarPosicionNombre(nombresObjeto, campos.get(i).getNombre());
+                        String valor = (posicion >= 0) ? valoresObjeto.get(posicion) : "";
+                        if (valor.contains("|")) {
                             tieneBarra = true;
                         }
-                        fila.add(v);
+                        fila.add(valor);
                     }
-                    if (tieneBarra || nombresObj.size() != campos.size()) {
+                    if (tieneBarra || nombresObjeto.size() != campos.size()) {
                         errores++;
                         continue;
                     }
                     try {
-                        ioRegistros.insertarRegistro(fila);
+                        ioRegistros.insertarRegistroEnArchivo(fila, raf);
                         insertados++;
                     } catch (Exception ex) {
                         errores++;
@@ -336,30 +301,93 @@ public class ArchivoImportarExportar {
                     continue;
                 }
 
-                // sacamos el nombre del campo y su valor separados por :
-                if (enObjeto && lin.contains(":")) {
-                    int pos = lin.indexOf(":");
-                    String nom = lin.substring(0, pos).replace("\"", "").trim();
-                    String val = lin.substring(pos + 1).trim();
-                    if (val.endsWith(",")) {
-                        val = val.substring(0, val.length() - 1).trim();
+                if (enObjeto && lineaLimpia.contains(":")) {
+                    int posicion = lineaLimpia.indexOf(":");
+                    String nombre = lineaLimpia.substring(0, posicion).replace("\"", "").trim();
+                    String valor = lineaLimpia.substring(posicion + 1).trim();
+                    if (valor.endsWith(",")) {
+                        valor = valor.substring(0, valor.length() - 1).trim();
                     }
-                    if (val.equals("null")) {
-                        val = "";
-                    } else if (val.startsWith("\"") && val.endsWith("\"") && val.length() >= 2) {
-                        val = val.substring(1, val.length() - 1).replace("\\\"", "\"").replace("\\\\", "\\");
+                    boolean tieneComillas = false;
+                    if (valor.equals("null")) {
+                        valor = "";
+                    } else if (valor.startsWith("\"") && valor.endsWith("\"") && valor.length() >= 2) {
+                        tieneComillas = true;
+                        valor = valor.substring(1, valor.length() - 1).replace("\\\"", "\"").replace("\\\\", "\\");
                     }
-                    nombresObj.add(nom);
-                    valoresObj.add(val);
+                    nombresObjeto.add(nombre);
+                    valoresObjeto.add(valor);
+                    comillasObjeto.add(tieneComillas);
                 }
             }
         } finally {
-            br.close();
+            if (raf != null) {
+                raf.close();
+            }
+            lector.close();
         }
         return "Registros cargados: " + insertados + "\nCon error o repetidos: " + errores;
     }
 
-    private int buscarPosNombre(ArrayList<String> lista, String buscado) {
+    private boolean coincidenCampos(MetaData metadata, ArrayList<String> nombresJson, String llavePrimariaJson) {
+        ArrayList<Campo> campos = metadata.getCampos();
+        if (nombresJson.size() != campos.size()) {
+            return false;
+        }
+        if (!llavePrimariaJson.equals("") && metadata.isLlaveEstablecida()) {
+            if (!campos.get(0).getNombre().equalsIgnoreCase(llavePrimariaJson)) {
+                return false;
+            }
+        }
+        for (int i = 0; i < campos.size(); i++) {
+            if (buscarPosicionNombre(nombresJson, campos.get(i).getNombre()) == -1) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private TipoDato deducirTipoJson(String valor, boolean tieneComillas) {
+        if (!tieneComillas) {
+            if (valor.equalsIgnoreCase("true") || valor.equalsIgnoreCase("false")) {
+                return TipoDato.BOOLEANO;
+            }
+            if (!valor.contains(".")) {
+                try {
+                    Integer.parseInt(valor);
+                    return TipoDato.ENTERO;
+                } catch (NumberFormatException ex) {
+                }
+            }
+            try {
+                Double.parseDouble(valor);
+                return TipoDato.DECIMAL;
+            } catch (NumberFormatException ex) {
+            }
+            return TipoDato.TEXTO;
+        }
+        if (esFechaSimple(valor)) {
+            return TipoDato.FECHA;
+        }
+        return TipoDato.TEXTO;
+    }
+
+    private boolean esFechaSimple(String texto) {
+        if (texto == null || texto.length() != 10 || texto.charAt(4) != '-' || texto.charAt(7) != '-') {
+            return false;
+        }
+        for (int i = 0; i < 10; i++) {
+            if (i != 4 && i != 7 && !Character.isDigit(texto.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private int buscarPosicionNombre(ArrayList<String> lista, String buscado) {
+        if (buscado == null || buscado.equals("")) {
+            return -1;
+        }
         for (int i = 0; i < lista.size(); i++) {
             if (lista.get(i).equalsIgnoreCase(buscado)) {
                 return i;

@@ -95,7 +95,7 @@
                       <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="0" attributes="0">
                           <Component id="lbl_ArchivoActual" max="32767" attributes="0"/>
-                          <Component id="jScrollPane2" pref="265" max="32767" attributes="0"/>
+                          <Component id="jScrollPane2" pref="285" max="32767" attributes="0"/>
                           <Component id="btn_salir" max="32767" attributes="0"/>
                           <Group type="102" attributes="0">
                               <Group type="103" groupAlignment="0" attributes="0">
@@ -499,7 +499,7 @@
                                       <Component id="btn_BuscarRegistro" max="32767" attributes="0"/>
                                       <Component id="btn_ModificarRegistro" max="32767" attributes="0"/>
                                       <Component id="btn_BorrarRegistro" max="32767" attributes="0"/>
-                                      <Component id="btn_CargarRegistroPrueba" pref="125" max="32767" attributes="0"/>
+                                      <Component id="btn_ImportarJSON" pref="125" max="32767" attributes="0"/>
                                   </Group>
                                   <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
                                   <Group type="103" groupAlignment="0" attributes="0">
@@ -543,7 +543,7 @@
                                   <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
                                   <Component id="btn_BorrarRegistro" min="-2" pref="34" max="-2" attributes="0"/>
                                   <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
-                                  <Component id="btn_CargarRegistroPrueba" min="-2" pref="34" max="-2" attributes="0"/>
+                                  <Component id="btn_ImportarJSON" min="-2" pref="34" max="-2" attributes="0"/>
                                   <EmptySpace min="0" pref="130" max="32767" attributes="0"/>
                               </Group>
                               <Component id="jScrollPane1" pref="0" max="32767" attributes="0"/>
@@ -662,7 +662,7 @@
                     <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="txt_numPagActionPerformed"/>
                   </Events>
                 </Component>
-                <Component class="javax.swing.JButton" name="btn_CargarRegistroPrueba">
+                <Component class="javax.swing.JButton" name="btn_ImportarJSON">
                   <Properties>
                     <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                       <Color blue="de" green="cd" red="fc" type="rgb"/>
@@ -670,10 +670,10 @@
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Century Gothic" size="12" style="1"/>
                     </Property>
-                    <Property name="text" type="java.lang.String" value="Cargar CSV"/>
+                    <Property name="text" type="java.lang.String" value="Importar JSON"/>
                   </Properties>
                   <Events>
-                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btn_CargarRegistroPruebaActionPerformed"/>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btn_ImportarJSONActionPerformed"/>
                   </Events>
                 </Component>
                 <Component class="javax.swing.JButton" name="btn_paginaDelante">
@@ -823,9 +823,8 @@
                               <Group type="102" alignment="0" attributes="0">
                                   <Component id="btn_JSON" min="-2" pref="145" max="-2" attributes="0"/>
                                   <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
-                                  <Component id="btn_ImportarJSON" min="-2" pref="145" max="-2" attributes="0"/>
+                                  <Component id="btn_XML" min="-2" pref="145" max="-2" attributes="0"/>
                               </Group>
-                              <Component id="btn_XML" alignment="0" min="-2" pref="145" max="-2" attributes="0"/>
                           </Group>
                           <EmptySpace pref="270" max="32767" attributes="0"/>
                       </Group>
@@ -839,11 +838,9 @@
                           <EmptySpace min="-2" pref="22" max="-2" attributes="0"/>
                           <Group type="103" groupAlignment="3" attributes="0">
                               <Component id="btn_JSON" alignment="3" min="-2" pref="85" max="-2" attributes="0"/>
-                              <Component id="btn_ImportarJSON" alignment="3" min="-2" pref="85" max="-2" attributes="0"/>
+                              <Component id="btn_XML" alignment="3" min="-2" pref="85" max="-2" attributes="0"/>
                           </Group>
-                          <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
-                          <Component id="btn_XML" min="-2" pref="85" max="-2" attributes="0"/>
-                          <EmptySpace pref="150" max="32767" attributes="0"/>
+                          <EmptySpace pref="253" max="32767" attributes="0"/>
                       </Group>
                   </Group>
                 </DimensionLayout>
@@ -882,22 +879,8 @@
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Century Gothic" size="16" style="1"/>
                     </Property>
-                    <Property name="text" type="java.lang.String" value="Exportar e Importar"/>
+                    <Property name="text" type="java.lang.String" value="Exportar"/>
                   </Properties>
-                </Component>
-                <Component class="javax.swing.JButton" name="btn_ImportarJSON">
-                  <Properties>
-                    <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                      <Color blue="de" green="cd" red="fc" type="rgb"/>
-                    </Property>
-                    <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                      <Font name="Century Gothic" size="13" style="1"/>
-                    </Property>
-                    <Property name="text" type="java.lang.String" value="Importar JSON"/>
-                  </Properties>
-                  <Events>
-                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btn_ImportarJSONActionPerformed"/>
-                  </Events>
                 </Component>
               </SubComponents>
             </Container>

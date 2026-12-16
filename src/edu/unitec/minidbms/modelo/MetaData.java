@@ -8,8 +8,8 @@ public class MetaData {
     private String archivo;
     private boolean llaveEstablecida = false;
     private ArrayList<Campo> campos = new ArrayList<Campo>();
-    private ArrayList<ArbolB> indices = new ArrayList<ArbolB>(); // lista de arboles B del archivo
-    private long cabeza = -1L; // inicio del avail list (-1 cuando no hay huecos)
+    private ArrayList<ArbolB> indices = new ArrayList<ArbolB>(); // arboles B del archivo
+    private long cabeza = -1L;
     private PoliticaDeReutilizacion estrategia = PoliticaDeReutilizacion.FIRST_FIT;
     private int tamMinimoHueco = 32;
     private long registrosActivos = 0;
@@ -26,7 +26,6 @@ public class MetaData {
         }
     }
 
-    // agrega un campo nuevo a la tabla y crea su arbol B si es llave primaria
     public void agregarCampo(String nombre, TipoDato tipoDato, int longitudMax, boolean obligatorio, String valorPred, boolean esLlave, ArrayList<String> valoresEnum) throws Exception {
         if (nombre == null || nombre.trim().equals("")) {
             throw new Exception("El nombre del campo esta vacio");
@@ -41,7 +40,6 @@ public class MetaData {
             throw new Exception("Ingrese opciones para el ENUM");
         }
 
-        // revisamos que no se repita el nombre
         for (int i = 0; i < campos.size(); i++) {
             if (campos.get(i).getNombre().equalsIgnoreCase(nombre.trim())) {
                 throw new Exception("Ese nombre de campo ya existe");
@@ -50,20 +48,20 @@ public class MetaData {
 
         Campo nuevo = new Campo(nombre.trim(), tipoDato, longitudMax, obligatorio, valorPred, esLlave, valoresEnum);
         if (esLlave) {
-            this.campos.add(0, nuevo); // ponemos la llave primaria de primero
-            ArbolB arbolPk = new ArbolB(nuevo.getNombre(), 6, true, this.archivo + "_" + nuevo.getNombre() + ".idx");
-            this.indices.add(arbolPk);
+            this.campos.add(0, nuevo); // la llave primaria va de primero
+            ArbolB arbolPrimario = new ArbolB(nuevo.getNombre(), 6, true, this.archivo + "_" + nuevo.getNombre() + ".idx");
+            this.indices.add(arbolPrimario);
             this.llaveEstablecida = true;
         } else {
             this.campos.add(nuevo);
         }
     }
 
-    public void borrarCampo(int pos) throws Exception {
-        if (this.campos.get(pos).getEsLlave()) {
+    public void borrarCampo(int posicion) throws Exception {
+        if (this.campos.get(posicion).getEsLlave()) {
             throw new Exception("No se puede borrar la llave primaria");
         }
-        this.campos.remove(pos);
+        this.campos.remove(posicion);
     }
 
     public ArrayList<Campo> getCampos() {

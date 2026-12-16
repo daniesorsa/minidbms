@@ -8,18 +8,18 @@ public class NodoB {
     public NodoB[] hijos;
     public int cantidadLlaves;
     public boolean esHoja;
-    private int t; // orden del arbol (maximo de hijos)
+    private int orden; // maximo de hijos del nodo
     private int minLlaves;
     private int maxLlaves;
 
-    public NodoB(int t, boolean esHoja) {
+    public NodoB(int orden, boolean esHoja) {
         this.esHoja = esHoja;
         this.cantidadLlaves = 0;
-        this.llaves = new Indice[t]; // se deja 1 espacio extra por si el orden es impar al hacer merge
-        this.hijos = new NodoB[t + 1];
-        this.t = t;
-        this.minLlaves = ((t + 1) / 2) - 1; // minimo de llaves permitido
-        this.maxLlaves = t - 1; // maximo de llaves por nodo
+        this.llaves = new Indice[orden]; // 1 espacio extra por si el orden es impar al hacer merge
+        this.hijos = new NodoB[orden + 1];
+        this.orden = orden;
+        this.minLlaves = ((orden + 1) / 2) - 1;
+        this.maxLlaves = orden - 1;
     }
 
     public Indice[] getLlaves() {
@@ -30,8 +30,8 @@ public class NodoB {
         return hijos;
     }
 
-    public void setUnHijo(int pos, NodoB nodo) {
-        this.hijos[pos] = nodo;
+    public void setUnHijo(int posicion, NodoB nodo) {
+        this.hijos[posicion] = nodo;
     }
 
     public int getCantidadLlaves() {
@@ -46,64 +46,60 @@ public class NodoB {
         return esHoja;
     }
 
-    // busca la posicion donde deberia ir la llave dentro de este nodo
-    int buscarEnNodo(Indice k) {
+    int buscarEnNodo(Indice buscado) {
         int i = 0;
-        while (i < cantidadLlaves && k.compareTo(llaves[i]) > 0) {
+        while (i < cantidadLlaves && buscado.compareTo(llaves[i]) > 0) {
             i++;
         }
         return i;
     }
 
-    // busqueda normal bajando por los hijos
-    long buscar(Indice k, int[] visitados) {
-        visitados[0]++; // contamos este nodo visitado
-        int i = buscarEnNodo(k);
-        if (i < cantidadLlaves && k.compareTo(llaves[i]) == 0) {
-            return llaves[i].getOffset(); // encontro la llave
+    long buscar(Indice buscado, int[] visitados) {
+        visitados[0]++; // se cuenta este nodo visitado
+        int i = buscarEnNodo(buscado);
+        if (i < cantidadLlaves && buscado.compareTo(llaves[i]) == 0) {
+            return llaves[i].getOffset();
         }
         if (esHoja) {
-            return -1L; // llego a hoja y no estaba
+            return -1L;
         }
-        return hijos[i].buscar(k, visitados);
+        return hijos[i].buscar(buscado, visitados);
     }
 
-    // busca todas las llaves que esten entre desde y hasta
     void buscarRango(Comparable desde, Comparable hasta, ArrayList<Indice> resultados, int[] visitados) {
         visitados[0]++;
         int i = 0;
         if (desde != null) {
             while (i < cantidadLlaves && llaves[i].getLlave().compareTo(desde) < 0) {
-                i++; // salta las que son menores que desde
+                i++; // salta las menores que desde
             }
         }
 
         while (i < cantidadLlaves) {
-            int compHasta = -1;
+            int comparacionHasta = -1;
             if (hasta != null) {
-                compHasta = llaves[i].getLlave().compareTo(hasta);
+                comparacionHasta = llaves[i].getLlave().compareTo(hasta);
             }
 
             if (!esHoja) {
-                hijos[i].buscarRango(desde, hasta, resultados, visitados); // revisa el hijo izquierdo primero
+                hijos[i].buscarRango(desde, hasta, resultados, visitados);
             }
 
-            if (compHasta > 0) {
-                return; // ya se paso del limite hasta
+            if (comparacionHasta > 0) {
+                return; // ya paso el limite hasta
             }
 
             if (desde == null || llaves[i].getLlave().compareTo(desde) >= 0) {
-                resultados.add(llaves[i]); // esta dentro del rango
+                resultados.add(llaves[i]);
             }
             i++;
         }
 
         if (!esHoja) {
-            hijos[cantidadLlaves].buscarRango(desde, hasta, resultados, visitados); // revisa el ultimo hijo derecho
+            hijos[cantidadLlaves].buscarRango(desde, hasta, resultados, visitados);
         }
     }
 
-    // recorrido en orden para sacar todas las llaves ordenadas
     void recolectarEnOrden(ArrayList<Indice> lista) {
         for (int i = 0; i < cantidadLlaves; i++) {
             if (!esHoja) {
@@ -116,41 +112,38 @@ public class NodoB {
         }
     }
 
-    // parte en dos un nodo hijo que ya se lleno y sube la llave del medio
+    // parte en dos un hijo lleno y sube la llave del medio al padre
     void split(int i) {
-        NodoB hijoIzq = hijos[i];
-        NodoB hijoDer = new NodoB(t, hijoIzq.esHoja);
+        NodoB hijoIzquierdo = hijos[i];
+        NodoB hijoDerecho = new NodoB(orden, hijoIzquierdo.esHoja);
 
-        int total = hijoIzq.cantidadLlaves;
+        int total = hijoIzquierdo.cantidadLlaves;
         int medio = total / 2;
-        int cantDer = total - 1 - medio;
-        Indice mediana = hijoIzq.llaves[medio]; // esta llave sube al padre
+        int cantidadDerecha = total - 1 - medio;
+        Indice mediana = hijoIzquierdo.llaves[medio];
 
-        // pasamos la mitad derecha al nuevo nodo
-        hijoDer.cantidadLlaves = cantDer;
-        for (int j = 0; j < cantDer; j++) {
-            hijoDer.llaves[j] = hijoIzq.llaves[medio + 1 + j];
-            hijoIzq.llaves[medio + 1 + j] = null;
+        // se pasa la mitad derecha al nuevo nodo
+        hijoDerecho.cantidadLlaves = cantidadDerecha;
+        for (int j = 0; j < cantidadDerecha; j++) {
+            hijoDerecho.llaves[j] = hijoIzquierdo.llaves[medio + 1 + j];
+            hijoIzquierdo.llaves[medio + 1 + j] = null;
         }
-        hijoIzq.llaves[medio] = null;
+        hijoIzquierdo.llaves[medio] = null;
 
-        // si tiene hijos tambien pasamos la mitad derecha de los hijos
-        if (!hijoIzq.esHoja) {
-            for (int j = 0; j <= cantDer; j++) {
-                hijoDer.hijos[j] = hijoIzq.hijos[medio + 1 + j];
-                hijoIzq.hijos[medio + 1 + j] = null;
+        if (!hijoIzquierdo.esHoja) {
+            for (int j = 0; j <= cantidadDerecha; j++) {
+                hijoDerecho.hijos[j] = hijoIzquierdo.hijos[medio + 1 + j];
+                hijoIzquierdo.hijos[medio + 1 + j] = null;
             }
         }
 
-        hijoIzq.cantidadLlaves = medio;
+        hijoIzquierdo.cantidadLlaves = medio;
 
-        // corremos los hijos del padre para meter el nuevo nodo derecho
         for (int j = cantidadLlaves; j >= i + 1; j--) {
             hijos[j + 1] = hijos[j];
         }
-        hijos[i + 1] = hijoDer;
+        hijos[i + 1] = hijoDerecho;
 
-        // corremos las llaves del padre para poner la mediana
         for (int j = cantidadLlaves - 1; j >= i; j--) {
             llaves[j + 1] = llaves[j];
         }
@@ -158,42 +151,39 @@ public class NodoB {
         cantidadLlaves++;
     }
 
-    // inserta en un nodo que todavia tiene espacio
-    void insertarNoLleno(Indice k) {
+    void insertarNoLleno(Indice nuevo) {
         int i = cantidadLlaves - 1;
         if (esHoja) {
-            // corre las llaves mayores a la derecha para hacer campo
-            while (i >= 0 && k.compareTo(llaves[i]) < 0) {
+            while (i >= 0 && nuevo.compareTo(llaves[i]) < 0) {
                 llaves[i + 1] = llaves[i];
                 i--;
             }
-            llaves[i + 1] = k;
+            llaves[i + 1] = nuevo;
             cantidadLlaves++;
         } else {
-            while (i >= 0 && k.compareTo(llaves[i]) < 0) {
+            while (i >= 0 && nuevo.compareTo(llaves[i]) < 0) {
                 i--;
             }
             i++;
-            if (hijos[i].cantidadLlaves >= maxLlaves) { // si el hijo donde toca bajar esta lleno lo partimos
+            if (hijos[i].cantidadLlaves >= maxLlaves) { // si el hijo esta lleno se parte antes de bajar
                 split(i);
-                if (k.compareTo(llaves[i]) > 0) {
+                if (nuevo.compareTo(llaves[i]) > 0) {
                     i++;
                 }
             }
-            hijos[i].insertarNoLleno(k);
+            hijos[i].insertarNoLleno(nuevo);
         }
     }
 
-    // pide prestada una llave al hermano derecho
     void prestarDerecha(int i) {
         NodoB hijo = hijos[i];
         NodoB hermano = hijos[i + 1];
 
-        hijo.llaves[hijo.cantidadLlaves] = llaves[i]; // baja llave del padre
+        hijo.llaves[hijo.cantidadLlaves] = llaves[i];
         if (!hijo.esHoja) {
             hijo.hijos[hijo.cantidadLlaves + 1] = hermano.hijos[0];
         }
-        llaves[i] = hermano.llaves[0]; // sube la primera del hermano al padre
+        llaves[i] = hermano.llaves[0];
 
         for (int j = 1; j <= hermano.cantidadLlaves - 1; j++) {
             hermano.llaves[j - 1] = hermano.llaves[j];
@@ -210,13 +200,12 @@ public class NodoB {
         hermano.cantidadLlaves--;
     }
 
-    // pide prestada una llave al hermano izquierdo
     void prestarIzquierda(int i) {
         NodoB hijo = hijos[i];
         NodoB hermano = hijos[i - 1];
 
         for (int j = hijo.cantidadLlaves - 1; j >= 0; j--) {
-            hijo.llaves[j + 1] = hijo.llaves[j]; // corre todo un puesto a la derecha
+            hijo.llaves[j + 1] = hijo.llaves[j];
         }
         if (!hijo.esHoja) {
             for (int j = hijo.cantidadLlaves; j >= 0; j--) {
@@ -224,13 +213,13 @@ public class NodoB {
             }
         }
 
-        hijo.llaves[0] = llaves[i - 1]; // baja la llave del padre al inicio
+        hijo.llaves[0] = llaves[i - 1];
         if (!hijo.esHoja) {
             hijo.hijos[0] = hermano.hijos[hermano.cantidadLlaves];
             hermano.hijos[hermano.cantidadLlaves] = null;
         }
 
-        llaves[i - 1] = hermano.llaves[hermano.cantidadLlaves - 1]; // sube la ultima del hermano
+        llaves[i - 1] = hermano.llaves[hermano.cantidadLlaves - 1];
         hermano.llaves[hermano.cantidadLlaves - 1] = null;
 
         hijo.cantidadLlaves++;
@@ -238,38 +227,37 @@ public class NodoB {
     }
 
     Indice obtenerSucesor(int i) {
-        NodoB aux = hijos[i + 1];
-        while (!aux.esHoja) {
-            aux = aux.hijos[0]; // baja todo a la izquierda
+        NodoB auxiliar = hijos[i + 1];
+        while (!auxiliar.esHoja) {
+            auxiliar = auxiliar.hijos[0];
         }
-        return aux.llaves[0];
+        return auxiliar.llaves[0];
     }
 
     Indice obtenerPredecesor(int i) {
-        NodoB aux = hijos[i];
-        while (!aux.esHoja) {
-            aux = aux.hijos[aux.cantidadLlaves]; // baja todo a la derecha
+        NodoB auxiliar = hijos[i];
+        while (!auxiliar.esHoja) {
+            auxiliar = auxiliar.hijos[auxiliar.cantidadLlaves];
         }
-        return aux.llaves[aux.cantidadLlaves - 1];
+        return auxiliar.llaves[auxiliar.cantidadLlaves - 1];
     }
 
-    // une dos nodos hijos y baja la llave del padre que los separaba
+    // une dos hijos y baja la llave del padre que los separaba
     void merge(int i) {
-        NodoB izq = hijos[i];
-        NodoB der = hijos[i + 1];
+        NodoB izquierdo = hijos[i];
+        NodoB derecho = hijos[i + 1];
 
-        izq.llaves[izq.cantidadLlaves] = llaves[i]; // baja la del padre
-        for (int j = 0; j < der.cantidadLlaves; j++) {
-            izq.llaves[izq.cantidadLlaves + 1 + j] = der.llaves[j];
+        izquierdo.llaves[izquierdo.cantidadLlaves] = llaves[i];
+        for (int j = 0; j < derecho.cantidadLlaves; j++) {
+            izquierdo.llaves[izquierdo.cantidadLlaves + 1 + j] = derecho.llaves[j];
         }
-        if (!izq.esHoja) {
-            for (int j = 0; j <= der.cantidadLlaves; j++) {
-                izq.hijos[izq.cantidadLlaves + 1 + j] = der.hijos[j];
+        if (!izquierdo.esHoja) {
+            for (int j = 0; j <= derecho.cantidadLlaves; j++) {
+                izquierdo.hijos[izquierdo.cantidadLlaves + 1 + j] = derecho.hijos[j];
             }
         }
-        izq.cantidadLlaves = izq.cantidadLlaves + der.cantidadLlaves + 1;
+        izquierdo.cantidadLlaves = izquierdo.cantidadLlaves + derecho.cantidadLlaves + 1;
 
-        // quitamos la llave y el puntero del padre corriendo a la izquierda
         for (int j = i + 1; j < cantidadLlaves; j++) {
             llaves[j - 1] = llaves[j];
         }
@@ -282,7 +270,6 @@ public class NodoB {
         cantidadLlaves--;
     }
 
-    // revisa si un hermano le puede prestar llaves o si toca unirlos
     void asegurarMinimo(int i) {
         if (i > 0 && hijos[i - 1].cantidadLlaves > minLlaves) {
             prestarIzquierda(i);
@@ -295,53 +282,53 @@ public class NodoB {
         }
     }
 
-    boolean eliminar(Indice k) {
-        int i = buscarEnNodo(k);
-        if (i < cantidadLlaves && k.compareTo(llaves[i]) == 0) {
-            if (esHoja) { // 1. si esta en una hoja solo la quitamos y corremos las demas
+    boolean eliminar(Indice buscado) {
+        int i = buscarEnNodo(buscado);
+        if (i < cantidadLlaves && buscado.compareTo(llaves[i]) == 0) {
+            if (esHoja) { // si esta en hoja se quita y se corren las demas
                 for (int j = i + 1; j < cantidadLlaves; j++) {
                     llaves[j - 1] = llaves[j];
                 }
                 llaves[cantidadLlaves - 1] = null;
                 cantidadLlaves--;
                 return true;
-            } else if (hijos[i].cantidadLlaves > minLlaves) { // 2a. si el hijo izquierdo tiene mas del minimo usamos predecesor
-                Indice pred = obtenerPredecesor(i);
-                llaves[i] = pred;
-                return hijos[i].eliminar(pred);
-            } else if (hijos[i + 1].cantidadLlaves > minLlaves) { // 2b. si el hijo derecho tiene mas del minimo usamos sucesor
-                Indice suc = obtenerSucesor(i);
-                llaves[i] = suc;
-                return hijos[i + 1].eliminar(suc);
-            } else { // 2c. si los dos hijos estan en el minimo se unen con merge
+            } else if (hijos[i].cantidadLlaves > minLlaves) { // se reemplaza con el predecesor
+                Indice predecesor = obtenerPredecesor(i);
+                llaves[i] = predecesor;
+                return hijos[i].eliminar(predecesor);
+            } else if (hijos[i + 1].cantidadLlaves > minLlaves) { // se reemplaza con el sucesor
+                Indice sucesor = obtenerSucesor(i);
+                llaves[i] = sucesor;
+                return hijos[i + 1].eliminar(sucesor);
+            } else { // si ambos hijos tienen el minimo se unen con merge
                 merge(i);
-                boolean borrado = hijos[i].eliminar(k);
+                boolean borrado = hijos[i].eliminar(buscado);
                 if (hijos[i].cantidadLlaves > maxLlaves) {
-                    split(i); // por si quedo con una llave de mas en orden impar
+                    split(i);
                 }
                 return borrado;
             }
         } else {
             if (esHoja) {
-                return false; // no existe la llave
+                return false;
             }
             boolean ultimo = (i == cantidadLlaves);
             if (hijos[i].cantidadLlaves <= minLlaves) {
-                asegurarMinimo(i); // antes de bajar nos aseguramos que no tenga el minimo
+                asegurarMinimo(i); // se asegura que el hijo tenga mas del minimo antes de bajar
             }
-            int posHijo;
+            int posicionHijo;
             if (ultimo && i > cantidadLlaves) {
-                posHijo = i - 1;
+                posicionHijo = i - 1;
             } else {
-                int nuevo = buscarEnNodo(k);
-                if (nuevo < cantidadLlaves && k.compareTo(llaves[nuevo]) == 0) {
-                    return eliminar(k);
+                int nuevo = buscarEnNodo(buscado);
+                if (nuevo < cantidadLlaves && buscado.compareTo(llaves[nuevo]) == 0) {
+                    return eliminar(buscado);
                 }
-                posHijo = nuevo;
+                posicionHijo = nuevo;
             }
-            boolean borrado = hijos[posHijo].eliminar(k);
-            if (posHijo <= cantidadLlaves && hijos[posHijo] != null && hijos[posHijo].cantidadLlaves > maxLlaves) {
-                split(posHijo);
+            boolean borrado = hijos[posicionHijo].eliminar(buscado);
+            if (posicionHijo <= cantidadLlaves && hijos[posicionHijo] != null && hijos[posicionHijo].cantidadLlaves > maxLlaves) {
+                split(posicionHijo);
             }
             return borrado;
         }

@@ -1,0 +1,506 @@
+{
+  "llavePrimaria": "ID",
+  "llavesForaneas": [],
+  "registros": [
+    {
+      "ID": 1,
+      "Campo2": "Ricardo_San Jose_1",
+      "Campo3": 5453
+    },
+    {
+      "ID": 2,
+      "Campo2": "Sofia_Comayagua_2",
+      "Campo3": 9472
+    },
+    {
+      "ID": 3,
+      "Campo2": "Natalia_Ciudad de Mexico_3",
+      "Campo3": 4190
+    },
+    {
+      "ID": 4,
+      "Campo2": "Sofia_Ciudad de Mexico_4",
+      "Campo3": 2794
+    },
+    {
+      "ID": 5,
+      "Campo2": "Elena_Tegucigalpa_5",
+      "Campo3": 3425
+    },
+    {
+      "ID": 6,
+      "Campo2": "Ricardo_Comayagua_6",
+      "Campo3": 9284
+    },
+    {
+      "ID": 7,
+      "Campo2": "Lucia_San Pedro Sula_7",
+      "Campo3": 7732
+    },
+    {
+      "ID": 8,
+      "Campo2": "Jose_Bogota_8",
+      "Campo3": 2452
+    },
+    {
+      "ID": 9,
+      "Campo2": "Daniela_Houston_9",
+      "Campo3": 6185
+    },
+    {
+      "ID": 10,
+      "Campo2": "Sofia_Ciudad de Mexico_10",
+      "Campo3": 8897
+    },
+    {
+      "ID": 11,
+      "Campo2": "Natalia_Ciudad de Mexico_11",
+      "Campo3": 5292
+    },
+    {
+      "ID": 12,
+      "Campo2": "Diego_Ciudad de Panama_12",
+      "Campo3": 4795
+    },
+    {
+      "ID": 13,
+      "Campo2": "Valeria_Ciudad de Guatemala_13",
+      "Campo3": 223
+    },
+    {
+      "ID": 14,
+      "Campo2": "Paola_Houston_14",
+      "Campo3": 8892
+    },
+    {
+      "ID": 15,
+      "Campo2": "Jose_Bogota_15",
+      "Campo3": 2515
+    },
+    {
+      "ID": 16,
+      "Campo2": "Miguel_Miami_16",
+      "Campo3": 9694
+    },
+    {
+      "ID": 17,
+      "Campo2": "Andres_Tegucigalpa_17",
+      "Campo3": 6778
+    },
+    {
+      "ID": 18,
+      "Campo2": "Andres_La Ceiba_18",
+      "Campo3": 1674
+    },
+    {
+      "ID": 19,
+      "Campo2": "Carlos_La Ceiba_19",
+      "Campo3": 8406
+    },
+    {
+      "ID": 20,
+      "Campo2": "Carlos_Ciudad de Mexico_20",
+      "Campo3": 1012
+    },
+    {
+      "ID": 21,
+      "Campo2": "Gabriela_Bogota_21",
+      "Campo3": 8700
+    },
+    {
+      "ID": 22,
+      "Campo2": "Paola_San Pedro Sula_22",
+      "Campo3": 7862
+    },
+    {
+      "ID": 23,
+      "Campo2": "Maria_Tegucigalpa_23",
+      "Campo3": 6051
+    },
+    {
+      "ID": 24,
+      "Campo2": "Diego_Bogota_24",
+      "Campo3": 9937
+    },
+    {
+      "ID": 25,
+      "Campo2": "Jorge_San Pedro Sula_25",
+      "Campo3": 7596
+    },
+    {
+      "ID": 26,
+      "Campo2": "Maria_La Ceiba_26",
+      "Campo3": 4173
+    },
+    {
+      "ID": 27,
+      "Campo2": "Andres_San Pedro Sula_27",
+      "Campo3": 7948
+    },
+    {
+      "ID": 28,
+      "Campo2": "Elena_Bogota_28",
+      "Campo3": 696
+    },
+    {
+      "ID": 29,
+      "Campo2": "Natalia_Tegucigalpa_29",
+      "Campo3": 9698
+    },
+    {
+      "ID": 30,
+      "Campo2": "Luis_Tegucigalpa_30",
+      "Campo3": 2119
+    },
+    {
+      "ID": 31,
+      "Campo2": "Natalia_La Ceiba_31",
+      "Campo3": 7888
+    },
+    {
+      "ID": 32,
+      "Campo2": "Elena_Ciudad de Guatemala_32",
+      "Campo3": 3126
+    },
+    {
+      "ID": 33,
+      "Campo2": "Miguel_San Pedro Sula_33",
+      "Campo3": 3643
+    },
+    {
+      "ID": 34,
+      "Campo2": "Jose_Houston_34",
+      "Campo3": 9660
+    },
+    {
+      "ID": 35,
+      "Campo2": "Alejandro_Managua_35",
+      "Campo3": 7655
+    },
+    {
+      "ID": 36,
+      "Campo2": "Lucia_San Jose_36",
+      "Campo3": 2640
+    },
+    {
+      "ID": 37,
+      "Campo2": "Daniela_La Ceiba_37",
+      "Campo3": 578
+    },
+    {
+      "ID": 38,
+      "Campo2": "Lucia_Ciudad de Guatemala_38",
+      "Campo3": 9252
+    },
+    {
+      "ID": 39,
+      "Campo2": "Sebastian_Tegucigalpa_39",
+      "Campo3": 5730
+    },
+    {
+      "ID": 40,
+      "Campo2": "Paola_Ciudad de Guatemala_40",
+      "Campo3": 8858
+    },
+    {
+      "ID": 41,
+      "Campo2": "Paola_Roatan_41",
+      "Campo3": 2994
+    },
+    {
+      "ID": 42,
+      "Campo2": "Natalia_San Salvador_42",
+      "Campo3": 7229
+    },
+    {
+      "ID": 43,
+      "Campo2": "Carlos_Bogota_43",
+      "Campo3": 9600
+    },
+    {
+      "ID": 44,
+      "Campo2": "Camila_Managua_44",
+      "Campo3": 9051
+    },
+    {
+      "ID": 45,
+      "Campo2": "Jose_San Salvador_45",
+      "Campo3": 3701
+    },
+    {
+      "ID": 46,
+      "Campo2": "Jose_Ciudad de Guatemala_46",
+      "Campo3": 3185
+    },
+    {
+      "ID": 47,
+      "Campo2": "Maria_Roatan_47",
+      "Campo3": 3318
+    },
+    {
+      "ID": 48,
+      "Campo2": "Carlos_San Salvador_48",
+      "Campo3": 6964
+    },
+    {
+      "ID": 49,
+      "Campo2": "Isabella_Managua_49",
+      "Campo3": 4717
+    },
+    {
+      "ID": 50,
+      "Campo2": "Miguel_San Jose_50",
+      "Campo3": 602
+    },
+    {
+      "ID": 51,
+      "Campo2": "Fernando_Ciudad de Guatemala_51",
+      "Campo3": 7762
+    },
+    {
+      "ID": 52,
+      "Campo2": "Lucia_San Jose_52",
+      "Campo3": 9988
+    },
+    {
+      "ID": 53,
+      "Campo2": "Camila_Miami_53",
+      "Campo3": 9406
+    },
+    {
+      "ID": 54,
+      "Campo2": "Jose_Houston_54",
+      "Campo3": 6989
+    },
+    {
+      "ID": 55,
+      "Campo2": "Ana_Comayagua_55",
+      "Campo3": 1221
+    },
+    {
+      "ID": 56,
+      "Campo2": "Jorge_Madrid_56",
+      "Campo3": 8547
+    },
+    {
+      "ID": 57,
+      "Campo2": "Mateo_San Pedro Sula_57",
+      "Campo3": 3387
+    },
+    {
+      "ID": 58,
+      "Campo2": "Jose_San Salvador_58",
+      "Campo3": 6122
+    },
+    {
+      "ID": 59,
+      "Campo2": "Isabella_Bogota_59",
+      "Campo3": 4053
+    },
+    {
+      "ID": 60,
+      "Campo2": "Paola_San Salvador_60",
+      "Campo3": 1677
+    },
+    {
+      "ID": 61,
+      "Campo2": "Sofia_Ciudad de Panama_61",
+      "Campo3": 9896
+    },
+    {
+      "ID": 62,
+      "Campo2": "Daniela_Miami_62",
+      "Campo3": 761
+    },
+    {
+      "ID": 63,
+      "Campo2": "Sebastian_La Ceiba_63",
+      "Campo3": 7981
+    },
+    {
+      "ID": 64,
+      "Campo2": "Mateo_Ciudad de Guatemala_64",
+      "Campo3": 4724
+    },
+    {
+      "ID": 65,
+      "Campo2": "Sebastian_Madrid_65",
+      "Campo3": 9682
+    },
+    {
+      "ID": 66,
+      "Campo2": "Alejandro_Bogota_66",
+      "Campo3": 3085
+    },
+    {
+      "ID": 67,
+      "Campo2": "Camila_Comayagua_67",
+      "Campo3": 4289
+    },
+    {
+      "ID": 68,
+      "Campo2": "Camila_Ciudad de Panama_68",
+      "Campo3": 2188
+    },
+    {
+      "ID": 69,
+      "Campo2": "Jose_Miami_69",
+      "Campo3": 3642
+    },
+    {
+      "ID": 70,
+      "Campo2": "Lucia_Tegucigalpa_70",
+      "Campo3": 7623
+    },
+    {
+      "ID": 71,
+      "Campo2": "Jose_Ciudad de Mexico_71",
+      "Campo3": 5831
+    },
+    {
+      "ID": 72,
+      "Campo2": "Andres_Miami_72",
+      "Campo3": 2314
+    },
+    {
+      "ID": 73,
+      "Campo2": "Maria_Madrid_73",
+      "Campo3": 9228
+    },
+    {
+      "ID": 74,
+      "Campo2": "Jose_Madrid_74",
+      "Campo3": 8089
+    },
+    {
+      "ID": 75,
+      "Campo2": "Sofia_Miami_75",
+      "Campo3": 4104
+    },
+    {
+      "ID": 76,
+      "Campo2": "Sebastian_Tegucigalpa_76",
+      "Campo3": 9005
+    },
+    {
+      "ID": 77,
+      "Campo2": "Valeria_Ciudad de Guatemala_77",
+      "Campo3": 4977
+    },
+    {
+      "ID": 78,
+      "Campo2": "Alejandro_San Salvador_78",
+      "Campo3": 1729
+    },
+    {
+      "ID": 79,
+      "Campo2": "Mateo_Bogota_79",
+      "Campo3": 2771
+    },
+    {
+      "ID": 80,
+      "Campo2": "Daniela_Miami_80",
+      "Campo3": 5018
+    },
+    {
+      "ID": 81,
+      "Campo2": "Valeria_Comayagua_81",
+      "Campo3": 1934
+    },
+    {
+      "ID": 82,
+      "Campo2": "Andres_Houston_82",
+      "Campo3": 9322
+    },
+    {
+      "ID": 83,
+      "Campo2": "Maria_San Jose_83",
+      "Campo3": 8619
+    },
+    {
+      "ID": 84,
+      "Campo2": "Ricardo_Tegucigalpa_84",
+      "Campo3": 2291
+    },
+    {
+      "ID": 85,
+      "Campo2": "Sebastian_Bogota_85",
+      "Campo3": 4716
+    },
+    {
+      "ID": 86,
+      "Campo2": "Andres_Comayagua_86",
+      "Campo3": 2775
+    },
+    {
+      "ID": 87,
+      "Campo2": "Maria_Ciudad de Panama_87",
+      "Campo3": 1553
+    },
+    {
+      "ID": 88,
+      "Campo2": "Jose_Comayagua_88",
+      "Campo3": 3799
+    },
+    {
+      "ID": 89,
+      "Campo2": "Mateo_Managua_89",
+      "Campo3": 9827
+    },
+    {
+      "ID": 90,
+      "Campo2": "Sebastian_Ciudad de Panama_90",
+      "Campo3": 8303
+    },
+    {
+      "ID": 91,
+      "Campo2": "Ana_Managua_91",
+      "Campo3": 4165
+    },
+    {
+      "ID": 92,
+      "Campo2": "Carlos_Tegucigalpa_92",
+      "Campo3": 3225
+    },
+    {
+      "ID": 93,
+      "Campo2": "Diego_La Ceiba_93",
+      "Campo3": 1870
+    },
+    {
+      "ID": 94,
+      "Campo2": "Ana_Tegucigalpa_94",
+      "Campo3": 9482
+    },
+    {
+      "ID": 95,
+      "Campo2": "Andres_San Jose_95",
+      "Campo3": 1521
+    },
+    {
+      "ID": 96,
+      "Campo2": "Daniela_San Jose_96",
+      "Campo3": 4146
+    },
+    {
+      "ID": 97,
+      "Campo2": "Jose_Comayagua_97",
+      "Campo3": 5725
+    },
+    {
+      "ID": 98,
+      "Campo2": "Sofia_San Salvador_98",
+      "Campo3": 7767
+    },
+    {
+      "ID": 99,
+      "Campo2": "Carlos_Roatan_99",
+      "Campo3": 3713
+    },
+    {
+      "ID": 100,
+      "Campo2": "Jose_Comayagua_100",
+      "Campo3": 6727
+    }
+  ]
+}

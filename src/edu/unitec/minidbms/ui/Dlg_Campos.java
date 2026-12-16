@@ -23,35 +23,34 @@ public class Dlg_Campos extends javax.swing.JDialog {
         this.setLocationRelativeTo(parent);
     }
 
-    // llena las dos listas y la tabla con los campos actuales
     private void cargarDatosCampos() {
-        DefaultListModel<Campo> modLista = new DefaultListModel<>();
-        DefaultTableModel modTabla = new DefaultTableModel() {
+        DefaultListModel<Campo> modeloLista = new DefaultListModel<>();
+        DefaultTableModel modeloTabla = new DefaultTableModel() {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
-        modTabla.addColumn("Nombre");
-        modTabla.addColumn("Tipo");
-        modTabla.addColumn("Tamano");
-        modTabla.addColumn("Llave");
-        modTabla.addColumn("Obligatorio");
+        modeloTabla.addColumn("Nombre");
+        modeloTabla.addColumn("Tipo");
+        modeloTabla.addColumn("Tamano");
+        modeloTabla.addColumn("Llave");
+        modeloTabla.addColumn("Obligatorio");
 
         for (int i = 0; i < campos.size(); i++) {
-            Campo c = campos.get(i);
-            modLista.addElement(c);
-            modTabla.addRow(new Object[]{
-                c.getNombre(),
-                c.getTipoDato(),
-                c.getLongitudMax(),
-                c.getEsLlave() ? "Primaria" : "No",
-                c.isObligatorio() ? "Si" : "No"
+            Campo campo = campos.get(i);
+            modeloLista.addElement(campo);
+            modeloTabla.addRow(new Object[]{
+                campo.getNombre(),
+                campo.getTipoDato(),
+                campo.getLongitudMax(),
+                campo.getEsLlave() ? "Primaria" : "No",
+                campo.isObligatorio() ? "Si" : "No"
             });
         }
-        lst_campos.setModel(modLista);
-        lst_camposBorrar.setModel(modLista);
-        tbl_Campos.setModel(modTabla);
+        lst_campos.setModel(modeloLista);
+        lst_camposBorrar.setModel(modeloLista);
+        tbl_Campos.setModel(modeloTabla);
     }
 
     @SuppressWarnings("unchecked")
@@ -150,7 +149,7 @@ public class Dlg_Campos extends javax.swing.JDialog {
         cb_obligatoria.setText("Obligatorio");
 
         jLabel5.setFont(new java.awt.Font("Century Gothic", 1, 12)); // NOI18N
-        jLabel5.setText("Opciones ENUM:");
+        jLabel5.setText("Opciones ENUM (separado por coma):");
 
         txt_valoresEnumCrear.setBackground(new java.awt.Color(255, 245, 249));
         txt_valoresEnumCrear.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
@@ -187,7 +186,7 @@ public class Dlg_Campos extends javax.swing.JDialog {
                         .addGap(25, 25, 25)
                         .addComponent(cb_llavePrimaria))
                     .addComponent(btn_Crear, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(150, Short.MAX_VALUE))
+                .addContainerGap(30, Short.MAX_VALUE))
         );
         pnl_CrearLayout.setVerticalGroup(
             pnl_CrearLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -420,23 +419,22 @@ public class Dlg_Campos extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btn_CrearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_CrearActionPerformed
-        // TODO add your handling code here:
         String nombre = txt_nombreCrear.getText();
-        TipoDato td = (TipoDato) cmb_tipoDatoCrear.getSelectedItem();
-        int longitud = (td == TipoDato.TEXTO) ? (int) spn_longitudMaxCrear.getValue() : 0;
-        boolean oblig = cb_obligatoria.isSelected();
+        TipoDato tipo = (TipoDato) cmb_tipoDatoCrear.getSelectedItem();
+        int longitud = (tipo == TipoDato.TEXTO) ? (int) spn_longitudMaxCrear.getValue() : 0;
+        boolean obligatorio = cb_obligatoria.isSelected();
         boolean esLlave = cb_llavePrimaria.isSelected();
-        String txtEnums = txt_valoresEnumCrear.getText();
-        String valPred = txt_valorPred.getText().trim();
+        String textoEnums = txt_valoresEnumCrear.getText();
+        String valorPredeterminado = txt_valorPred.getText().trim();
 
-        if (nombre.contains("|") || txtEnums.contains("|") || valPred.contains("|")) {
+        if (nombre.contains("|") || textoEnums.contains("|") || valorPredeterminado.contains("|")) {
             JOptionPane.showMessageDialog(this, "No se puede usar el simbolo |");
             return;
         }
 
         try {
-            ArrayList<String> enums = sacarEnums(txtEnums);
-            ventanaPadre.getArchivo().crearCampo(nombre, td, longitud, oblig, valPred, esLlave, enums);
+            ArrayList<String> opcionesEnum = sacarEnums(textoEnums);
+            ventanaPadre.getArchivo().crearCampo(nombre, tipo, longitud, obligatorio, valorPredeterminado, esLlave, opcionesEnum);
             ventanaPadre.actualizarVistaCampos();
             JOptionPane.showMessageDialog(this, "Campo agregado correctamente");
             this.dispose();
@@ -446,14 +444,12 @@ public class Dlg_Campos extends javax.swing.JDialog {
     }//GEN-LAST:event_btn_CrearActionPerformed
 
     private void cb_llavePrimariaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cb_llavePrimariaActionPerformed
-        // TODO add your handling code here:
         if (cb_llavePrimaria.isSelected()) {
-            cb_obligatoria.setSelected(true); // si es llave primaria marcamos obligatorio
+            cb_obligatoria.setSelected(true); // si es llave primaria se marca obligatorio
         }
     }//GEN-LAST:event_cb_llavePrimariaActionPerformed
 
     private void lst_camposValueChanged(javax.swing.event.ListSelectionEvent evt) {//GEN-FIRST:event_lst_camposValueChanged
-        // TODO add your handling code here:
         campoElegido = lst_campos.getSelectedValue();
         if (campoElegido == null) {
             return;
@@ -461,52 +457,49 @@ public class Dlg_Campos extends javax.swing.JDialog {
         txt_nombre.setText(campoElegido.getNombre());
         cmb_tipoDato.setSelectedItem(campoElegido.getTipoDato());
         spn_longitudMax.setValue(campoElegido.getLongitudMax());
-        String textoE = "";
+        String textoEnums = "";
         for (int i = 0; i < campoElegido.getValoresEnum().size(); i++) {
             if (i > 0) {
-                textoE += ",";
+                textoEnums += ",";
             }
-            textoE += campoElegido.getValoresEnum().get(i);
+            textoEnums += campoElegido.getValoresEnum().get(i);
         }
-        txt_valoresEnum.setText(textoE);
+        txt_valoresEnum.setText(textoEnums);
     }//GEN-LAST:event_lst_camposValueChanged
 
     private void cmb_tipoDatoCrearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmb_tipoDatoCrearActionPerformed
-        // TODO add your handling code here:
         ocultarSegunTipoCrear();
     }//GEN-LAST:event_cmb_tipoDatoCrearActionPerformed
 
     private void cmb_tipoDatoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmb_tipoDatoActionPerformed
-        // TODO add your handling code here:
         ocultarSegunTipoModificar();
     }//GEN-LAST:event_cmb_tipoDatoActionPerformed
 
-    // muestra el tamano solo si es TEXTO y las opciones solo si es ENUM
+    // muestra el tamano solo en TEXTO y las opciones solo en ENUM
     private void ocultarSegunTipoCrear() {
-        TipoDato td = (TipoDato) cmb_tipoDatoCrear.getSelectedItem();
-        jLabel3.setVisible(td == TipoDato.TEXTO);
-        spn_longitudMaxCrear.setVisible(td == TipoDato.TEXTO);
-        jLabel5.setVisible(td == TipoDato.ENUM);
-        txt_valoresEnumCrear.setVisible(td == TipoDato.ENUM);
+        TipoDato tipo = (TipoDato) cmb_tipoDatoCrear.getSelectedItem();
+        jLabel3.setVisible(tipo == TipoDato.TEXTO);
+        spn_longitudMaxCrear.setVisible(tipo == TipoDato.TEXTO);
+        jLabel5.setVisible(tipo == TipoDato.ENUM);
+        txt_valoresEnumCrear.setVisible(tipo == TipoDato.ENUM);
     }
 
     private void ocultarSegunTipoModificar() {
-        TipoDato td = (TipoDato) cmb_tipoDato.getSelectedItem();
-        jLabel9.setVisible(td == TipoDato.TEXTO);
-        spn_longitudMax.setVisible(td == TipoDato.TEXTO);
-        jLabel10.setVisible(td == TipoDato.ENUM);
-        txt_valoresEnum.setVisible(td == TipoDato.ENUM);
+        TipoDato tipo = (TipoDato) cmb_tipoDato.getSelectedItem();
+        jLabel9.setVisible(tipo == TipoDato.TEXTO);
+        spn_longitudMax.setVisible(tipo == TipoDato.TEXTO);
+        jLabel10.setVisible(tipo == TipoDato.ENUM);
+        txt_valoresEnum.setVisible(tipo == TipoDato.ENUM);
     }
 
     private void btn_BorrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_BorrarActionPerformed
-        // TODO add your handling code here:
-        Campo sel = lst_camposBorrar.getSelectedValue();
-        if (sel == null) {
+        Campo seleccionado = lst_camposBorrar.getSelectedValue();
+        if (seleccionado == null) {
             JOptionPane.showMessageDialog(this, "Seleccione un campo primero");
             return;
         }
         try {
-            ventanaPadre.getArchivo().borrarCampo(sel.getNombre());
+            ventanaPadre.getArchivo().borrarCampo(seleccionado.getNombre());
             ventanaPadre.actualizarVistaCampos();
             JOptionPane.showMessageDialog(this, "Campo eliminado");
             this.dispose();
@@ -516,23 +509,22 @@ public class Dlg_Campos extends javax.swing.JDialog {
     }//GEN-LAST:event_btn_BorrarActionPerformed
 
     private void btn_modificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_modificarActionPerformed
-        // TODO add your handling code here:
         if (campoElegido == null) {
             JOptionPane.showMessageDialog(this, "Seleccione un campo de la lista");
             return;
         }
-        String nuevoNom = txt_nombre.getText();
-        TipoDato td = (TipoDato) cmb_tipoDato.getSelectedItem();
-        int nuevaLong = (td == TipoDato.TEXTO) ? (int) spn_longitudMax.getValue() : 0;
-        String txtEnums = txt_valoresEnum.getText();
+        String nuevoNombre = txt_nombre.getText();
+        TipoDato tipo = (TipoDato) cmb_tipoDato.getSelectedItem();
+        int nuevaLongitud = (tipo == TipoDato.TEXTO) ? (int) spn_longitudMax.getValue() : 0;
+        String textoEnums = txt_valoresEnum.getText();
 
-        if (nuevoNom.contains("|") || txtEnums.contains("|")) {
+        if (nuevoNombre.contains("|") || textoEnums.contains("|")) {
             JOptionPane.showMessageDialog(this, "No se puede usar el simbolo |");
             return;
         }
 
         try {
-            ventanaPadre.getArchivo().modificarCampo(campoElegido.getNombre(), nuevoNom, td, nuevaLong, sacarEnums(txtEnums));
+            ventanaPadre.getArchivo().modificarCampo(campoElegido.getNombre(), nuevoNombre, tipo, nuevaLongitud, sacarEnums(textoEnums));
             ventanaPadre.actualizarVistaCampos();
             JOptionPane.showMessageDialog(this, "Campo modificado");
             this.dispose();
