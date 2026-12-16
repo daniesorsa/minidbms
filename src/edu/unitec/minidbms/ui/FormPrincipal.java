@@ -1138,7 +1138,7 @@ public class FormPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btn_XMLActionPerformed
 
     private void btn_cruzarArchivosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_cruzarArchivosActionPerformed
-        Dlg_CruzarArchivos dlg = new Dlg_CruzarArchivos(this,true);
+        Dlg_CruzarArchivos dlg = new Dlg_CruzarArchivos(gestor.getArchivoActual(),this,true);
         dlg.setVisible(true);
     }//GEN-LAST:event_btn_cruzarArchivosActionPerformed
 

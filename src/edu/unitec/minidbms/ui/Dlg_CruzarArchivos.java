@@ -34,17 +34,33 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
     int paginaRegistros = 1;
     int registrosPorPagina = 50;
     private int posCampo2 = -1;
-
+    File archivoPariente;
+    boolean principalArchivoUno = false;
+    boolean principalArchivoDos = false;
     /**
      * Creates new form Dlg_CruzarArchivos
      */
-    public Dlg_CruzarArchivos(java.awt.Frame parent, boolean modal) {
+    public Dlg_CruzarArchivos(File archivoPariente, java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
         tbl_cruzar.setModel(modeloTabla);
         tbl_cruzar.setEnabled(false);
         tbl_cruzar.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_OFF);
         modeloTabla.setColumnCount(0);
+        
+        this.archivoPariente = archivoPariente;
+        try {
+            // inicializa el primer archivo con el que esta en el form princiapl
+            txt_primerArchivo.setText(archivoPariente.getAbsolutePath());
+            encArchivoUno.abrirArchivo(archivoPariente);
+            ArrayList<Campo> campos1 = encArchivoUno.getMetadataActual().getCampos();
+            for (Campo c : campos1) {
+                cmb_campoUno.addItem(c);
+            }
+            principalArchivoUno = true;
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
     }
 
     /**
@@ -80,8 +96,16 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
         txt_numPag = new javax.swing.JTextField();
         lbl_totalPag = new javax.swing.JLabel();
         btn_paginaDelante = new javax.swing.JButton();
+        jPanel2 = new javax.swing.JPanel();
+        btn_JSON = new javax.swing.JButton();
+        btn_XML = new javax.swing.JButton();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowClosing(java.awt.event.WindowEvent evt) {
+                formWindowClosing(evt);
+            }
+        });
 
         pnl_fondo.setBackground(new java.awt.Color(255, 232, 240));
 
@@ -187,7 +211,7 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
                 .addComponent(jLabel5)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(cmb_campoDos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 33, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 21, Short.MAX_VALUE)
                 .addComponent(jSeparator1, javax.swing.GroupLayout.PREFERRED_SIZE, 14, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(pnl_fondoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -264,6 +288,39 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
                 .addContainerGap())
         );
 
+        jPanel2.setBackground(new java.awt.Color(255, 232, 240));
+
+        btn_JSON.setBackground(new java.awt.Color(244, 143, 177));
+        btn_JSON.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
+        btn_JSON.setText("Exportar JSON");
+        btn_JSON.addActionListener(this::btn_JSONActionPerformed);
+
+        btn_XML.setBackground(new java.awt.Color(244, 143, 177));
+        btn_XML.setFont(new java.awt.Font("Century Gothic", 1, 13)); // NOI18N
+        btn_XML.setText("Exportar XML");
+        btn_XML.addActionListener(this::btn_XMLActionPerformed);
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGap(25, 25, 25)
+                .addComponent(btn_JSON, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btn_XML, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
+                .addContainerGap(23, Short.MAX_VALUE)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(btn_JSON, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btn_XML))
+                .addGap(21, 21, 21))
+        );
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -272,11 +329,16 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
                 .addComponent(pnl_fondo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(pnl_fondo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                    .addComponent(jPanel1, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(pnl_fondo, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
         pack();
@@ -444,6 +506,7 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
     
     private void btn_archivoUnoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_archivoUnoActionPerformed
         try{
+            cmb_campoUno.removeAllItems();
             // abre el primer archivo
             File archivoUno = seleccionarArchivo();
             txt_primerArchivo.setText(archivoUno.getAbsolutePath());
@@ -452,6 +515,7 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
             for (Campo c : campos1) {
                 cmb_campoUno.addItem(c);
             }
+            principalArchivoUno = archivoUno.getAbsolutePath().equals(archivoPariente.getAbsolutePath());
         }
         catch(Exception ex){
             JOptionPane.showMessageDialog(this, ex.getMessage());
@@ -460,6 +524,7 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
 
     private void btn_archivoDosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_archivoDosActionPerformed
         try {
+            cmb_campoDos.removeAllItems();
             // abre el segundo archivo
             File archivoDos = seleccionarArchivo();
             txt_segundoArchivo.setText(archivoDos.getAbsolutePath());
@@ -468,12 +533,14 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
             for (Campo c : campos2) {
                 cmb_campoDos.addItem(c);
             }
+            principalArchivoDos = archivoDos.getAbsolutePath().equals(archivoPariente.getAbsolutePath());
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
     }//GEN-LAST:event_btn_archivoDosActionPerformed
 
     private void btn_cruzar1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_cruzar1ActionPerformed
+        close();
         this.dispose();
     }//GEN-LAST:event_btn_cruzar1ActionPerformed
 
@@ -503,6 +570,35 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
         }
     }//GEN-LAST:event_btn_paginaDelanteActionPerformed
 
+    private void btn_JSONActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_JSONActionPerformed
+        
+    }//GEN-LAST:event_btn_JSONActionPerformed
+
+    private void btn_XMLActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_XMLActionPerformed
+        
+    }//GEN-LAST:event_btn_XMLActionPerformed
+
+    private void close(){
+        try{
+            if (encArchivoUno != null && !principalArchivoUno) {
+                encArchivoUno.setModificado(false);
+                encArchivoUno.cerrarArchivo();
+            }
+            if (encArchivoDos != null && !principalArchivoDos) {
+                encArchivoDos.setModificado(false);
+                encArchivoDos.cerrarArchivo();
+            }
+        }
+        catch(Exception ex){
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+    
+    private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
+        close();
+        this.dispose();
+    }//GEN-LAST:event_formWindowClosing
+
     private File seleccionarArchivo() throws Exception{
         JFileChooser fc = new JFileChooser("./");
         fc.setDialogTitle("Seleccionar Archivo");
@@ -515,44 +611,10 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
         }
     }
     
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the dialog */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                Dlg_CruzarArchivos dialog = new Dlg_CruzarArchivos(new javax.swing.JFrame(), true);
-                dialog.addWindowListener(new java.awt.event.WindowAdapter() {
-                    @Override
-                    public void windowClosing(java.awt.event.WindowEvent e) {
-                        System.exit(0);
-                    }
-                });
-                dialog.setVisible(true);
-            }
-        });
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btn_JSON;
+    private javax.swing.JButton btn_XML;
     private javax.swing.JButton btn_archivoDos;
     private javax.swing.JButton btn_archivoUno;
     private javax.swing.JButton btn_cruzar;
@@ -569,6 +631,7 @@ public class Dlg_CruzarArchivos extends javax.swing.JDialog {
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JSeparator jSeparator1;
     private javax.swing.JLabel lbl_totalPag;
